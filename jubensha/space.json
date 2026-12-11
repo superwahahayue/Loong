@@ -1,0 +1,9 @@
+{
+  "description": "A collection of five playable Chinese murder mystery and romance story games in one hub page, with difficulty levels, for PC and mobile.",
+  "entry": "index.html",
+  "managedCronJobs": [],
+  "name": "龙之介剧本杀馆",
+  "platformVersion": 15,
+  "runtime": "static",
+  "slug": "ju-ben-sha-you-xi-he-ji"
+}
