@@ -1,16 +1,3437 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>代号：夜来香</title>
-  <meta name="theme-color" content="#17090c" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2317090c'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23ecc94b'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E" />
-  <meta name="description" content="1936 上海法租界。第一章夜来香舞厅：午夜三十分钟，三支舞，四种结局；第二章雾锁永安号：封舱三十分钟，三种结局。" />
-  <script type="module" crossorigin src="./assets/index-D6DqKg54.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-C5TmL5l0.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>加钟吗，哥</title>
+<meta name="theme-color" content="#02090d">
+<link rel="preload" as="image" href="assets/spa-bg.webp" fetchpriority="high">
+<style>
+:root{
+  --amber:#f5b95f; --amber2:#ff8a5c; --pink:#ff5c8a; --cyan:#39e6d4;
+  --ink:#fff4e3; --dim:#cbb99e; --panel:rgba(16,26,30,.82); --line:rgba(245,185,95,.45);
+  --serif:"Songti SC","STSong","Noto Serif SC","SimSun",serif;
+  --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{touch-action:manipulation}
+body{overscroll-behavior:none}
+#stage{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+img{-webkit-user-drag:none}
+button{touch-action:manipulation}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#08131a;color:var(--ink);font-family:var(--sans)}
+button{font-family:inherit;cursor:pointer}
+#stage{position:fixed;inset:0;overflow:hidden;height:100dvh}
+#bg{position:absolute;inset:0;background:url(assets/spa-bg.webp) center/cover no-repeat;transition:filter 1.2s}
+#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,12,16,.55),transparent 30%,transparent 55%,rgba(4,10,14,.78))}
+#bg.dim{filter:brightness(.55) saturate(.85)}
+#bg.warm{filter:brightness(.8) sepia(.25) saturate(1.15)}
+#bg.alert{filter:brightness(.6) hue-rotate(-25deg) saturate(1.3)}
+#bg.night{filter:brightness(.42) saturate(.8)}
+#actors{position:absolute;inset:0;pointer-events:none}
+.actor{position:absolute;bottom:19vh;height:min(72vh,640px);transition:transform .55s cubic-bezier(.2,.8,.25,1),opacity .55s,filter .35s;opacity:0;transform:translateY(24px)}
+.actor img{height:100%;display:block;
+  -webkit-mask-image:radial-gradient(ellipse 74% 92% at 50% 40%,#000 40%,transparent 96%);
+  mask-image:radial-gradient(ellipse 74% 92% at 50% 40%,#000 40%,transparent 96%)}
+.actor.on{opacity:1;transform:translateY(0)}
+.actor.left{left:2vw}.actor.right{right:2vw}.actor.center{left:50%;margin-left:calc(min(72vh,640px)*-.21)}
+.actor.dimmed{filter:brightness(.5) saturate(.65)}
+.actor.speaking{filter:brightness(1.08) drop-shadow(0 0 26px rgba(245,185,95,.35))}
+.actor .badge{position:absolute;top:6%;left:50%;transform:translateX(-50%);background:rgba(10,20,24,.85);
+  border:1px solid var(--line);color:var(--amber);font-size:12px;padding:3px 10px;border-radius:99px;white-space:nowrap;display:none;z-index:2}
+.actor .badge.show{display:block}
+@media(max-width:640px){
+  .actor{height:56vh;bottom:24vh}
+  .actor.left{left:-16vw}.actor.right{right:-16vw}
+  .actor.center{margin-left:calc(56vh*-.21)}
+}
+#hud{position:absolute;top:0;left:0;right:0;display:none;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;z-index:36;
+  background:linear-gradient(180deg,rgba(4,12,16,.75),transparent)}
+#hud.show{display:flex}
+.hud-chip{background:rgba(10,22,27,.78);border:1px solid var(--line);border-radius:99px;
+  padding:6px 12px;font-size:13px;color:var(--ink);white-space:nowrap}
+.hud-chip b{color:var(--amber)}
+#hud .sp{flex:1}
+.hud-btn{background:rgba(10,22,27,.78);border:1px solid rgba(255,244,227,.25);color:var(--ink);
+  border-radius:99px;padding:8px 13px;font-size:13px;min-height:36px}
+.hud-btn.active{background:var(--amber);color:#241505;border-color:var(--amber);font-weight:700}
+@media(max-width:640px){.hud-chip{font-size:11px;padding:5px 8px}.hud-btn{padding:7px 8px;font-size:12px}#hud{gap:4px}#hudChapter{display:none}}
+#dlg{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:min(920px,94vw);z-index:20;display:none;background:var(--panel);backdrop-filter:blur(14px);
+  border:1px solid var(--line);border-radius:18px;padding:20px 26px 16px;min-height:128px;cursor:pointer;
+  box-shadow:0 18px 50px rgba(0,0,0,.55)}
+#dlg.show{display:block}
+#speaker{position:absolute;top:-15px;left:22px;background:linear-gradient(120deg,#8a4b12,#c97a1e);
+  color:#fff7e8;font-family:var(--serif);font-weight:700;font-size:16px;padding:5px 18px;border-radius:8px;
+  letter-spacing:2px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#speaker.narr{background:linear-gradient(120deg,#0e4d4a,#12857c)}
+#text{font-size:19px;line-height:1.75;min-height:66px;letter-spacing:.5px}
+#text .hl{color:var(--amber);font-weight:700}
+#dlgfoot{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+#clock{font-size:12px;color:var(--cyan);letter-spacing:1px}
+#next{color:var(--amber);font-size:13px;animation:bob 1.1s infinite}
+@keyframes bob{0%,100%{transform:translateY(0);opacity:.6}50%{transform:translateY(3px);opacity:1}}
+@media(max-width:640px){#text{font-size:16.5px;min-height:58px}#dlg{padding:18px 18px 12px;min-height:116px}}
+#chapter{position:absolute;inset:0;z-index:40;display:none;place-items:center;background:rgba(4,10,14,.72);cursor:pointer;overflow-y:auto}
+#chapter.show{display:grid}
+#chapter .card{text-align:center;padding:40px 30px}
+#chapter .no{color:var(--cyan);letter-spacing:8px;font-size:14px}
+#chapter h2{font-family:var(--serif);font-size:clamp(34px,7vw,56px);letter-spacing:6px;margin:14px 0 10px;
+  background:linear-gradient(120deg,#ffe9bf,var(--amber),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+#chapter p{color:var(--dim);letter-spacing:2px}
+#chapter .rule{width:180px;height:1px;margin:20px auto;background:linear-gradient(90deg,transparent,var(--amber),transparent)}
+#choices{position:absolute;inset:0;z-index:35;display:none;place-items:center;padding:20px;background:rgba(4,10,14,.35);overflow-y:auto;overscroll-behavior:contain}
+#choices.show{display:grid}
+#choices .box{width:min(620px,94vw);display:flex;flex-direction:column;gap:12px}
+#choices .prompt{text-align:center;font-family:var(--serif);font-size:20px;letter-spacing:2px;margin-bottom:6px;text-shadow:0 2px 14px #000}
+.choice{background:rgba(14,28,34,.92);border:1px solid var(--line);color:var(--ink);border-radius:14px;
+  padding:15px 20px;font-size:17px;text-align:left;min-height:52px;transition:.2s;line-height:1.45}
+.choice:hover,.choice:active{border-color:var(--amber);background:rgba(60,38,12,.92);transform:translateY(-1px)}
+.choice small{display:block;color:var(--dim);font-size:13px;margin-top:3px}
+.choice .tag{color:var(--cyan);font-size:12px;border:1px solid rgba(57,230,212,.5);border-radius:99px;padding:1px 8px;margin-right:8px}
+#title{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding-bottom:calc(4vh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));text-align:center}
+#title.hide{display:none}
+#title .t-actors{position:absolute;inset:0;pointer-events:none}
+#title .t-actors img{position:absolute;bottom:0;height:min(78vh,700px);
+  -webkit-mask-image:radial-gradient(ellipse 74% 92% at 50% 40%,#000 40%,transparent 96%);
+  mask-image:radial-gradient(ellipse 74% 92% at 50% 40%,#000 40%,transparent 96%)}
+#title .t-hero{left:1vw;filter:brightness(.95)}
+#title .t-tech{right:1vw;filter:drop-shadow(0 0 30px rgba(255,92,138,.3))}
+@media(max-width:640px){#title .t-actors img{height:50vh;opacity:.95}#title .t-hero{left:-13vw}#title .t-tech{right:-4vw}#title h1{font-size:14.5vw;letter-spacing:1px}#title .sub{letter-spacing:2px;padding:0 14px;line-height:1.9}#title .hook{padding:0 18px;line-height:1.8}}
+#title .hook{position:relative;z-index:2;color:#ffe2b8;letter-spacing:3px;font-size:clamp(13px,2.6vw,16px);
+  text-shadow:0 2px 12px #000;margin-bottom:2px}
+#title h1{position:relative;z-index:2;font-family:var(--serif);font-size:clamp(52px,12vw,108px);letter-spacing:2px;line-height:1.1;
+  background:linear-gradient(115deg,#fff3d6 10%,var(--amber) 45%,var(--pink) 90%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 26px rgba(0,0,0,.65))}
+#title .sub{position:relative;z-index:2;color:var(--dim);letter-spacing:4px;font-size:13px;margin:8px 0 22px}
+.menu{position:relative;z-index:2;display:flex;flex-direction:column;gap:11px;width:min(340px,86vw)}
+.menu button{padding:15px;border-radius:14px;font-size:18px;letter-spacing:4px;min-height:54px;
+  background:rgba(12,26,32,.85);border:1px solid var(--line);color:var(--ink);backdrop-filter:blur(8px)}
+.menu button.primary{background:linear-gradient(120deg,#c97a1e,#ff8a5c);color:#fff8ec;font-weight:700;border:none;
+  box-shadow:0 10px 34px rgba(255,138,92,.4)}
+.menu button:disabled{opacity:.38}
+#title .note{position:relative;z-index:2;margin-top:16px;font-size:12px;color:rgba(203,185,158,.9);letter-spacing:1px;padding:0 16px}
+.overlay{position:absolute;inset:0;z-index:60;display:none;background:rgba(5,13,18,.9);backdrop-filter:blur(10px);
+  overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.overlay.show{display:block}
+.overlay .inner{width:min(980px,100%);margin:0 auto}
+.overlay h2{font-family:var(--serif);font-size:clamp(26px,5vw,38px);letter-spacing:4px;text-align:center;
+  background:linear-gradient(120deg,#ffe9bf,var(--amber),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.overlay .lead{text-align:center;color:var(--dim);margin:10px 0 20px;letter-spacing:1px;line-height:1.7}
+.close-x{position:sticky;top:0;float:right;background:rgba(20,36,44,.9);border:1px solid var(--line);color:var(--ink);
+  width:42px;height:42px;border-radius:50%;font-size:18px;z-index:5}
+#techGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:760px){#techGrid{grid-template-columns:repeat(2,1fr);gap:10px}}
+.tcard{background:rgba(16,32,40,.92);border:1px solid rgba(245,185,95,.3);border-radius:16px;overflow:hidden;
+  text-align:left;color:var(--ink);padding:0;transition:.2s}
+.tcard:hover{transform:translateY(-3px);border-color:var(--amber)}
+.tcard.sel{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink),0 14px 34px rgba(255,92,138,.3)}
+.tcard .ph{position:relative;aspect-ratio:3/3.4;overflow:hidden;background:#0d2129}
+.tcard .ph img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.tcard .num{position:absolute;top:8px;left:8px;background:linear-gradient(120deg,#c97a1e,#ff8a5c);color:#fff;
+  font-weight:800;padding:3px 11px;border-radius:99px;font-size:14px}
+.tcard .st{position:absolute;top:8px;right:8px;font-size:11px;padding:3px 9px;border-radius:99px;background:rgba(8,20,16,.85);color:#7dffa8;border:1px solid rgba(125,255,168,.4)}
+.tcard .st.busy{color:#ffd27d;border-color:rgba(255,210,125,.45)}
+.tcard .st.rest{color:#c9b8ff;border-color:rgba(201,184,255,.45)}
+.tcard .bd{padding:11px 13px 13px}
+.tcard .nm{font-family:var(--serif);font-size:19px;letter-spacing:2px}
+.tcard .nm span{color:var(--pink);font-size:13px;margin-left:6px;letter-spacing:1px}
+.tcard .meta{font-size:12.5px;color:var(--dim);line-height:1.75;margin-top:5px}
+.tcard .meta b{color:var(--amber);font-weight:600}
+.tcard .quote{font-size:12.5px;color:#ffe2b8;margin-top:7px;line-height:1.6;font-style:italic}
+#pickBar{position:sticky;bottom:0;margin-top:18px;background:rgba(10,22,28,.95);border:1px solid var(--line);
+  border-radius:16px;padding:14px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#pickBar .info{flex:1;font-size:15px;line-height:1.6;min-width:200px}
+.big-btn{background:linear-gradient(120deg,#c97a1e,#ff8a5c);color:#fff8ec;border:none;font-weight:700;
+  padding:14px 30px;border-radius:13px;font-size:17px;letter-spacing:3px;min-height:52px}
+.big-btn:disabled{opacity:.4}
+.ghost-btn{background:transparent;border:1px solid var(--line);color:var(--ink);padding:13px 24px;
+  border-radius:13px;font-size:16px;letter-spacing:2px;min-height:52px}
+#outfitWrap{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start}
+@media(max-width:700px){#outfitWrap{grid-template-columns:1fr}}
+#outfitPreview{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#0d2129}
+#outfitPreview img{width:100%;display:block;max-height:56vh;object-fit:cover;object-position:top center;transition:filter .4s}
+#outfitPreview .cap{position:absolute;left:0;right:0;bottom:0;padding:26px 16px 13px;
+  background:linear-gradient(transparent,rgba(4,10,14,.92));font-size:14px;line-height:1.6}
+#outfitPreview .cap b{color:var(--amber);font-family:var(--serif);font-size:18px;letter-spacing:2px}
+#outfitGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.ocard{background:rgba(16,32,40,.92);border:1px solid rgba(245,185,95,.3);border-radius:14px;color:var(--ink);
+  padding:14px 16px;text-align:left;min-height:64px}
+.ocard.sel{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink)}
+.ocard .on{font-size:17px;font-family:var(--serif);letter-spacing:2px}
+.ocard .op{color:var(--amber);font-size:13px;margin-left:8px}
+.ocard .od{display:block;color:var(--dim);font-size:12.5px;margin-top:5px;line-height:1.6}
+.panel{background:rgba(16,32,40,.92);border:1px solid rgba(245,185,95,.3);border-radius:16px;padding:20px 22px;line-height:1.9;font-size:15px}
+.panel h3{font-family:var(--serif);letter-spacing:3px;color:var(--amber);margin-bottom:8px}
+.rowline{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px dashed rgba(245,185,95,.2)}
+.rowline:last-child{border-bottom:none}
+.rowline b{color:var(--amber)}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px dashed rgba(245,185,95,.2)}
+.set-row:last-child{border-bottom:none}
+.set-row .lab{font-size:16px}.set-row .lab small{display:block;color:var(--dim);font-size:12.5px;margin-top:2px}
+.switch{width:58px;height:34px;border-radius:99px;border:1px solid var(--line);background:#12262f;position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:4px;width:26px;height:26px;border-radius:50%;background:#8a7a5f;transition:.2s}
+.switch.on{background:linear-gradient(120deg,#c97a1e,#ff8a5c)}
+.switch.on::after{left:26px;background:#fff}
+input[type=range]{width:170px;accent-color:var(--amber);height:36px}
+#backlogList .bl{padding:9px 2px;border-bottom:1px dashed rgba(245,185,95,.16);line-height:1.7;font-size:15px}
+#backlogList .bl b{color:var(--amber);font-family:var(--serif);letter-spacing:1px;margin-right:10px}
+.slot{display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:1px dashed rgba(245,185,95,.2)}
+.slot .si{flex:1;line-height:1.6}.slot .si small{color:var(--dim)}
+#endingCard{text-align:center}
+#endingCard .e-no{color:var(--cyan);letter-spacing:6px;font-size:13px}
+#endingCard h2{font-size:clamp(34px,8vw,54px);margin:10px 0}
+#endingCard .e-desc{color:#ffe9d2;line-height:2;font-size:16.5px;max-width:640px;margin:0 auto 22px;text-align:left}
+.meme-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 4px}
+.meme-chips span{border:1px solid rgba(57,230,212,.55);color:var(--cyan);border-radius:99px;padding:5px 14px;font-size:13px}
+.echo{text-align:left;line-height:1.95;font-size:15px}
+.echo li{margin-left:20px}
+.btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+#toast{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%) translateY(-16px);
+  z-index:80;background:rgba(14,30,38,.95);border:1px solid var(--amber);color:#ffe9bf;border-radius:99px;
+  padding:10px 22px;font-size:14px;letter-spacing:1px;opacity:0;pointer-events:none;transition:.35s;max-width:94vw;text-align:center;line-height:1.5}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+body.reduced *{transition:none!important;animation:none!important}
+
+/* ===== 立体舞台 v2：多层视差 + 全游戏层叠景深 ===== */
+#stage{--px:0;--py:0;perspective:1300px}
+#bg{transform:scale(1.06) translate3d(calc(var(--px)*-11px),calc(var(--py)*-8px),0)}
+#stage::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:radial-gradient(ellipse 90% 70% at 50% 42%,transparent 55%,rgba(2,8,12,.5) 100%),
+             linear-gradient(180deg,rgba(2,8,12,.35),transparent 22%,transparent 72%,rgba(2,8,12,.55))}
+#actors{z-index:6;transform:translate3d(calc(var(--px)*13px),calc(var(--py)*7px),0)}
+.actor::after{content:"";position:absolute;bottom:-3%;left:50%;width:78%;height:34px;z-index:0;
+  transform:translateX(-50%);border-radius:50%;filter:blur(7px);
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.72),transparent 70%)}
+.actor img{position:relative;z-index:1;animation:breathe 4.6s ease-in-out infinite alternate;
+  filter:drop-shadow(-7px 0 13px rgba(57,230,212,.28)) drop-shadow(7px 0 15px rgba(255,92,138,.30)) drop-shadow(0 22px 26px rgba(0,0,0,.55))}
+.actor.speaking img{filter:brightness(1.1) drop-shadow(-8px 0 16px rgba(57,230,212,.42)) drop-shadow(8px 0 20px rgba(255,170,80,.5)) drop-shadow(0 24px 28px rgba(0,0,0,.55))}
+.actor.dimmed img{filter:brightness(.55) saturate(.65) drop-shadow(0 18px 22px rgba(0,0,0,.5))}
+.actor .badge{z-index:3;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 5px 0 rgba(0,0,0,.3),0 12px 24px rgba(0,0,0,.5)}
+@keyframes breathe{from{transform:translateY(0)}to{transform:translateY(-9px)}}
+
+/* 首页：霓虹灯箱 / 地面光晕 / 前景粒子 */
+.neon-sign{position:absolute;top:11%;z-index:1;writing-mode:vertical-rl;letter-spacing:7px;
+  font-family:var(--serif);font-weight:700;font-size:clamp(17px,2.6vw,27px);padding:20px 11px;border-radius:13px;
+  background:linear-gradient(165deg,rgba(10,30,36,.82),rgba(6,16,22,.92))}
+.neon-sign.left{left:3.2vw;color:#a9fff4;border:1.5px solid rgba(57,230,212,.75);
+  text-shadow:0 0 7px rgba(57,230,212,.95),0 0 22px rgba(57,230,212,.65);
+  box-shadow:inset 0 0 20px rgba(57,230,212,.22),0 0 26px rgba(57,230,212,.35),0 16px 34px rgba(0,0,0,.55);
+  transform:translate3d(calc(var(--px)*-26px),calc(var(--py)*-16px),0) rotateY(17deg)}
+.neon-sign.right{right:3.2vw;color:#ffd3e2;border:1.5px solid rgba(255,92,138,.78);
+  text-shadow:0 0 7px rgba(255,92,138,.95),0 0 22px rgba(255,92,138,.65);
+  box-shadow:inset 0 0 20px rgba(255,92,138,.22),0 0 26px rgba(255,92,138,.35),0 16px 34px rgba(0,0,0,.55);
+  transform:translate3d(calc(var(--px)*-26px),calc(var(--py)*-16px),0) rotateY(-17deg)}
+.floor-glow{position:absolute;left:50%;bottom:-13%;width:96vw;height:38vh;z-index:1;pointer-events:none;
+  transform:translateX(-50%) translate3d(calc(var(--px)*22px),0,0);filter:blur(4px);
+  background:radial-gradient(ellipse 46% 62% at 32% 55%,rgba(57,230,212,.20),transparent 70%),
+             radial-gradient(ellipse 50% 66% at 68% 52%,rgba(255,138,92,.30),transparent 70%),
+             radial-gradient(ellipse 34% 50% at 50% 60%,rgba(255,92,138,.18),transparent 70%)}
+#particles{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none;
+  transform:translate3d(calc(var(--px)*34px),calc(var(--py)*20px),0)}
+#particles span{position:absolute;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,#fff6df 0%,rgba(245,185,95,.75) 42%,transparent 72%);
+  animation:floatUp linear infinite}
+@keyframes floatUp{0%{transform:translateY(26px);opacity:0}14%{opacity:.85}82%{opacity:.55}100%{transform:translateY(-120px);opacity:0}}
+#title .t-actors{z-index:2;transform:translate3d(calc(var(--px)*20px),calc(var(--py)*10px),0)}
+#title .t-actors img{animation:breathe 5.2s ease-in-out infinite alternate}
+#title .t-hero{filter:brightness(.98) drop-shadow(-8px 0 15px rgba(57,230,212,.34)) drop-shadow(0 26px 30px rgba(0,0,0,.6))}
+#title .t-tech{animation-delay:-2.4s;filter:drop-shadow(8px 0 17px rgba(255,92,138,.44)) drop-shadow(-5px 0 12px rgba(245,185,95,.3)) drop-shadow(0 26px 30px rgba(0,0,0,.6))}
+.voice-chip{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:5;
+  display:flex;align-items:center;gap:8px;padding:9px 15px;border-radius:99px;font-size:13.5px;letter-spacing:1px;
+  color:#ffe9bf;background:linear-gradient(160deg,rgba(34,54,62,.94),rgba(10,22,28,.96));
+  border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 0 rgba(0,0,0,.35),0 14px 30px rgba(0,0,0,.5)}
+.voice-chip:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 1px 0 rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.5)}
+.eq{display:inline-flex;align-items:flex-end;gap:2.5px;height:14px}
+.eq i{width:3.5px;height:5px;border-radius:2px;background:var(--amber);box-shadow:0 0 6px rgba(245,185,95,.8)}
+body.speaking .eq i,#dlg.speaking .eq i{animation:eqBounce .55s ease-in-out infinite alternate}
+body.speaking .eq i:nth-child(2),#dlg.speaking .eq i:nth-child(2){animation-delay:-.18s}
+body.speaking .eq i:nth-child(3),#dlg.speaking .eq i:nth-child(3){animation-delay:-.34s}
+@keyframes eqBounce{from{height:4px}to{height:14px}}
+#title .hook{z-index:4;padding:7px 18px;border-radius:99px;
+  background:linear-gradient(160deg,rgba(20,38,46,.86),rgba(8,18,24,.9));border:1px solid rgba(245,185,95,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 26px rgba(0,0,0,.5);
+  transform:translate3d(calc(var(--px)*9px),calc(var(--py)*5px),0)}
+#title h1{z-index:4;transform:translate3d(calc(var(--px)*14px),calc(var(--py)*7px),0) rotateX(calc(var(--py)*-4deg)) rotateY(calc(var(--px)*5deg));
+  transform-style:preserve-3d}
+#title h1::before,#title h1::after{content:attr(data-text);position:absolute;left:0;right:0;top:0;z-index:-1;
+  background:none;-webkit-background-clip:border-box;background-clip:border-box;pointer-events:none}
+#title h1{padding:0 .1em}
+#title h1::before{-webkit-text-fill-color:rgba(96,28,10,.62);color:rgba(96,28,10,.62);
+  transform:translate(3px,4px);text-shadow:0 10px 26px rgba(0,0,0,.6)}
+#title h1::after{-webkit-text-fill-color:rgba(255,92,138,.34);color:rgba(255,92,138,.34);
+  transform:translate(-2px,-1px);filter:blur(6px)}
+#title .sub{z-index:4;text-shadow:0 2px 0 rgba(0,0,0,.65),0 4px 16px rgba(0,0,0,.8);
+  transform:translate3d(calc(var(--px)*10px),calc(var(--py)*5px),0)}
+
+/* 首页配音试听条 */
+.voice-preview{position:relative;z-index:4;width:min(660px,94vw);margin:0 0 13px;padding:10px 14px 9px;border-radius:19px;
+  background:linear-gradient(160deg,rgba(30,50,58,.88),rgba(9,20,26,.92));border:1px solid rgba(245,185,95,.5);
+  backdrop-filter:blur(12px);transform:translate3d(calc(var(--px)*8px),calc(var(--py)*4px),0);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 -14px 26px rgba(0,0,0,.35),0 7px 0 rgba(0,0,0,.3),0 24px 48px rgba(0,0,0,.55),0 0 34px rgba(255,92,138,.14)}
+.vp-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.vp-head b{font-family:var(--serif);letter-spacing:3px;color:var(--amber);font-size:15.5px;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+.vp-head span{color:var(--dim);font-size:12px;letter-spacing:1px}
+.vp-row{display:flex;gap:6px;justify-content:space-between;margin-top:8px}
+.vp-btn{flex:1;min-width:0;background:none;border:none;color:var(--ink);padding:2px 0 0;border-radius:14px}
+.vp-ph{position:relative;width:clamp(40px,10vw,58px);height:clamp(40px,10vw,58px);overflow:hidden;
+  border-radius:50%;border:2px solid rgba(245,185,95,.7);display:block;margin:0 auto;
+  background:radial-gradient(circle at 50% 32%,#2a4a52,#0c1e26 78%);
+  transition:transform .18s,box-shadow .18s,border-color .18s;
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),inset 0 -10px 16px rgba(0,0,0,.4),0 5px 0 rgba(0,0,0,.35),0 13px 24px rgba(0,0,0,.55)}
+.vp-ph img{position:absolute;max-width:none;pointer-events:none}
+.vp-btn:hover .vp-ph,.vp-btn:focus-visible .vp-ph{transform:translateY(-4px) scale(1.08);border-color:var(--amber);
+  box-shadow:0 8px 0 rgba(0,0,0,.3),0 18px 30px rgba(0,0,0,.55),0 0 22px rgba(245,185,95,.55)}
+.vp-btn:active .vp-ph{transform:translateY(1px) scale(.97)}
+.vp-btn .vp-nm{display:block;font-size:11.5px;margin-top:4px;letter-spacing:1px;text-shadow:0 2px 6px #000}
+.vp-btn .vp-num{display:block;font-size:10px;color:var(--cyan);letter-spacing:.5px}
+.vp-btn.voice-playing .vp-ph{border-color:var(--pink);animation:vpPulse .6s ease-in-out infinite alternate}
+.vp-btn.voice-playing .vp-nm{color:#ffb3c9}
+@keyframes vpPulse{from{transform:scale(1.04);box-shadow:0 6px 0 rgba(0,0,0,.3),0 0 12px rgba(255,92,138,.55)}to{transform:scale(1.13);box-shadow:0 9px 0 rgba(0,0,0,.3),0 0 30px rgba(255,92,138,.95)}}
+
+/* 立体按钮 / 菜单 */
+.menu{width:min(560px,92vw);display:grid;grid-template-columns:1fr 1fr;gap:11px;
+  transform:translate3d(calc(var(--px)*7px),calc(var(--py)*4px),0)}
+.menu button{padding:14px 10px;border-radius:15px;
+  background:linear-gradient(165deg,rgba(36,58,66,.94),rgba(11,24,31,.96));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -12px 22px rgba(0,0,0,.38),0 6px 0 rgba(0,0,0,.42),0 20px 38px rgba(0,0,0,.5);
+  transition:transform .16s,box-shadow .16s;text-shadow:0 2px 7px rgba(0,0,0,.75)}
+.menu #btnHow{grid-column:1/-1}
+.menu button.primary{grid-column:1/-1;font-size:20px;
+  background:linear-gradient(120deg,#e08a1e,#ff8a5c 55%,#ff5c8a);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -14px 24px rgba(120,30,10,.4),0 7px 0 #6e2c0d,0 24px 46px rgba(255,110,80,.42)}
+.menu button:hover:not(:disabled){transform:translateY(-3px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -12px 22px rgba(0,0,0,.35),0 9px 0 rgba(0,0,0,.42),0 28px 48px rgba(0,0,0,.55)}
+.menu button.primary:hover{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -14px 24px rgba(120,30,10,.4),0 10px 0 #6e2c0d,0 32px 56px rgba(255,110,80,.5)}
+.menu button:active:not(:disabled){transform:translateY(4px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 0 rgba(0,0,0,.42),0 10px 20px rgba(0,0,0,.5)}
+#title .note{z-index:4;padding:6px 14px;border-radius:99px;background:rgba(6,15,20,.72);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 24px rgba(0,0,0,.45)}
+
+/* HUD / 对话框 / 选择 / 章节 */
+.hud-chip,.hud-btn{background:linear-gradient(160deg,rgba(32,52,60,.9),rgba(10,22,28,.92));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 4px 0 rgba(0,0,0,.35),0 13px 26px rgba(0,0,0,.45)}
+.hud-btn{transition:transform .15s,box-shadow .15s}
+.hud-btn:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 0 rgba(0,0,0,.35),0 7px 16px rgba(0,0,0,.45)}
+#dlg{background:linear-gradient(162deg,rgba(31,50,58,.93),rgba(9,19,25,.95));
+  transform:translateX(-50%) rotateX(calc(var(--py)*1.6deg));transform-origin:50% 100%;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),inset 0 -22px 38px rgba(0,0,0,.42),0 9px 0 rgba(0,0,0,.34),0 34px 70px rgba(0,0,0,.62),0 0 44px rgba(245,185,95,.16)}
+#dlg::before{content:"";position:absolute;left:22px;right:22px;top:0;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,var(--amber),var(--pink),transparent);opacity:.85}
+#speaker{background:linear-gradient(120deg,#9c5514,#e08a1e 60%,#ff8a5c);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -8px 14px rgba(90,35,5,.45),0 5px 0 rgba(0,0,0,.38),0 16px 30px rgba(0,0,0,.5);
+  text-shadow:0 2px 6px rgba(60,20,0,.6)}
+#speaker.narr{background:linear-gradient(120deg,#0d5a55,#17a08f)}
+#dlg.speaking #speaker{animation:spkPulse .7s ease-in-out infinite alternate}
+@keyframes spkPulse{from{filter:brightness(1)}to{filter:brightness(1.22)}}
+#text{text-shadow:0 2px 9px rgba(0,0,0,.65)}
+.dlg-tools{display:flex;align-items:center;gap:9px}
+#btnReplay{border:1px solid rgba(245,185,95,.55);color:#ffe2b8;border-radius:99px;padding:6px 13px;font-size:12.5px;letter-spacing:1px;
+  background:linear-gradient(160deg,rgba(52,40,20,.92),rgba(24,20,12,.94));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 rgba(0,0,0,.4),0 10px 20px rgba(0,0,0,.45)}
+#btnReplay:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 1px 0 rgba(0,0,0,.4),0 6px 14px rgba(0,0,0,.45)}
+#choices .prompt{padding:9px 20px;border-radius:99px;align-self:center;
+  background:linear-gradient(160deg,rgba(30,50,58,.9),rgba(9,20,26,.92));border:1px solid rgba(245,185,95,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 6px 0 rgba(0,0,0,.32),0 20px 40px rgba(0,0,0,.55)}
+.choice{background:linear-gradient(162deg,rgba(34,56,64,.96),rgba(12,26,33,.97));border-radius:16px;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.26),inset 0 -14px 24px rgba(0,0,0,.36),0 7px 0 rgba(0,0,0,.4),0 26px 48px rgba(0,0,0,.55);
+  transition:transform .16s,box-shadow .16s,border-color .16s;text-shadow:0 2px 7px rgba(0,0,0,.7)}
+.choice:hover,.choice:active{transform:perspective(900px) translateY(-4px) rotateX(2.5deg);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),inset 0 -14px 24px rgba(0,0,0,.32),0 11px 0 rgba(0,0,0,.4),0 36px 60px rgba(0,0,0,.6),0 0 30px rgba(245,185,95,.22)}
+#chapter .card{border-radius:26px;padding:44px 42px;max-width:92vw;
+  background:linear-gradient(162deg,rgba(32,54,62,.9),rgba(8,18,24,.94));border:1px solid rgba(245,185,95,.5);
+  backdrop-filter:blur(12px);transform:rotateX(calc(var(--py)*-3deg)) rotateY(calc(var(--px)*4deg));
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.28),inset 0 -26px 44px rgba(0,0,0,.42),0 12px 0 rgba(0,0,0,.34),0 44px 90px rgba(0,0,0,.68),0 0 60px rgba(255,92,138,.16)}
+#chapter h2{filter:drop-shadow(0 4px 0 rgba(70,20,6,.75)) drop-shadow(0 12px 26px rgba(0,0,0,.7))}
+
+/* 选人 / 穿着 / 面板 / 结算：统一层叠 */
+.overlay{background:radial-gradient(ellipse 80% 55% at 50% 0%,rgba(255,138,92,.16),transparent 65%),
+  radial-gradient(ellipse 70% 50% at 85% 100%,rgba(57,230,212,.12),transparent 65%),rgba(5,13,18,.9)}
+.overlay h2{filter:drop-shadow(0 3px 0 rgba(70,20,6,.7)) drop-shadow(0 10px 24px rgba(0,0,0,.65))}
+.tcard{background:linear-gradient(168deg,rgba(34,58,66,.97),rgba(11,25,32,.98));border-radius:19px;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.26),inset 0 -18px 30px rgba(0,0,0,.38),0 8px 0 rgba(0,0,0,.36),0 28px 52px rgba(0,0,0,.55);
+  transition:transform .18s,box-shadow .18s,border-color .18s;transform-style:preserve-3d}
+.tcard:hover{transform:perspective(950px) translateY(-6px) rotateX(3deg) rotateY(-2deg);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),inset 0 -18px 30px rgba(0,0,0,.34),0 14px 0 rgba(0,0,0,.36),0 42px 72px rgba(0,0,0,.62),0 0 34px rgba(245,185,95,.24)}
+.tcard.sel{box-shadow:0 0 0 2px var(--pink),inset 0 1.5px 0 rgba(255,255,255,.3),0 12px 0 rgba(0,0,0,.36),0 40px 70px rgba(0,0,0,.6),0 0 42px rgba(255,92,138,.45)}
+.tcard.voice-playing{border-color:var(--pink);box-shadow:0 0 0 2px rgba(255,92,138,.8),0 12px 0 rgba(0,0,0,.36),0 40px 70px rgba(0,0,0,.6),0 0 48px rgba(255,92,138,.6)}
+.tcard .ph img{transition:transform .35s}
+.tcard:hover .ph img{transform:scale(1.06)}
+.tcard .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 34%,transparent 62%,rgba(4,12,16,.55))}
+.tcard .num,.tcard .st{z-index:2;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 0 rgba(0,0,0,.32),0 12px 22px rgba(0,0,0,.5)}
+#pickBar{background:linear-gradient(162deg,rgba(32,54,62,.97),rgba(9,20,26,.98));
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.26),0 8px 0 rgba(0,0,0,.36),0 30px 56px rgba(0,0,0,.6)}
+#outfitPreview{border-radius:21px;transform:perspective(1000px) rotateY(-2.5deg);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),0 10px 0 rgba(0,0,0,.36),0 38px 70px rgba(0,0,0,.62),0 0 40px rgba(255,92,138,.18)}
+.ocard{background:linear-gradient(162deg,rgba(34,58,66,.96),rgba(12,26,33,.97));border-radius:16px;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.24),inset 0 -13px 22px rgba(0,0,0,.36),0 6px 0 rgba(0,0,0,.38),0 22px 42px rgba(0,0,0,.52);
+  transition:transform .16s,box-shadow .16s,border-color .16s}
+.ocard:hover{transform:perspective(900px) translateY(-4px) rotateX(2.5deg);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.28),0 10px 0 rgba(0,0,0,.38),0 32px 54px rgba(0,0,0,.58),0 0 26px rgba(245,185,95,.2)}
+.ocard.sel{box-shadow:0 0 0 2px var(--pink),inset 0 1.5px 0 rgba(255,255,255,.28),0 8px 0 rgba(0,0,0,.38),0 30px 52px rgba(0,0,0,.58),0 0 34px rgba(255,92,138,.42)}
+.panel{background:linear-gradient(164deg,rgba(33,56,64,.96),rgba(11,24,31,.97));border-radius:19px;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.25),inset 0 -20px 34px rgba(0,0,0,.38),0 9px 0 rgba(0,0,0,.34),0 34px 64px rgba(0,0,0,.58)}
+.big-btn{background:linear-gradient(120deg,#e08a1e,#ff8a5c 58%,#ff5c8a);text-shadow:0 2px 7px rgba(80,25,0,.55);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -13px 22px rgba(120,30,10,.4),0 6px 0 #6e2c0d,0 22px 42px rgba(255,110,80,.4);
+  transition:transform .15s,box-shadow .15s}
+.big-btn:hover:not(:disabled){transform:translateY(-3px);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -13px 22px rgba(120,30,10,.4),0 9px 0 #6e2c0d,0 30px 52px rgba(255,110,80,.48)}
+.big-btn:active:not(:disabled){transform:translateY(4px);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 2px 0 #6e2c0d,0 12px 24px rgba(255,110,80,.38)}
+.ghost-btn{background:linear-gradient(162deg,rgba(34,56,64,.94),rgba(12,26,33,.96));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 5px 0 rgba(0,0,0,.38),0 18px 34px rgba(0,0,0,.5);
+  transition:transform .15s,box-shadow .15s}
+.ghost-btn:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 0 rgba(0,0,0,.38),0 10px 20px rgba(0,0,0,.5)}
+.close-x{box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 4px 0 rgba(0,0,0,.36),0 14px 28px rgba(0,0,0,.5)}
+.switch{box-shadow:inset 0 3px 8px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.18)}
+.switch::after{box-shadow:0 3px 0 rgba(0,0,0,.35),0 8px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.5)}
+.meme-chips span{background:linear-gradient(160deg,rgba(18,52,52,.92),rgba(8,28,30,.94));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 0 rgba(0,0,0,.34),0 12px 24px rgba(0,0,0,.45)}
+#endingCard h2{filter:drop-shadow(0 4px 0 rgba(70,20,6,.75)) drop-shadow(0 14px 30px rgba(0,0,0,.7))}
+#toast{background:linear-gradient(160deg,rgba(36,58,66,.97),rgba(11,24,31,.97));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 5px 0 rgba(0,0,0,.36),0 20px 40px rgba(0,0,0,.55)}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+@media(max-width:640px){
+  .hud-chip:has(#hudCard){display:none}
+  .hud-btn,.hud-chip{white-space:nowrap;flex:none}
+  .neon-sign{top:6.5%;font-size:15px;letter-spacing:5px;padding:14px 8px;opacity:.92}
+  .neon-sign.left{left:2.5vw}.neon-sign.right{right:2.5vw}
+  #title{padding-bottom:calc(2.2vh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #title .t-actors img{height:47vh}
+  #title .hook{font-size:12px;letter-spacing:1.5px;padding:6px 13px;margin:0 10px 4px}
+  #title h1{font-size:13.8vw}
+  #title .sub{font-size:11px;letter-spacing:2.5px;margin:7px 0 11px;padding:0 8px;line-height:1.8}
+  .voice-preview{padding:8px 10px 7px;margin-bottom:11px;border-radius:16px}
+  .vp-head b{font-size:14px}.vp-head span{font-size:11px}
+  .vp-row{gap:3px;margin-top:6px}
+  .vp-btn .vp-nm{font-size:10.5px}.vp-btn .vp-num{font-size:9.5px}
+  .menu{gap:9px}.menu button{padding:12px 6px;font-size:16px;min-height:49px;letter-spacing:2.5px}
+  .menu button.primary{font-size:18.5px;min-height:54px}
+  #title .note{margin-top:11px;font-size:11px;line-height:1.65}
+  .voice-chip{padding:8px 12px;font-size:12.5px}
+  #chapter .card{padding:34px 22px}
+  #dlg{padding:19px 17px 12px}
+  #btnReplay{padding:5px 10px;font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  #particles span,.actor img,#title .t-actors img,.vp-btn.voice-playing .vp-ph{animation:none!important}
+}
+body.reduced #particles{display:none}
+
+
+/* ================================================================
+   主机游戏视觉 v3 —— 学语言不抄素材
+   如龙：霓虹夜生活电影感 / 女神异闻录5：斜切大胆排版
+   剑星：人物聚光展示 / 最终幻想7重制版：菜单质感与字体层级
+   ================================================================ */
+:root{
+  --gold:#d9a94f; --gold2:#f2cf8b; --neon:#ff2e63; --neon2:#ff7aa2;
+  --teal:#19c2b8; --ivory:#f6eedd; --ink:#f6eedd; --dim:#b9ac93;
+  --panel:rgba(6,16,21,.88); --line:rgba(217,169,79,.5);
+  --cut:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
+  --cut-sm:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);
+}
+html,body{background:#02090d}
+::selection{background:var(--neon);color:#fff}
+button:focus-visible{outline:2px solid var(--neon);outline-offset:3px}
+
+/* ---- 电影调色 / 胶片颗粒 / 黑边 / 斜切转场 ---- */
+#grade{position:absolute;inset:0;z-index:7;pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(0,40,44,.20),transparent 34%,transparent 66%,rgba(80,0,28,.18)),
+    radial-gradient(ellipse 96% 78% at 50% 42%,transparent 52%,rgba(1,5,8,.62) 100%),
+    linear-gradient(180deg,rgba(1,6,9,.42),transparent 20%,transparent 74%,rgba(1,6,9,.66))}
+#grain{position:absolute;inset:0;z-index:90;pointer-events:none;opacity:.05;mix-blend-mode:overlay;contain:strict;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* 静态颗粒：动态全屏混合重绘太贵，质感几乎无差 */}
+@keyframes grainShift{0%{background-position:0 0}25%{background-position:-38px 24px}
+  50%{background-position:28px -34px}75%{background-position:-20px -14px}100%{background-position:0 0}}
+.cine-bar{position:absolute;left:0;right:0;height:0;background:#000;z-index:12;pointer-events:none;
+  transition:height .8s cubic-bezier(.7,0,.2,1)}
+.cine-bar.top{top:0}.cine-bar.bottom{bottom:0}
+#stage:has(#dlg.show) .cine-bar,#stage:has(#choices.show) .cine-bar{height:3.4vh}
+#wipe{position:absolute;inset:-4% -12%;z-index:95;pointer-events:none;background:#010507;
+  transform:translateX(-115%) skewX(-9deg)}
+#wipe.go{animation:slashWipe .68s cubic-bezier(.75,0,.2,1)}
+@keyframes slashWipe{0%{transform:translateX(-115%) skewX(-9deg)}
+  42%{transform:translateX(0) skewX(-9deg)}58%{transform:translateX(0) skewX(-9deg)}
+  100%{transform:translateX(115%) skewX(-9deg)}}
+@media(hover:hover) and (pointer:fine) and (min-width:900px){#bg{animation:camPush 26s ease-in-out infinite alternate}}
+@keyframes camPush{from{transform:scale(1.06) translate3d(calc(var(--px)*-11px),calc(var(--py)*-8px),0)}
+  to{transform:scale(1.12) translate3d(calc(var(--px)*-15px),calc(var(--py)*-10px),0)}}
+
+/* ---- 标题屏：key visual ---- */
+#title{justify-content:flex-end;text-align:left;overflow:hidden}
+#title::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(2,9,13,.86) 0%,rgba(2,9,13,.55) 34%,transparent 60%),
+             linear-gradient(0deg,rgba(2,9,13,.88),transparent 34%),
+             linear-gradient(180deg,rgba(2,9,13,.5),transparent 22%)}
+#title::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:radial-gradient(ellipse 92% 76% at 50% 44%,transparent 54%,rgba(1,5,8,.55) 100%)}
+#title .t-actors{z-index:2}
+#title .t-actors img{bottom:-2vh;height:min(97vh,980px);
+  -webkit-mask-image:radial-gradient(ellipse 60% 90% at 50% 42%,#000 52%,transparent 80%);
+  mask-image:radial-gradient(ellipse 60% 90% at 50% 42%,#000 52%,transparent 80%)}
+#title .t-tech{left:auto;right:8.5vw;height:min(104vh,1020px);
+  filter:drop-shadow(-10px 0 22px rgba(255,46,99,.38)) drop-shadow(8px 0 18px rgba(217,169,79,.3)) drop-shadow(0 30px 34px rgba(0,0,0,.65))}
+#title .t-hero{left:auto;right:25vw;height:min(64vh,640px);bottom:-1vh;opacity:.92;
+  filter:brightness(.92) drop-shadow(-8px 0 18px rgba(25,194,184,.32)) drop-shadow(0 26px 30px rgba(0,0,0,.62))}
+.neon-sign{top:9%;border-radius:4px;clip-path:var(--cut-sm)}
+.neon-sign.left{left:2vw}.neon-sign.right{right:1.6vw;opacity:.9}
+.title-main{position:static;margin:0 auto 0 7vw;width:min(620px,54vw);padding-bottom:11vh}
+.title-kicker,.menu{position:relative;z-index:4}
+.title-kicker{color:var(--teal);font-size:12px;font-weight:700;letter-spacing:6px;margin-bottom:12px;
+  text-shadow:0 0 14px rgba(25,194,184,.8)}
+.title-kicker::before{content:"";display:inline-block;width:34px;height:3px;background:var(--neon);
+  margin-right:12px;vertical-align:middle;transform:skewX(-24deg);box-shadow:0 0 12px rgba(255,46,99,.9)}
+#title .hook{display:inline-block;background:rgba(2,10,14,.72);border:none;border-left:4px solid var(--gold);
+  border-radius:0;clip-path:var(--cut-sm);padding:8px 18px 8px 14px;margin:0 0 6px;
+  font-size:clamp(13px,1.5vw,16px);letter-spacing:3px;transform:none;box-shadow:none}
+#title h1{font-size:clamp(64px,7.4vw,112px);white-space:nowrap;padding-right:.1em;font-weight:900;letter-spacing:1px;line-height:1.04;
+  padding:0;transform:translate3d(calc(var(--px)*6px),0,0);
+  background:linear-gradient(172deg,#fffaf0 8%,#f2cf8b 38%,#d9a94f 58%,#ff7aa2 88%,#ff2e63 108%);
+  -webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 3px 0 rgba(40,8,16,.9)) drop-shadow(0 14px 30px rgba(0,0,0,.75))}
+#title h1::before{transform:translate(5px,6px);-webkit-text-fill-color:rgba(10,4,8,.85);color:rgba(10,4,8,.85)}
+#title h1::after{transform:translate(-3px,-2px);-webkit-text-fill-color:rgba(255,46,99,.4);color:rgba(255,46,99,.4)}
+#title .sub{margin:12px 0 20px;color:#e8dcc2;font-size:13px;letter-spacing:5px;transform:none}
+#title .sub::after{content:"";display:block;width:min(430px,80%);height:1px;margin-top:14px;
+  background:linear-gradient(90deg,var(--neon),var(--gold),transparent)}
+.menu{display:flex;flex-direction:column;gap:9px;width:min(380px,100%);transform:none}
+.menu button{position:relative;text-align:left;padding:12px 20px 11px 34px;border:none;border-radius:0;
+  clip-path:var(--cut-sm);font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:5px;min-height:50px;
+  background:linear-gradient(90deg,rgba(8,22,28,.92),rgba(8,22,28,.55));
+  box-shadow:inset 3px 0 0 rgba(217,169,79,.65);text-shadow:0 2px 8px #000;
+  transition:transform .16s,background .16s,color .16s}
+.menu button::before{content:"▶";position:absolute;left:13px;top:50%;transform:translateY(-50%) scaleX(.8);
+  font-size:11px;color:var(--neon);opacity:0;transition:opacity .15s,left .15s}
+.menu button::after{content:attr(data-sub);float:right;font-family:var(--sans);font-size:10px;font-weight:700;
+  letter-spacing:3px;color:rgba(246,238,221,.45);margin-top:7px}
+.menu button.primary{font-size:23px;padding-top:14px;padding-bottom:13px;color:#fff;
+  background:linear-gradient(90deg,#c40f45,#ff2e63 55%,rgba(255,46,99,.35));
+  box-shadow:inset 3px 0 0 #ffd9e4}
+.menu button.primary::after{color:rgba(255,255,255,.75)}
+.menu button:hover:not(:disabled),.menu button:focus-visible:not(:disabled){
+  transform:translateX(14px);background:linear-gradient(90deg,#f6eedd,rgba(246,238,221,.82));color:#14100a;
+  text-shadow:none;box-shadow:inset 4px 0 0 var(--neon)}
+.menu button:hover:not(:disabled)::before,.menu button:focus-visible:not(:disabled)::before{opacity:1;left:16px}
+.menu button:hover:not(:disabled)::after{color:rgba(20,16,10,.55)}
+.menu button:active:not(:disabled){transform:translateX(14px) scale(.985)}
+.menu button:disabled{opacity:.34}
+.voice-preview{position:absolute;z-index:4;right:3vw;bottom:3.4vh;width:min(500px,42vw);margin:0;
+  border:none;border-top:1px solid rgba(217,169,79,.65);border-radius:0;clip-path:var(--cut);
+  background:linear-gradient(160deg,rgba(6,18,24,.88),rgba(4,12,17,.78));transform:none;
+  box-shadow:0 24px 50px rgba(0,0,0,.55)}
+.vp-head b{color:var(--gold2)}
+.vp-ph{border-radius:0;clip-path:polygon(50% 0,100% 24%,100% 78%,50% 100%,0 78%,0 24%);
+  border:none;background:radial-gradient(circle at 50% 30%,#33545c,#0a1c24 80%)}
+.vp-btn:hover .vp-ph,.vp-btn:focus-visible .vp-ph{transform:translateY(-5px) scale(1.1);
+  box-shadow:0 0 26px rgba(255,46,99,.65)}
+.vp-btn .vp-num{color:var(--teal);font-weight:700}
+#title .note{position:absolute;z-index:4;left:7vw;bottom:2.6vh;max-width:min(560px,50vw);margin:0;padding:0;
+  background:none;box-shadow:none;backdrop-filter:none;text-align:left;font-size:11.5px;line-height:1.7;
+  color:rgba(232,220,194,.78);text-shadow:0 2px 8px #000}
+.voice-chip{border-radius:0;clip-path:var(--cut-sm);border:none;
+  background:linear-gradient(90deg,rgba(8,22,28,.92),rgba(8,22,28,.7));
+  box-shadow:inset 3px 0 0 var(--neon)}
+
+/* ---- HUD ---- */
+#hud{padding:calc(14px + env(safe-area-inset-top,0px)) 18px 12px;gap:7px}
+.hud-chip,.hud-btn{border:none;border-radius:0;clip-path:var(--cut-sm);
+  background:linear-gradient(90deg,rgba(5,16,21,.92),rgba(5,16,21,.78));box-shadow:none}
+.hud-chip{box-shadow:inset 3px 0 0 var(--gold);letter-spacing:1px}
+.hud-chip b{color:var(--gold2)}
+#hudChapter{background:linear-gradient(90deg,#c40f45,rgba(196,15,69,.55));color:#fff;font-weight:700;
+  letter-spacing:3px;box-shadow:none}
+.hud-btn{letter-spacing:2px}
+.hud-btn:hover{background:rgba(246,238,221,.92);color:#14100a}
+.hud-btn.active{background:var(--neon);color:#fff;font-weight:700}
+
+/* ---- 对话：电影字幕条 ---- */
+.actor{bottom:16.5vh;height:min(81vh,780px)}
+.actor img{-webkit-mask-image:radial-gradient(ellipse 60% 90% at 50% 42%,#000 52%,transparent 80%);
+  mask-image:radial-gradient(ellipse 60% 90% at 50% 42%,#000 52%,transparent 80%);
+  filter:drop-shadow(-8px 0 16px rgba(25,194,184,.34)) drop-shadow(8px 0 18px rgba(255,46,99,.34)) drop-shadow(0 26px 28px rgba(0,0,0,.6))}
+.actor.left{left:5vw}.actor.right{right:5vw}
+.actor.center{margin-left:calc(min(81vh,780px)*-.21)}
+.actor.speaking{transform:translateY(-8px) scale(1.035);z-index:2}
+.actor.speaking img{filter:brightness(1.1) drop-shadow(-9px 0 20px rgba(25,194,184,.5)) drop-shadow(9px 0 24px rgba(255,120,90,.55)) drop-shadow(0 28px 30px rgba(0,0,0,.6))}
+.actor.dimmed{transform:translateY(4px) scale(.985)}
+.actor.dimmed img{filter:brightness(.42) saturate(.55) blur(.7px) drop-shadow(0 18px 22px rgba(0,0,0,.5))}
+.actor .badge{border:none;border-radius:0;clip-path:var(--cut-sm);background:var(--ivory);color:#14100a;
+  font-weight:700;letter-spacing:2px;box-shadow:inset 4px 0 0 var(--neon)}
+#dlg{width:min(1180px,96vw);bottom:calc(3.6vh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  border:none;border-radius:0;clip-path:none;background:none;isolation:isolate;
+  padding:28px 38px 16px;min-height:138px;transform:translateX(-50%)}
+#dlg::after{content:"";position:absolute;inset:0;z-index:-1;clip-path:var(--cut);
+  border-top:1px solid rgba(217,169,79,.75);
+  background:linear-gradient(90deg,rgba(3,11,15,.93),rgba(3,11,15,.82) 68%,rgba(3,11,15,.6));
+  backdrop-filter:blur(8px);box-shadow:0 30px 70px rgba(0,0,0,.65)}
+#dlg::before{left:0;right:auto;width:180px;height:3px;top:-1px;border-radius:0;
+  background:linear-gradient(90deg,var(--neon),transparent);opacity:1}
+#speaker{top:-17px;left:30px;z-index:2;background:var(--ivory);color:#14100a;border-radius:0;
+  clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);padding:7px 26px 7px 20px;
+  font-size:17px;letter-spacing:3px;box-shadow:inset 5px 0 0 var(--neon);text-shadow:none}
+#speaker.narr{background:#0d3f3c;color:#c9fff8;box-shadow:inset 5px 0 0 var(--teal)}
+#text{font-size:20px;line-height:1.82;letter-spacing:1px;min-height:72px}
+#text .hl{color:var(--gold2)}
+#clock{color:var(--teal);font-weight:700;letter-spacing:2px}
+#next{color:var(--neon2);font-weight:700;letter-spacing:2px}
+#btnReplay{border:none;border-radius:0;clip-path:var(--cut-sm);background:rgba(246,238,221,.12);
+  color:var(--ivory);box-shadow:inset 3px 0 0 var(--gold)}
+#btnReplay:hover{background:var(--ivory);color:#14100a}
+
+/* ---- 选择：斜切条 ---- */
+#choices{background:linear-gradient(90deg,transparent 30%,rgba(2,8,11,.55));padding:24px 7vw 24px 24px;
+  place-items:center end}
+#choices .box{width:min(580px,94vw);gap:11px}
+#choices .prompt{align-self:flex-start;background:none;border:none;border-radius:0;box-shadow:none;
+  padding:0 0 4px 16px;border-left:5px solid var(--neon);font-size:23px;font-weight:700;letter-spacing:3px;
+  text-align:left}
+.choice{position:relative;border:none;border-radius:0;clip-path:var(--cut);
+  background:linear-gradient(90deg,rgba(4,13,18,.94),rgba(4,13,18,.72));
+  box-shadow:inset 4px 0 0 rgba(217,169,79,.8);padding:16px 24px 15px 58px;font-size:18px;
+  text-shadow:0 2px 8px #000;transition:transform .16s,background .16s,color .16s}
+.choice .choice-no{position:absolute;left:18px;top:50%;transform:translateY(-50%) skewX(-8deg);
+  font-family:var(--serif);font-size:22px;font-weight:900;font-style:italic;color:rgba(246,238,221,.35)}
+.choice .tag{border:none;border-radius:0;background:var(--neon);color:#fff;font-weight:700;
+  padding:2px 9px;letter-spacing:1px;vertical-align:2px}
+.choice small{color:var(--dim)}
+.choice:hover,.choice:active{transform:translateX(-16px);
+  background:linear-gradient(90deg,#f6eedd,rgba(246,238,221,.86));color:#14100a;text-shadow:none;
+  box-shadow:inset 5px 0 0 var(--neon)}
+.choice:hover .choice-no{color:var(--neon)}
+.choice:hover small{color:#5c5142}
+#choices.show .choice{animation:choiceIn .45s cubic-bezier(.2,.9,.25,1) backwards}
+#choices.show .choice:nth-child(2){animation-delay:.07s}
+#choices.show .choice:nth-child(3){animation-delay:.14s}
+#choices.show .choice:nth-child(4){animation-delay:.21s}
+@keyframes choiceIn{from{opacity:0;transform:translateX(70px) skewX(-6deg)}to{opacity:1;transform:translateX(0)}}
+
+/* ---- 章节卡：黑场大字幕 ---- */
+#chapter{background:#010507;backdrop-filter:none;place-items:center start;padding:0 8vw}
+#chapter::before{content:"MIDNIGHT CHAPTER";position:absolute;right:2vw;bottom:6vh;
+  font-family:var(--serif);font-size:clamp(44px,8.2vw,118px);font-weight:900;font-style:italic;letter-spacing:2px;
+  color:transparent;-webkit-text-stroke:1px rgba(246,238,221,.13);pointer-events:none;white-space:nowrap}
+#chapter .card{background:none;border:none;border-radius:0;box-shadow:none;backdrop-filter:none;
+  text-align:left;padding:0;transform:none;max-width:88vw}
+#chapter.show .card{animation:chapterIn .8s cubic-bezier(.2,.9,.25,1) backwards}
+@keyframes chapterIn{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:translateX(0)}}
+#chapter .no{color:var(--neon2);font-weight:700;letter-spacing:10px;font-size:15px}
+#chapter .rule{width:150px;height:4px;margin:20px 0;background:linear-gradient(90deg,var(--neon),var(--gold),transparent);
+  transform:skewX(-24deg)}
+#chapter h2{font-size:clamp(42px,7.4vw,86px);font-weight:900;letter-spacing:5px;margin:0;
+  background:linear-gradient(172deg,#fffaf0,#f2cf8b 55%,#d9a94f);
+  -webkit-background-clip:text;background-clip:text}
+#chapter p{color:#cfc2a6;letter-spacing:4px;font-size:15px;margin-top:12px}
+
+/* ---- 通用覆盖层 / 面板（FF式菜单） ---- */
+.overlay{background:
+  linear-gradient(115deg,rgba(255,46,99,.10),transparent 42%),
+  linear-gradient(245deg,rgba(25,194,184,.09),transparent 46%),
+  rgba(3,10,14,.94);backdrop-filter:blur(10px);padding-top:calc(22px + env(safe-area-inset-top,0px))}
+.overlay.show .inner{animation:ovIn .5s cubic-bezier(.2,.9,.25,1) backwards}
+@keyframes ovIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+.overlay h2{text-align:left;padding-left:5px;font-weight:900;letter-spacing:6px;
+  background:linear-gradient(172deg,#fffaf0,#f2cf8b 60%,#d9a94f);
+  -webkit-background-clip:text;background-clip:text}
+.overlay h2::before{content:"";display:inline-block;width:8px;height:.92em;background:var(--neon);
+  margin-right:16px;transform:skewX(-18deg);vertical-align:-.08em;box-shadow:0 0 16px rgba(255,46,99,.8)}
+.overlay .lead{text-align:left;margin:10px 0 20px;color:#cfc2a6}
+.close-x{border:none;border-radius:0;clip-path:var(--cut-sm);background:rgba(246,238,221,.1);box-shadow:none}
+.close-x:hover{background:var(--neon);color:#fff}
+.panel{border:none;border-top:1px solid rgba(217,169,79,.55);border-radius:0;clip-path:var(--cut);
+  background:linear-gradient(160deg,rgba(10,26,33,.94),rgba(5,15,20,.94));box-shadow:0 26px 56px rgba(0,0,0,.55)}
+.panel h3{color:var(--gold2);letter-spacing:4px}
+.panel h3::before{content:"";display:inline-block;width:22px;height:3px;background:var(--neon);
+  margin-right:10px;vertical-align:middle;transform:skewX(-24deg)}
+.rowline{border-bottom:1px solid rgba(246,238,221,.1)}
+.rowline b{color:var(--gold2)}
+.set-row{border-bottom:1px solid rgba(246,238,221,.1)}
+.switch{border:none;border-radius:0;clip-path:var(--cut-sm);background:#12262f}
+.switch::after{border-radius:0;clip-path:var(--cut-sm)}
+.switch.on{background:linear-gradient(90deg,#c40f45,var(--neon))}
+.slot{border-bottom:1px solid rgba(246,238,221,.1)}
+.big-btn{border:none;border-radius:0;clip-path:var(--cut-sm);letter-spacing:4px;
+  background:linear-gradient(90deg,#c40f45,var(--neon) 60%,#ff6b93);color:#fff;
+  box-shadow:0 16px 36px rgba(255,46,99,.32);transition:transform .15s,filter .15s}
+.big-btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 20px 42px rgba(255,46,99,.4)}
+.big-btn:active:not(:disabled){transform:translateY(1px) scale(.985)}
+.ghost-btn{border:none;border-radius:0;clip-path:var(--cut-sm);letter-spacing:3px;
+  background:rgba(246,238,221,.1);box-shadow:inset 3px 0 0 rgba(217,169,79,.7);transition:background .15s,color .15s,transform .15s}
+.ghost-btn:hover{background:var(--ivory);color:#14100a}
+#toast{border:none;border-radius:0;clip-path:var(--cut-sm);background:var(--ivory);color:#14100a;
+  font-weight:700;box-shadow:inset 5px 0 0 var(--neon),0 18px 40px rgba(0,0,0,.55)}
+.overlay::-webkit-scrollbar{width:6px}
+.overlay::-webkit-scrollbar-thumb{background:rgba(217,169,79,.55)}
+.overlay::-webkit-scrollbar-track{background:rgba(255,255,255,.04)}
+
+/* ---- 选人：角色选择屏 ---- */
+#ovPick{--accent:#ff2e63;--accentSoft:rgba(255,46,99,.16)}
+#ovPick .inner{width:min(1440px,100%);display:grid;gap:16px 22px;
+  grid-template-columns:minmax(320px,410px) 1fr;
+  grid-template-areas:"head head" "lead lead" "show grid" "bar bar"}
+#ovPick h2{grid-area:head;font-size:clamp(34px,4.6vw,54px)}
+#ovPick .lead{grid-area:lead;margin:0}
+#pickShow{grid-area:show;position:relative;overflow:hidden;min-height:0;clip-path:var(--cut);
+  background:radial-gradient(ellipse 90% 60% at 50% 18%,var(--accentSoft),transparent 70%),
+             linear-gradient(170deg,rgba(16,38,47,.72),rgba(5,15,20,.92) 78%),
+             url(assets/spa-bg.webp) center/cover no-repeat;
+  box-shadow:inset 0 0 0 1px rgba(246,238,221,.12),0 30px 64px rgba(0,0,0,.6)}
+#pickShow::before{content:"";position:absolute;left:50%;bottom:9%;width:74%;height:70px;transform:translateX(-50%);
+  border-radius:50%;filter:blur(10px);
+  background:radial-gradient(ellipse at center,var(--accentSoft),transparent 70%)}
+#pickShow::after{content:"";position:absolute;inset:auto 0 0;height:46%;
+  background:linear-gradient(180deg,transparent,rgba(2,8,11,.94) 72%)}
+#pickShowImg{position:absolute;left:50%;bottom:-2%;height:106%;transform:translateX(-50%);
+  -webkit-mask-image:radial-gradient(ellipse 62% 90% at 50% 42%,#000 54%,transparent 82%);
+  mask-image:radial-gradient(ellipse 62% 90% at 50% 42%,#000 54%,transparent 82%);
+  filter:drop-shadow(-8px 0 18px var(--accentSoft)) drop-shadow(0 24px 26px rgba(0,0,0,.6));
+  transition:opacity .25s}
+#pickShow.swap #pickShowImg{animation:showSwap .38s cubic-bezier(.2,.9,.25,1)}
+@keyframes showSwap{from{opacity:0;transform:translateX(-42%) scale(1.04)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+#pickShowNum{position:absolute;top:2%;right:4%;font-family:var(--serif);font-size:118px;font-weight:900;
+  font-style:italic;line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--accent);opacity:.55}
+#pickShowInfo{position:absolute;left:24px;right:24px;bottom:20px;z-index:2}
+#pickShowInfo .ps-type{color:var(--accent);font-weight:700;letter-spacing:4px;font-size:12.5px;
+  filter:brightness(1.5)}
+#pickShowInfo .ps-name{font-family:var(--serif);font-size:46px;font-weight:900;letter-spacing:6px;line-height:1.15;
+  text-shadow:0 4px 18px #000}
+#pickShowInfo .ps-stats{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#pickShowInfo .ps-stats span{background:rgba(246,238,221,.12);clip-path:var(--cut-sm);
+  padding:4px 11px;font-size:12.5px;letter-spacing:1px}
+#pickShowInfo .ps-stats b{color:var(--gold2)}
+#pickShowInfo .ps-quote{color:#ffe9d2;font-style:italic;line-height:1.65;font-size:14.5px}
+#techGrid{grid-area:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-content:start}
+.tcard{border:none;border-radius:0;clip-path:var(--cut);padding:0;
+  background:linear-gradient(170deg,#122a34,#07151c);box-shadow:none;
+  transition:transform .18s,filter .18s}
+.tcard:hover{transform:translateY(-6px);filter:brightness(1.1)}
+.tcard.sel{transform:translateY(-6px) scale(1.03);filter:brightness(1.14);
+  box-shadow:inset 0 0 0 2px var(--accent),0 22px 44px rgba(0,0,0,.6)}
+.tcard .ph{aspect-ratio:3/2.25;background:radial-gradient(ellipse 90% 70% at 50% 20%,#1d3d47,#081820 78%)}
+.tcard .ph img{object-position:50% 13%;
+  -webkit-mask-image:linear-gradient(180deg,#000 78%,transparent 99%);
+  mask-image:linear-gradient(180deg,#000 78%,transparent 99%)}
+.tcard .ph::after{background:linear-gradient(180deg,transparent 55%,rgba(4,12,16,.72))}
+.tcard .num{top:0;left:0;border-radius:0;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);
+  background:var(--accent);color:#fff;font-style:italic;font-weight:900;padding:5px 16px 5px 10px;box-shadow:none}
+.tcard .st{top:8px;right:8px;border:none;border-radius:0;clip-path:var(--cut-sm);box-shadow:none}
+.tcard .bd{padding:9px 13px 10px}
+.tcard .nm{font-weight:900;letter-spacing:3px}
+.tcard .nm span{color:var(--neon2)}
+.tcard .meta{font-size:12px;line-height:1.65}
+.tcard .quote{font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#pickBar{grid-area:bar;position:static;border:none;border-top:1px solid rgba(217,169,79,.6);border-radius:0;clip-path:var(--cut);
+  background:linear-gradient(90deg,rgba(8,22,28,.96),rgba(8,22,28,.8));box-shadow:0 24px 50px rgba(0,0,0,.55)}
+#pickInfo b{color:var(--gold2)}
+
+/* ---- 换装：聚光舞台 ---- */
+#ovOutfit .inner{width:min(1280px,100%)}
+#ovOutfit h2{font-size:clamp(34px,4.6vw,54px)}
+#outfitWrap{grid-template-columns:minmax(340px,470px) 1fr;gap:26px}
+#outfitPreview{border:none;border-radius:0;clip-path:var(--cut);transform:none;height:min(72vh,740px);
+  background:radial-gradient(ellipse 78% 52% at 50% 16%,rgba(255,210,150,.28),transparent 68%),
+             radial-gradient(ellipse 90% 34% at 50% 96%,rgba(255,46,99,.22),transparent 70%),
+             linear-gradient(170deg,rgba(19,44,54,.66),rgba(5,15,20,.9) 78%),
+             url(assets/spa-bg.webp) center/cover no-repeat;
+  box-shadow:0 34px 70px rgba(0,0,0,.62)}
+#outfitPreview::before{content:"";position:absolute;left:50%;top:-6%;width:62%;height:88%;z-index:1;
+  transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,226,170,.20),transparent 78%);
+  clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
+#outfitPreview img{height:100%;max-height:none;object-fit:none;object-position:50% -30px;
+  -webkit-mask-image:radial-gradient(ellipse 64% 90% at 50% 42%,#000 56%,transparent 84%);
+  mask-image:radial-gradient(ellipse 64% 90% at 50% 42%,#000 56%,transparent 84%)}
+#outfitPreview.flash img{animation:outfitSwap .42s cubic-bezier(.2,.9,.25,1)}
+@keyframes outfitSwap{0%{opacity:.25;transform:scale(1.05);filter:brightness(1.7)}
+  100%{opacity:1;transform:scale(1)}}
+.stage-tag{position:absolute;top:16px;left:18px;z-index:3;color:var(--gold2);font-size:11px;font-weight:700;
+  letter-spacing:5px;text-shadow:0 2px 10px #000}
+.stage-tag::before{content:"";display:inline-block;width:26px;height:3px;background:var(--neon);
+  margin-right:10px;vertical-align:middle;transform:skewX(-24deg)}
+#outfitPreview .cap{z-index:3;padding:44px 22px 18px;
+  background:linear-gradient(transparent,rgba(2,8,11,.94))}
+#outfitPreview .cap b{font-size:22px;font-weight:900;letter-spacing:3px}
+#outfitGrid{counter-reset:outfit;gap:11px}
+.ocard{position:relative;border:none;border-radius:0;clip-path:var(--cut);min-height:88px;
+  padding:15px 18px 14px 56px;background:linear-gradient(90deg,rgba(13,32,40,.94),rgba(7,19,25,.9));
+  box-shadow:inset 4px 0 0 rgba(217,169,79,.55);transition:transform .16s,background .16s,color .16s}
+.ocard::before{counter-increment:outfit;content:counter(outfit,decimal-leading-zero);
+  position:absolute;left:16px;top:50%;transform:translateY(-50%) skewX(-8deg);
+  font-family:var(--serif);font-size:20px;font-weight:900;font-style:italic;color:rgba(246,238,221,.32)}
+.ocard:hover{transform:translateX(-8px)}
+.ocard.sel{background:linear-gradient(90deg,#f6eedd,rgba(246,238,221,.85));color:#14100a;
+  box-shadow:inset 5px 0 0 var(--neon)}
+.ocard.sel::before{color:var(--neon)}
+.ocard.sel .od{color:#5c5142}
+.ocard .on{font-weight:900}
+.ocard .op{color:var(--neon2);font-weight:700}
+.ocard.sel .op{color:#c40f45}
+
+/* ---- 结算：result 画面 ---- */
+#ovEnding .inner{width:min(980px,100%)}
+#endingCard{text-align:left}
+.result-head{display:flex;align-items:center;gap:26px;margin-bottom:8px}
+.result-grade{flex:none;text-align:center}
+.result-grade .g{font-family:var(--serif);font-size:clamp(96px,15vw,168px);font-weight:900;font-style:italic;
+  line-height:.95;color:transparent;-webkit-text-stroke:2.5px var(--gold);
+  filter:drop-shadow(0 0 26px rgba(217,169,79,.45))}
+.result-grade .g-lab{color:var(--gold2);letter-spacing:6px;font-size:12px;font-weight:700;margin-top:4px}
+.result-portrait{flex:none;width:118px;height:168px;object-fit:cover;object-position:top center;
+  clip-path:var(--cut);filter:drop-shadow(-6px 0 14px rgba(255,46,99,.35))}
+.result-titles{flex:1;min-width:0}
+#endingCard .e-no{color:var(--neon2);font-weight:700;letter-spacing:5px}
+#endingCard h2{font-size:clamp(38px,7vw,64px);font-weight:900;margin:8px 0 0}
+#endingCard h2::before{display:none}
+#endingCard .e-desc{margin:22px 0;max-width:none;font-size:16.5px;line-height:2.05;
+  border-left:4px solid var(--gold);padding-left:20px}
+.meme-chips{justify-content:flex-start}
+.meme-chips span{border:none;border-radius:0;clip-path:var(--cut-sm);background:rgba(25,194,184,.14);
+  color:#8ff5ec;box-shadow:inset 3px 0 0 var(--teal);padding:6px 14px}
+.echo li{margin-left:20px}
+#ovEnding .btn-row{justify-content:flex-start}
+
+/* ---- 手机竖屏构图 ---- */
+@media(max-width:900px){
+  #title{display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 calc(2vh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #title::before{background:linear-gradient(0deg,rgba(2,9,13,.94) 30%,rgba(2,9,13,.35) 58%,rgba(2,9,13,.45))}
+  #title .t-actors img{height:60vh;bottom:auto;top:3.5vh}
+  #title .t-tech{right:-4vw}
+  #title .t-hero{right:auto;left:-12vw;height:52vh;top:7vh;opacity:.88}
+  .neon-sign{top:5.5%;font-size:14px;padding:12px 7px}
+  .title-main{display:contents}
+  .title-kicker{order:1;position:relative;z-index:4;text-align:center;margin:0 0 8px;font-size:10.5px;letter-spacing:4px}
+  #title .hook{order:2;align-self:center;position:relative;z-index:4;font-size:12px;letter-spacing:1.5px;
+    padding:6px 14px;margin:0 10px 2px;text-align:center}
+  #title h1{order:3;position:relative;z-index:4;text-align:center;font-size:15.5vw}
+  #title .sub{order:4;position:relative;z-index:4;text-align:center;font-size:11px;letter-spacing:2.5px;
+    margin:8px 0 12px;padding:0 10px;line-height:1.8}
+  #title .sub::after{margin:10px auto 0}
+  .voice-preview{order:5;position:relative;right:auto;bottom:auto;width:min(560px,94vw);margin:0 auto 11px;
+    padding:9px 12px 8px}
+  .menu{order:6;position:relative;z-index:4;display:grid;grid-template-columns:1fr 1fr;gap:9px;
+    width:min(560px,94vw);margin:0 auto}
+  .menu button{padding:12px 12px 11px 26px;font-size:16px;letter-spacing:2.5px;min-height:50px;text-align:left}
+  .menu button.primary{grid-column:1/-1;font-size:19px;min-height:56px}
+  .menu #btnHow{grid-column:1/-1}
+  .menu button::after{display:none}
+  #title .note{order:7;position:relative;left:auto;bottom:auto;max-width:94vw;margin:11px auto 0;
+    text-align:center;font-size:11px}
+  .actor{height:57vh;bottom:25vh}
+  .actor.left{left:-15vw}.actor.right{right:-15vw}
+  .actor.center{margin-left:calc(57vh*-.21)}
+  #dlg{padding:24px 20px 13px;min-height:124px;bottom:calc(2.4vh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #text{font-size:16.5px;min-height:60px;line-height:1.75}
+  #speaker{left:18px;font-size:15px;padding:6px 20px 6px 15px}
+  #choices{place-items:center;padding:20px}
+  #choices .prompt{font-size:19px}
+  .choice{padding:14px 18px 13px 50px;font-size:16.5px}
+  #chapter{padding:0 7vw}
+  #ovPick .inner{display:block}
+  #pickShow{min-height:0;height:212px;margin-bottom:14px}
+  #pickShowImg{left:17%;height:118%}
+  #pickShowNum{font-size:64px;top:4%}
+  #pickShowInfo{left:36%;right:16px;bottom:14px}
+  #pickShowInfo .ps-name{font-size:28px}
+  #pickShowInfo .ps-type{font-size:11px;letter-spacing:2px}
+  #pickShowInfo .ps-quote{display:none}
+  #techGrid{grid-template-columns:repeat(2,1fr);gap:10px}
+  #pickBar{margin-top:14px;position:sticky;bottom:0}
+  #outfitWrap{grid-template-columns:1fr;gap:16px}
+  #outfitPreview{height:50vh}
+  #outfitPreview img{object-fit:cover;object-position:50% 9%}
+  #outfitGrid{grid-template-columns:repeat(2,1fr);gap:9px}
+  .ocard{min-height:76px;padding:12px 12px 11px 42px}
+  .ocard::before{left:11px;font-size:16px}
+  .ocard .on{font-size:15.5px;letter-spacing:1px}
+  .result-head{gap:16px}
+  .result-portrait{width:82px;height:122px}
+  .overlay h2{letter-spacing:4px}
+}
+@media(max-width:640px){
+  .hud-chip:has(#hudCard){display:none}
+  #hud{padding-left:10px;padding-right:10px}
+  .vp-ph{width:clamp(38px,10vw,52px);height:clamp(38px,10vw,52px)}
+}
+@media (prefers-reduced-motion:reduce){
+  #grain,#bg,#choices.show .choice,#chapter.show .card,.overlay.show .inner,
+  #pickShow.swap #pickShowImg,#outfitPreview.flash img{animation:none!important}
+}
+body.reduced #grain{display:none}
+body.reduced #bg{animation:none}
+
+
+/* ===== 流畅度：低端机自动降级 + 横屏紧凑 + 三人同屏 ===== */
+.actor.trio{height:min(68vh,660px)}
+.actor.mid{left:50%;margin-left:calc(min(68vh,660px)*-.21)}
+.choice:disabled{opacity:.55}
+body.lowfx #grain{animation:none;mix-blend-mode:normal;opacity:.035}
+body.lowfx #particles,body.lowfx .floor-glow{display:none}
+body.lowfx #bg{animation:none}
+body.lowfx .actor img,body.lowfx #title .t-actors img{animation:none}
+body.lowfx .actor img{filter:drop-shadow(0 18px 22px rgba(0,0,0,.55))}
+body.lowfx .actor.speaking img{filter:brightness(1.1) drop-shadow(0 20px 24px rgba(0,0,0,.55))}
+body.lowfx .actor.dimmed img{filter:brightness(.45) saturate(.6)}
+body.lowfx #title .t-tech{filter:drop-shadow(0 24px 28px rgba(0,0,0,.6))}
+body.lowfx #title .t-hero{filter:brightness(.95)}
+body.lowfx *{backdrop-filter:none!important}
+body.lowfx .neon-sign{box-shadow:none}
+@media(max-width:640px){
+  #chapter h2{text-wrap:balance}
+  .actor.trio{height:48vh}.actor.mid{margin-left:calc(48vh*-.21)}
+  .actor.trio.left{left:-8vw}.actor.trio.right{right:-8vw}
+  #hud{gap:4px;padding-left:8px;padding-right:8px}
+  .hud-btn{padding:6px 8px;font-size:11.5px;min-height:34px;letter-spacing:0}
+  .hud-chip{font-size:11px;padding:5px 8px}
+}
+@media(max-height:540px){
+  #title .t-actors img{height:86vh;top:auto;bottom:0}
+  #title h1{font-size:clamp(36px,11vh,50px);line-height:1.3;padding:2px 0}
+  #title .hook{margin-bottom:0}
+  .title-kicker{margin-bottom:4px}
+  #title .hook{font-size:12px}
+  #title .sub{margin:6px 0 10px;font-size:11px}
+  .title-main{padding-bottom:4vh}
+  .voice-preview{display:none}
+  .menu button{min-height:42px;padding:8px 16px 8px 30px;font-size:16px}
+  .menu button.primary{font-size:18px}
+  #title .note{display:none}
+  .neon-sign{display:none}
+  .actor{height:62vh;bottom:26vh}
+  #dlg{min-height:104px;padding:20px 22px 10px}
+  #text{font-size:16px;min-height:50px;line-height:1.65}
+  #choices .box{gap:8px}.choice{padding:11px 18px 10px 50px;font-size:15.5px}
+  #chapter h2{font-size:clamp(30px,9vh,52px)}
+}
+
+/* ===== 技师卡片陈列 + 详情大卡（首页/选人共用） ===== */
+#title .t-tech{pointer-events:auto;cursor:pointer}
+.voice-preview{width:min(640px,48vw);padding:13px 15px 14px;clip-path:none;z-index:6;
+  border:1px solid rgba(217,169,79,.55);border-top:2px solid var(--gold);
+  background:linear-gradient(165deg,rgba(10,28,36,.94),rgba(4,12,17,.92));
+  box-shadow:0 30px 64px rgba(0,0,0,.62),inset 0 1px 0 rgba(246,238,221,.14)}
+.vp-head{align-items:center;margin-bottom:10px}
+.vp-head b{font-size:17px;letter-spacing:4px;color:var(--gold2)}
+.vp-head b::before{content:"";display:inline-block;width:24px;height:3px;background:var(--neon);
+  margin-right:10px;transform:skewX(-24deg);vertical-align:middle}
+.vp-head span{font-size:12px;color:#d8c9a8}
+.vp-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:0}
+.mini-card{--acc:#ff2e63;position:relative;display:flex;align-items:stretch;gap:0;min-height:74px;
+  padding:0;overflow:hidden;text-align:left;color:var(--ink);border:none;clip-path:var(--cut-sm);
+  background:linear-gradient(160deg,rgba(28,52,62,.96),rgba(8,20,27,.96));
+  box-shadow:inset 0 2px 0 var(--acc),inset 0 0 0 1px rgba(246,238,221,.09);
+  transition:transform .16s,filter .16s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mini-card:hover,.mini-card:focus-visible{transform:translateY(-4px);filter:brightness(1.16)}
+.mini-card:active,.mini-card.pressed{transform:translateY(1px) scale(.975);filter:brightness(1.25)}
+.mini-card .mc-ph{flex:none;width:46px;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse 90% 70% at 50% 18%,rgba(246,238,221,.22),transparent 70%),#0b2029}
+.mini-card .mc-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%;
+  pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 82%,transparent 100%)}
+.mini-card .mc-bd{flex:1;min-width:0;padding:7px 5px 6px 8px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.mini-card .mc-nm{font-family:var(--serif);font-size:16.5px;font-weight:900;letter-spacing:2px;line-height:1.15;white-space:nowrap}
+.mini-card .mc-num{font-size:10.5px;font-weight:800;letter-spacing:0;color:var(--acc);filter:brightness(1.45);white-space:nowrap}
+.mini-card .mc-type{font-size:10.5px;color:var(--dim);letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-card .mc-st{display:flex;align-items:center;gap:4px;font-size:10px;white-space:nowrap;color:#cfe8d8;letter-spacing:.5px}
+.mini-card .mc-st i{width:7px;height:7px;border-radius:50%;background:#43e68a;box-shadow:0 0 8px #43e68a;flex:none}
+.mini-card .mc-st.busy{color:#ffd9a0}.mini-card .mc-st.busy i{background:#ffb35c;box-shadow:0 0 8px #ffb35c}
+.mini-card .mc-st.rest{color:#d5c8ff}.mini-card .mc-st.rest i{background:#a78bfa;box-shadow:0 0 8px #a78bfa}
+.mini-card .mc-rel{position:absolute;top:0;right:0;z-index:2;padding:2px 8px 3px;font-size:10px;font-weight:800;
+  letter-spacing:1px;color:#14100a;background:linear-gradient(90deg,var(--gold2),var(--gold));
+  clip-path:polygon(8px 0,100% 0,100% 100%,0 100%)}
+.mini-card .mc-go{display:none;position:absolute;right:6px;bottom:4px;font-size:10px;font-weight:700;letter-spacing:1px;
+  color:rgba(246,238,221,.55)}
+.tcard .detail-hint{position:absolute;right:8px;bottom:8px;z-index:2;padding:3px 10px;font-size:11px;font-weight:800;
+  letter-spacing:2px;color:#14100a;background:var(--ivory);clip-path:var(--cut-sm)}
+#pickShow{cursor:pointer}
+
+/* ---- 详情大卡 ---- */
+#ovDetail{position:absolute;inset:0;z-index:70;display:none;place-items:center;
+  padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:radial-gradient(ellipse 80% 70% at 50% 42%,rgba(20,44,54,.72),rgba(1,6,9,.94) 78%);
+  backdrop-filter:blur(9px)}
+#ovDetail.show{display:grid}
+.detail-card{--acc:#ff2e63;--accSoft:rgba(255,46,99,.22);position:relative;width:min(1020px,96vw);
+  max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;display:grid;
+  grid-template-columns:minmax(320px,400px) 1fr;clip-path:var(--cut);
+  background:linear-gradient(165deg,#10262f 0%,#07151c 58%,#040d12 100%);
+  box-shadow:0 44px 110px rgba(0,0,0,.75),inset 0 0 0 1px rgba(246,238,221,.14),inset 0 3px 0 var(--acc);
+  scrollbar-width:thin}
+#ovDetail.show .detail-card{animation:detailIn .46s cubic-bezier(.18,.9,.24,1)}
+@keyframes detailIn{from{opacity:0;transform:perspective(1200px) rotateY(-13deg) translateY(34px) scale(.96)}
+  to{opacity:1;transform:perspective(1200px) rotateY(0) translateY(0) scale(1)}}
+.detail-card.swap-next .detail-main,.detail-card.swap-next .detail-stage{animation:detailNext .34s cubic-bezier(.2,.9,.25,1)}
+.detail-card.swap-prev .detail-main,.detail-card.swap-prev .detail-stage{animation:detailPrev .34s cubic-bezier(.2,.9,.25,1)}
+@keyframes detailNext{from{opacity:0;transform:translateX(42px)}to{opacity:1;transform:none}}
+@keyframes detailPrev{from{opacity:0;transform:translateX(-42px)}to{opacity:1;transform:none}}
+.detail-stage{position:relative;overflow:hidden;min-height:min(78dvh,720px);
+  background:radial-gradient(ellipse 92% 56% at 50% 14%,var(--accSoft),transparent 70%),
+             radial-gradient(ellipse 80% 30% at 50% 98%,var(--accSoft),transparent 72%),
+             linear-gradient(175deg,rgba(22,48,58,.66),rgba(4,13,18,.94) 80%),
+             url(assets/spa-bg.webp) center/cover no-repeat}
+.detail-stage::before{content:"";position:absolute;left:50%;top:-8%;width:64%;height:88%;z-index:1;
+  transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,226,170,.22),transparent 78%);
+  clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
+.detail-stage::after{content:"";position:absolute;inset:auto 0 0;height:34%;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(2,8,11,.92) 82%)}
+.detail-num{position:absolute;top:3%;right:5%;z-index:1;font-family:var(--serif);font-style:italic;
+  font-size:clamp(96px,13vw,150px);font-weight:900;line-height:.95;color:transparent;
+  -webkit-text-stroke:2px var(--acc);opacity:.5}
+.detail-img{position:absolute;left:50%;bottom:-2%;height:104%;z-index:2;transform:translateX(-50%);
+  -webkit-mask-image:radial-gradient(ellipse 62% 90% at 50% 42%,#000 54%,transparent 82%);
+  mask-image:radial-gradient(ellipse 62% 90% at 50% 42%,#000 54%,transparent 82%);
+  filter:drop-shadow(-9px 0 20px var(--accSoft)) drop-shadow(0 26px 28px rgba(0,0,0,.62));
+  transition:filter .35s;pointer-events:none}
+.detail-stage.flash .detail-img{animation:outfitSwap .42s cubic-bezier(.2,.9,.25,1)}
+.detail-stage-cap{position:absolute;left:22px;right:22px;bottom:18px;z-index:3}
+.detail-stage-cap .dsc-k{color:var(--acc);filter:brightness(1.6);font-size:12px;font-weight:800;letter-spacing:4px}
+.detail-stage-cap .dsc-nm{font-family:var(--serif);font-size:44px;font-weight:900;letter-spacing:7px;line-height:1.15;
+  text-shadow:0 5px 20px #000}
+.detail-outfit-badge{display:inline-block;margin-top:6px;padding:4px 12px;font-size:12px;font-weight:700;letter-spacing:2px;
+  color:#14100a;background:linear-gradient(90deg,var(--gold2),var(--gold));clip-path:var(--cut-sm)}
+.detail-main{position:relative;padding:30px 32px 26px;min-width:0}
+.detail-kicker{color:var(--acc);filter:brightness(1.55);font-size:12.5px;font-weight:800;letter-spacing:4px}
+.detail-kicker::before{content:"";display:inline-block;width:26px;height:3px;background:var(--acc);
+  margin-right:11px;transform:skewX(-24deg);vertical-align:middle}
+.detail-name{font-family:var(--serif);font-size:clamp(40px,5.4vw,58px);font-weight:900;letter-spacing:8px;line-height:1.12;margin:6px 0 4px}
+.detail-name small{font-size:19px;letter-spacing:3px;color:var(--gold2);margin-left:12px}
+.detail-tags{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 16px}
+.detail-tags span{padding:5px 13px;font-size:12.5px;font-weight:700;letter-spacing:1.5px;clip-path:var(--cut-sm);
+  background:rgba(246,238,221,.1);box-shadow:inset 3px 0 0 var(--acc);color:#f2e7cf}
+.detail-quote{position:relative;padding:15px 18px 14px 20px;margin:0 0 16px;clip-path:var(--cut-sm);
+  background:linear-gradient(90deg,var(--accSoft),rgba(246,238,221,.05) 72%);
+  font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:1px;line-height:1.65;color:#fff3da}
+.detail-quote small{display:block;font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:3px;
+  color:var(--acc);filter:brightness(1.6);margin-bottom:4px}
+.detail-sec{margin:0 0 15px}
+.detail-sec h3{font-size:12px;font-weight:800;letter-spacing:4px;color:var(--gold2);margin-bottom:6px}
+.detail-sec p{font-size:15px;line-height:1.85;color:#e9dcc0}
+.detail-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 15px}
+.detail-stats div{padding:10px 12px;clip-path:var(--cut-sm);background:rgba(246,238,221,.07);
+  box-shadow:inset 0 2px 0 var(--acc)}
+.detail-stats small{display:block;font-size:11px;letter-spacing:2px;color:var(--dim);margin-bottom:3px}
+.detail-stats b{font-family:var(--serif);font-size:19px;letter-spacing:1px;color:#fff3da}
+.detail-stats b i{font-style:normal;font-size:12px;color:var(--gold2)}
+.detail-relation{padding:13px 16px;margin:0 0 15px;clip-path:var(--cut-sm);
+  background:linear-gradient(120deg,rgba(217,169,79,.18),rgba(246,238,221,.05) 70%);
+  box-shadow:inset 4px 0 0 var(--gold);font-size:14.5px;line-height:1.85;color:#f2e7cf}
+.detail-relation b{color:var(--gold2)}
+.detail-relation .dr-t{display:block;font-size:11px;font-weight:800;letter-spacing:3px;color:var(--gold2);margin-bottom:2px}
+.detail-outfits{display:flex;flex-wrap:wrap;gap:7px}
+.detail-outfits button{padding:8px 14px;min-height:40px;border:none;clip-path:var(--cut-sm);font-size:13px;
+  font-weight:700;letter-spacing:1.5px;color:var(--ink);background:rgba(246,238,221,.1);
+  box-shadow:inset 3px 0 0 rgba(217,169,79,.6);transition:transform .14s,background .14s,color .14s}
+.detail-outfits button:hover{transform:translateY(-2px)}
+.detail-outfits button.sel{background:var(--ivory);color:#14100a;box-shadow:inset 4px 0 0 var(--acc)}
+.detail-outfits button i{font-style:normal;font-size:11px;color:var(--neon2);margin-left:5px}
+.detail-outfits button.sel i{color:#c40f45}
+.detail-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:20px}
+.detail-actions .big-btn{flex:1;min-width:190px}
+.detail-actions .ghost-btn{display:inline-flex;align-items:center;gap:9px;justify-content:center}
+.detail-actions .ghost-btn.voice-playing{background:var(--ivory);color:#14100a}
+.detail-nav{position:absolute;top:50%;z-index:5;width:52px;height:76px;border:none;cursor:pointer;
+  transform:translateY(-50%);clip-path:var(--cut-sm);font-size:30px;font-weight:900;color:var(--ivory);
+  background:linear-gradient(160deg,rgba(28,52,62,.95),rgba(6,16,22,.95));
+  box-shadow:inset 0 2px 0 var(--acc),0 18px 40px rgba(0,0,0,.55);transition:transform .15s,filter .15s}
+.detail-nav:hover{filter:brightness(1.3)}
+.detail-nav:active{transform:translateY(-50%) scale(.94)}
+.detail-prev{left:-26px}.detail-next{right:-26px}
+.detail-close{position:absolute;top:12px;right:12px;z-index:6;width:48px;height:48px;border:none;cursor:pointer;
+  clip-path:var(--cut-sm);font-size:19px;font-weight:900;color:var(--ivory);
+  background:rgba(6,16,22,.88);box-shadow:inset 0 2px 0 var(--acc);transition:background .15s,transform .15s}
+.detail-close:hover{background:var(--neon);color:#fff}
+.detail-close:active{transform:scale(.93)}
+.detail-dots{display:flex;gap:6px;align-items:center;margin-top:16px}
+.detail-dots i{width:22px;height:4px;background:rgba(246,238,221,.22);transform:skewX(-24deg);transition:background .2s}
+.detail-dots i.on{background:var(--acc)}
+.detail-dots span{margin-left:8px;font-size:12px;letter-spacing:2px;color:var(--dim)}
+body.reduced #ovDetail.show .detail-card,body.reduced .detail-card.swap-next .detail-main,
+body.reduced .detail-card.swap-prev .detail-main,body.reduced .detail-card.swap-next .detail-stage,
+body.reduced .detail-card.swap-prev .detail-stage{animation:none}
+@media(max-width:900px){
+  .voice-preview{width:min(560px,94vw);padding:9px 10px 10px;margin:0 auto 9px}
+  .vp-head{margin-bottom:7px;flex-wrap:nowrap}
+  .vp-head b{font-size:14px;letter-spacing:2px;white-space:nowrap}
+  .vp-head b::before{width:16px;margin-right:7px}
+  .vp-head span{font-size:10.5px;text-align:right;white-space:nowrap;letter-spacing:0}
+  .vp-row{grid-template-columns:repeat(4,1fr);gap:6px}
+  .mini-card{flex-direction:column;min-height:0}
+  .mini-card .mc-ph{width:100%;height:46px}
+  .mini-card .mc-ph img{object-position:50% 6%}
+  .mini-card .mc-bd{padding:4px 3px 5px;gap:0;align-items:center;text-align:center}
+  .mini-card .mc-nm{font-size:14.5px;letter-spacing:1.5px}
+  .mini-card .mc-type{display:none}
+  .mini-card .mc-st{font-size:10px}
+  .mini-card .mc-go{display:none}
+  .mini-card .mc-rel{font-size:9px;padding:2px 6px 3px}
+  .title-kicker{margin-bottom:5px}
+  #title .hook{padding:5px 12px;font-size:11.5px}
+  #title h1{font-size:12.6vw}
+  #title .sub{margin:4px 0 8px;font-size:10.5px}
+  .menu{gap:7px}
+  .menu button{min-height:44px;padding:9px 12px 9px 24px;font-size:15px}
+  .menu button.primary{min-height:50px;font-size:18px}
+  #title .note{margin-top:8px;font-size:10px;line-height:1.55}
+  .detail-card{grid-template-columns:1fr;width:min(560px,96vw);max-height:95dvh}
+  .detail-stage{min-height:0;height:36dvh;min-height:248px}
+  .detail-num{font-size:92px;top:2%}
+  .detail-img{height:112%}
+  .detail-stage-cap{left:16px;right:16px;bottom:12px}
+  .detail-stage-cap .dsc-nm{font-size:32px;letter-spacing:5px}
+  .detail-main{padding:18px 18px 20px}
+  .detail-name{font-size:36px;letter-spacing:5px}
+  .detail-name small{font-size:15px;margin-left:8px}
+  .detail-quote{font-size:16.5px;padding:12px 14px}
+  .detail-stats{grid-template-columns:repeat(4,1fr);gap:6px}
+  .detail-stats div{padding:8px 8px}
+  .detail-stats b{font-size:15.5px}
+  .detail-stats small{letter-spacing:1px}
+  .detail-nav{width:44px;height:62px;font-size:25px;top:18dvh}
+  .detail-prev{left:8px}.detail-next{right:8px}
+  .detail-actions .big-btn{min-width:150px}
+}
+@media(max-height:540px){
+  .voice-preview{display:block;width:min(520px,46vw);padding:8px 10px 9px;bottom:2.4vh}
+  .vp-head{margin-bottom:6px}.vp-head b{font-size:13.5px}.vp-head span{display:none}
+  .mini-card{min-height:52px}
+  .mini-card .mc-ph{width:38px}
+  .mini-card .mc-nm{font-size:13.5px}
+  .mini-card .mc-type,.mini-card .mc-go{display:none}
+  .detail-stage{min-height:0}
+  .detail-main{padding:18px 24px}
+}
+
+</style>
 </head>
 <body>
-  <div id="app"></div>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="actors"></div>
+  <div id="grade" aria-hidden="true"></div>
+  <div class="cine-bar top" aria-hidden="true"></div>
+  <div class="cine-bar bottom" aria-hidden="true"></div>
+
+  <div id="hud">
+    <span class="hud-chip" id="hudChapter">序章</span>
+    <span class="hud-chip">已消费 <b id="hudSpent">¥0</b></span>
+    <span class="hud-chip">会员卡 <b id="hudCard">未办卡</b></span>
+    <span class="sp"></span>
+    <button class="hud-btn active" id="btnVoice">配音开</button>
+    <button class="hud-btn" id="btnBacklog">回看</button>
+    <button class="hud-btn" id="btnFF">快进</button>
+    <button class="hud-btn" id="btnAuto">自动</button>
+    <button class="hud-btn" id="btnMenu">菜单</button>
+  </div>
+
+  <div id="dlg">
+    <div id="speaker">旁白</div>
+    <div id="text"></div>
+    <div id="dlgfoot"><span id="clock"></span><span class="dlg-tools"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><button id="btnReplay" type="button">↻ 重播配音</button><span id="next">▼ 点击继续</span></span></div>
+  </div>
+
+  <div id="choices"><div class="box">
+    <div class="prompt" id="choicePrompt"></div>
+    <div id="choiceList" style="display:flex;flex-direction:column;gap:12px"></div>
+  </div></div>
+
+  <div id="chapter"><div class="card">
+    <div class="no" id="chNo">序 章</div><div class="rule"></div>
+    <h2 id="chTitle"></h2><p id="chSub"></p><div class="rule"></div>
+    <p style="font-size:13px">点击任意处继续</p>
+  </div></div>
+
+  <div id="title">
+    <div class="neon-sign left" aria-hidden="true">足浴SPA</div>
+    <div class="neon-sign right" aria-hidden="true">计时陪聊</div>
+    <div class="floor-glow" aria-hidden="true"></div>
+    <div id="particles" aria-hidden="true"></div>
+    <button class="voice-chip" id="btnVoiceTitle" type="button" aria-label="配音开关">
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="voiceChipText">配音开</span>
+    </button>
+    <div class="t-actors">
+      <img class="t-hero" src="assets/hero.webp" alt="穿着蓝色小短裤的主角" decoding="async">
+      <img class="t-tech" src="assets/t88.webp" alt="88号技师苏曼" decoding="async" fetchpriority="high">
+    </div>
+    <div class="title-main">
+    <div class="title-kicker">MIDNIGHT SPA · NEON NOIR</div>
+    <div class="hook">深夜十一点 · 死党说这家正规 · 她笑着问你——</div>
+    <h1 data-text="加钟吗，哥">加钟吗，哥</h1>
+    <div class="sub">足 浴 S P A · 剧 情 选 择 · 八 位 技 师 · 七 种 结 局</div>
+    <div class="voice-preview">
+      <div class="vp-head"><b>今晚当班 · 八位技师</b><span>点卡片看详情 · 试听招牌句</span></div>
+      <div class="vp-row" id="vpRow"></div>
+    </div>
+    <div class="menu">
+      <button class="primary" id="btnStart" data-sub="START">开 始 上 钟</button>
+      <button id="btnContinue" data-sub="CONTINUE" disabled>继 续 按 摩</button>
+      <button id="btnRoster" data-sub="ROSTER">技 师 阵 容</button>
+      <button id="btnHow" data-sub="SYSTEM">玩 法 与 设 置</button>
+    </div>
+    </div>
+    <div class="note" id="titleNote">全部角色均为成年人 · 暗示只靠黑话与误会 · 会员卡、存档与设置保存在本机浏览器，刷新/关掉重开都保留 · 换设备或清缓存不保留</div>
+  </div>
+
+  <div class="overlay" id="ovPick"><div class="inner">
+    <h2>选 技 师</h2>
+    <p class="lead" id="pickLead">前台把平板推到你面前：「哥，今天当班的都在这儿了，点钟还是排钟？」</p>
+    <div id="pickShow" aria-hidden="true">
+      <img id="pickShowImg" src="assets/t88.webp" alt="" decoding="async">
+      <div id="pickShowNum">88</div>
+      <div id="pickShowInfo"></div>
+    </div>
+    <div id="techGrid"></div>
+    <div id="pickBar">
+      <div class="info" id="pickInfo">先点一位看看她的牌子。</div>
+      <button class="big-btn" id="btnPickOk" disabled>就 她 了</button>
+    </div>
+  </div></div>
+
+  <div class="overlay" id="ovOutfit"><div class="inner">
+    <h2>定 制 穿 着</h2>
+    <p class="lead" id="outfitLead">经理凑过来，压低声音：「哥，我们有主题服装定制，正规项目，氛围拉满。您挑一套？」</p>
+    <div id="outfitWrap">
+      <div id="outfitPreview">
+        <div class="stage-tag">WARDROBE · 换装舞台</div>
+        <img id="outfitImg" src="assets/t88.webp" alt="技师穿着预览" decoding="async">
+        <div class="cap"><b id="outfitCapName"></b><div id="outfitCapText"></div></div>
+      </div>
+      <div>
+        <div id="outfitGrid"></div>
+        <div class="btn-row" style="justify-content:flex-end">
+          <button class="big-btn" id="btnOutfitOk">就 这 套</button>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="overlay" id="ovPanel"><div class="inner" style="width:min(720px,100%)">
+    <button class="close-x" data-close="ovPanel">✕</button>
+    <h2 id="panelTitle">菜单</h2>
+    <p class="lead" id="panelLead"></p>
+    <div id="panelBody"></div>
+  </div></div>
+
+  <div class="overlay" id="ovEnding"><div class="inner" style="width:min(760px,100%)">
+    <div id="endingCard"></div>
+  </div></div>
+
+
+  <div id="ovDetail" role="dialog" aria-modal="true" aria-label="技师详情">
+    <div class="detail-card" id="detailCard">
+      <div class="detail-stage" id="detailStage">
+        <div class="detail-num" id="detailNum">88</div>
+        <img class="detail-img" id="detailImg" src="assets/t88.webp" alt="88号苏曼立绘" decoding="async">
+        <div class="detail-stage-cap">
+          <div class="dsc-k" id="detailStageK">NO.88 · 御姐型</div>
+          <div class="dsc-nm" id="detailStageName">苏曼</div>
+          <span class="detail-outfit-badge" id="detailOutfitBadge">店内制服</span>
+        </div>
+      </div>
+      <div class="detail-main">
+        <div class="detail-kicker" id="detailKicker">技师详情</div>
+        <div class="detail-name" id="detailName">苏曼<small>88号</small></div>
+        <div class="detail-tags" id="detailTags"></div>
+        <div class="detail-quote"><small>招牌话术</small><span id="detailQuote"></span></div>
+        <div class="detail-stats" id="detailStats"></div>
+        <div class="detail-sec"><h3>手法特色</h3><p id="detailHands"></p></div>
+        <div class="detail-relation" id="detailRelation"></div>
+        <div class="detail-sec"><h3>穿着预览 · 点一套看看</h3><div class="detail-outfits" id="detailOutfits"></div></div>
+        <div class="detail-actions">
+          <button class="ghost-btn" id="btnDetailVoice" type="button"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>试听招牌句</button>
+          <button class="big-btn" id="btnDetailPick" type="button">点她上钟</button>
+        </div>
+        <div class="detail-dots" id="detailDots"></div>
+      </div>
+      <button class="detail-nav detail-prev" id="btnDetailPrev" type="button" aria-label="上一位技师">‹</button>
+      <button class="detail-nav detail-next" id="btnDetailNext" type="button" aria-label="下一位技师">›</button>
+      <button class="detail-close" id="btnDetailClose" type="button" aria-label="关闭详情">✕</button>
+    </div>
+  </div>
+  <div id="toast"></div>
+  <div id="wipe" aria-hidden="true"></div>
+  <div id="grain" aria-hidden="true"></div>
+</div>
+<script>
+"use strict";
+
+/* ============ 数据 ============ */
+const CHARS = {
+  hero:{name:"你", img:"assets/hero.webp", voiceLabel:"男主 · 有点心虚"},
+  friend:{name:"死党 · 大炮", img:"assets/friend.webp", voiceLabel:"死党 · 大嗓门"},
+  front:{name:"前台 · 小周", img:"assets/front.webp", voiceLabel:"前台 · 甜脆"},
+  manager:{name:"经理 · 老金", img:"assets/manager.webp", voiceLabel:"经理 · 油滑"},
+  wife:{name:"老婆（电话）", img:null, voiceLabel:"老婆 · 查岗音"},
+  police:{name:"警察同志", img:null, voiceLabel:"警察 · 威严"},
+  neighbor:{name:"隔壁客人", img:null, voiceLabel:"隔壁 · 含糊"},
+  narr:{name:"旁白", img:null, voiceLabel:"旁白 · 深夜电台"}
+};
+/* 八位技师真人感声线（预生成音频，见 assets/voice/） */
+const TECH_VOICE = {
+  t88:{label:"御姐低沉慵懒"}, t66:{label:"清纯软糯少女"},
+  t99:{label:"辣妹撩人"},     t77:{label:"温柔姐姐知性"},
+  t55:{label:"东北爽朗大嗓门"}, t33:{label:"川渝娇嗔"},
+  t22:{label:"文艺轻声"},     t11:{label:"健身元气"}
+};
+/* 每位技师：独立话术包 + 手法 + 身世真假 + 服装喜好 */
+const TECHS = [
+{id:"t88",num:88,name:"苏曼",type:"御姐型",age:32,skill:"精油开背 · 松骨",rate:"98%",status:"空闲",price:298,priceTier:"头牌价",
+ quote:"「躺好。别紧张，我又不吃人。」",
+ hands:"力道沉、话极少，指节压下去像盖章，疼得你想喊，她先开口：「忍着，好得快。」",
+ cold:"贵宾您好，88号苏曼。……看够了就躺下，计时可不等人。",
+ water:"水温。烫，还是凉？……嗯，适中是吧，男人都说适中。",
+ chat:["做什么工作的？……哦，坐办公室的。肩这么硬，键盘敲的吧。",
+       "我这行十年了。什么客人没见过——你这种，耳朵先红的，最老实。",
+       "别看我。你看天花板，我按我的。……逗你的，看吧，又不收费。"],
+ push:"你这腰，结节成串了。加个精油开背，我亲自推。……不加？行，那你今晚翻身都得哼唧。",
+ addClock:"时间快到了。……我后面没预钟。加不加，你一句话。别磨叽，我不喜欢磨叽的男人。",
+ card:"充三千送一千，绑我名下。以后来，直接点我，不用排。……怎么，怕我跑了？我在这店，比老板还稳。",
+ refuse:"行。不勉强。……你倒是第一个拒绝我还脸红的。",
+ praise:"……嘴挺甜。刚才按疼你，你可不是这么说的。",
+ jealous:"哦，给别人充的啊。……没事，钱是你的。就是下次别让我看见那张卡，扎眼。",
+ truth:"跟你说句实话吧。我攒钱想开自己的店，就差临门一脚。你今晚这句『加钟』，我记下了。",
+ lie:"我老家……海边。家里开民宿的，出来体验生活。——这话你信了？那你活该被我拿捏。",
+ like:["qipao","gown"], dislike:["maid","school"],
+ outfitReact:{like:"……眼光不错。这套，我穿给你看，算你有福。",dislike:"你确定？……行，客人最大。但你今晚最好别笑出声。",mid:"嗯。就这套吧，换好叫你。别偷看——看了也白看，计时呢。"}},
+{id:"t66",num:66,name:"林小满",type:"清纯型",age:24,skill:"足浴 · 采耳",rate:"92%",status:"空闲",price:198,priceTier:"亲民价",
+ quote:"「哥……我手法轻，你别嫌我没劲儿。」",
+ hands:"手软得像棉花，力道全靠体重往下压，按两下就小声问：「这个力度……可以吗？」",
+ cold:"贵、贵宾您好，我是66号小满。您……您先躺，我去端水。",
+ water:"哥，水烫不烫呀？烫了你就说，我给你兑凉的……别硬撑，硬撑的客人我见多了。",
+ chat:["哥是本地人吗？……我老家在山里，出来两年啦，还没去过海边呢。",
+       "你别一直看我呀……我一被看，手就抖。抖了按不准的。",
+       "我跟你说个秘密——我采耳的时候，客人睡着率是全店最高的。不是我厉害，是……太安静了。"],
+ push:"哥，你肩颈有颗粒感，湿气有点重……要不加个采耳？采完耳朵嗡嗡的，整个人都飘了。真的，不骗你。",
+ addClock:"那个……时间快到啦。我后面没客人，你要是想再聊会儿……加个钟也行。不加也没事的，我、我就是问问。",
+ card:"充卡的话……充一千送两百，算我业绩。我这个月还差一点点……哥你别有压力，不充我也好好按的。",
+ refuse:"哦……好。那、那我继续按啦。哥你别往心里去，我就是随口一说。",
+ praise:"真、真的吗？谢谢哥……我回去要跟我姐妹炫耀，她说我肯定留不住客人。",
+ jealous:"你给别人充卡啦？……哦。没事的，她手法比我好。就是……下次你来，还点我吗？",
+ truth:"其实我……在攒钱考护理证。想去医院，又怕考不上。今晚跟你说这些，你别笑我。",
+ lie:"我爸是开茶园的，我来这儿是……体验生活。哥你信吗？不信啊……那我编得不好。",
+ like:["school","maid"], dislike:["gown","nurse"],
+ outfitReact:{like:"这、这套吗？……好吧，我穿。哥你不许拍照哦，拍了我要生气的。",dislike:"啊？这套好成熟……我穿会不会很奇怪？你别笑我就行。",mid:"嗯嗯，这套可以的。我去换，哥你等我一下下。"}},
+{id:"t99",num:99,name:"唐果果",type:"辣妹型",age:26,skill:"SPA推拿 · 头疗",rate:"96%",status:"上钟中",price:268,priceTier:"人气价",
+ quote:"「哥，你这眼神，可不像来洗脚的。」",
+ hands:"手法带节奏感，像打鼓，边按边哼歌，力道说来就来：「疼就喊，喊出来更爽——我是说更松快。」",
+ cold:"哟，贵宾，99号果果。等我十分钟刚下钟，值不值，你说了算。",
+ water:"水温自己试，烫了就喊。喊大声点，隔壁听见了还以为咱俩怎么了呢，嘻嘻。",
+ chat:["哥你结婚没？……别紧张，查户口是我的职业病。没结？那我可就放心撩了——开玩笑的。",
+       "我跟你讲，上周有个客人非要加我微信，说要请我吃饭。我说行啊，充五千卡，我陪你吃工作餐。",
+       "你心跳好快。按个脚而已，哥，你平时是不是很少跟女生说话？"],
+ push:"你这背，硬得跟钢板似的。加个SPA推拿，我给你推开。推完你走路都带风，信不信？",
+ addClock:"叮——时间到一半了。提前问你：加钟吗，哥？我后面排着两个客人呢，你加，我就把他们推了。够不够意思？",
+ card:"充卡绑我，充五千送一千五，还送头疗。你想想，下次来直接点我，不用跟别人抢。抢我的人可多了。",
+ refuse:"切，没劲。……不过你拒绝的样子还挺帅的，老实人我见一个少一个。",
+ praise:"哎哟，会说话。冲你这句，今晚多送你五分钟——经理问就说我手滑。",
+ jealous:"给别人充卡？行啊哥，雨露均沾是吧。那你下次点她去，别来找我哭。",
+ truth:"说真的，我想攒钱开个美甲店，名字都想好了。你要是真对我好，下次来别光嘴甜。",
+ lie:"我家开连锁酒店的，我来这儿纯属微服私访。——信了？哥你这智商，充卡得充大额的。",
+ like:["maid","stewardess"], dislike:["sport","school"],
+ outfitReact:{like:"哟，会挑啊哥。这套穿上，你可得把持住，计时器可看着呢。",dislike:"这套？……哥你口味挺清淡啊。行，穿给你看，失望了别怪我。",mid:"成，就它了。我换衣服去了，你把眼睛闭好——闭不闭随你，嘻嘻。"}},
+{id:"t77",num:77,name:"周慧兰",type:"温柔姐姐型",age:30,skill:"修脚 · 泡脚调理",rate:"94%",status:"空闲",price:228,priceTier:"口碑价",
+ quote:"「累了吧？躺下，姐给你松松。」",
+ hands:"手法慢而稳，像哄孩子，一边按一边问你吃没吃饭、睡得好不好，按着按着你眼皮就沉了。",
+ cold:"贵宾您好，77号慧兰。来，先把外套脱了挂好，姐给你倒杯热茶。",
+ water:"水温合适吗？烫一点对脚好，凉了就跟姐说，别将就。出来放松，就别将就了。",
+ chat:["看你这黑眼圈，昨晚又熬夜了吧？年轻人，别拿命换钱，钱换不回命。",
+       "姐有个弟弟，跟你差不多大，也在外头打拼。每次看见你们这样的，我就想多按两分钟。",
+       "你别不好意思，累了就睡。打呼噜也没事，姐听多了，还觉得踏实。"],
+ push:"你这脚底，茧子厚，湿气也重。加个修脚吧，修完走路轻快。姐不坑你，不好不要钱。",
+ addClock:"时间差不多了。姐后面没预钟，你要是没睡够，就加个钟，姐陪你再聊会儿。钱不钱的，你自己掂量。",
+ card:"充张卡吧，充两千送五百，绑姐名下。以后累了就来，姐给你留着位置。别老硬撑，听见没？",
+ refuse:"行，听你的。钱留着给家里买点好的。姐就欣赏你这种有数的。",
+ praise:"哎哟，嘴甜。姐这手艺，十年了，就图客人一句『舒服』。",
+ jealous:"给别人充了？……没事，谁按不是按。就是下次来，记得先来姐这儿坐坐，喝杯茶再走。",
+ truth:"姐离过婚，孩子跟我。我不怕人知道，靠手艺吃饭，腰杆直。今晚跟你聊这些，是觉得你是个好人。",
+ lie:"姐家里条件挺好的，出来工作就是图个热闹。——你别拆穿我，拆穿了姐多没面子。",
+ like:["qipao","nurse"], dislike:["maid","stewardess"],
+ outfitReact:{like:"这套好，端庄。姐穿上，你可别光顾着看，脚还得按呢。",dislike:"这……姐都这岁数了。行吧，你高兴就好，别让你老婆看见照片。",mid:"嗯，这套行。姐去换，你把茶喝了，凉了伤胃。"}},
+{id:"t55",num:55,name:"赵大妮",type:"东北爽朗型",age:27,skill:"拔罐 · 刮痧",rate:"90%",status:"空闲",price:188,priceTier:"实在价",
+ quote:"「哥，咱东北人按脚，就一个字：透！」",
+ hands:"力道大得像和面，一巴掌拍下去你半边身子都麻了，她哈哈大笑：「咋样哥，通透不？」",
+ cold:"贵宾您好！55号大妮！哥你躺好，咱这就开整，保你舒坦！",
+ water:"水烫不烫？烫就吱声！别跟我整那大老爷们儿硬撑那套，脚丫子烫坏了我可赔不起，哈哈！",
+ chat:["哥你哪儿人啊？……南方人？怪不得细皮嫩肉的。咱东北冬天零下二十度，我照样光膀子吃冰棍儿。",
+       "我跟你说，我上一个客人，按着按着哭了，说想他妈了。我给他多按了十分钟，没收钱。经理不知道，你别告密啊。",
+       "哥你这肩，硬得跟冻梨似的。今晚我给你整透了，明天你走路都得飘。"],
+ push:"哥，你这湿气，拔个罐吧，拔完那印子老带劲了，回家你老婆一看就知道你来干啥了——正规的！",
+ addClock:"哎呀时间咋过这么快！哥，加钟不？我这正按到兴头上呢，你加我陪你唠，唠到天亮都行！",
+ card:"充卡！充一千送三百，绑我！以后来直接喊大妮，我给你留罐子！咱东北人办事，就讲究个实在！",
+ refuse:"得嘞，不加就不加！哥你这人有主意，我喜欢。来，咱继续按，不耽误唠嗑。",
+ praise:"哈哈哈，哥你太会唠了！冲你这句，今晚我使出看家本事，保你透透的！",
+ jealous:"啥？你给别人充卡了？……行行行，我大妮不差你这一张。就是下次来，你别让我瞅见，我眼不见心不烦！",
+ truth:"说实话哥，我想在老家开个足疗店，把我妈接过来享福。今晚你要是加钟，我离目标又近一步，哈哈。",
+ lie:"我家在东北有三百亩地，我来这儿纯属体验生活。——咋的，不信啊？不信就对了，我自己都不信。",
+ like:["sport","stewardess"], dislike:["gown","qipao"],
+ outfitReact:{like:"哎呀这套带劲！穿上我就是全场最靓的崽，哥你眼光毒啊！",dislike:"这套？哥你这是要让我走红毯啊？行，穿！摔了我可讹你！",mid:"成，就这套！我去换，哥你等着，马上回来给你整透的！"}},
+{id:"t33",num:33,name:"罗小椒",type:"川渝泼辣型",age:25,skill:"采耳 · 修脚",rate:"91%",status:"空闲",price:208,priceTier:"火辣价",
+ quote:"「哥，莫紧张，我下手有分寸得很。」",
+ hands:"手法快准狠，采耳的羽毛在耳边扫来扫去，痒得你直躲，她笑骂：「躲啥子嘛，又不吃你。」",
+ cold:"贵宾您好，33号小椒。哥，躺好噻，莫东张西望的，我又不得把你吃了。",
+ water:"水烫不烫嘛？烫就说，莫装。装硬汉的客人我见多了，最后还不是喊得比谁都大声。",
+ chat:["哥是做啥子工作的嘛？……哦，坐办公室的，怪不得肩膀硬得像石头。",
+       "我跟你摆个龙门阵，上周有个客人非说我采耳采得他『起飞』了。我说哥，你那是耳朵痒，莫乱说。",
+       "你一直看我做啥子？我脸上有花啊？……看嘛看嘛，计时呢，看也算时间哈。"],
+ push:"你这耳朵，堵得哟。加个采耳嘛，采完你听啥子都清楚，老婆喊你回家吃饭都听得真真的。",
+ addClock:"时间快到咯。哥，加钟不嘛？我后面没得预钟，你加，我陪你摆龙门阵，不加我就下钟吃火锅去了。",
+ card:"充卡嘛，充两千送六百，绑我名下。以后来直接点我，莫去点别个，别个没得我采得巴适。",
+ refuse:"要得，不加就不加。你这个人，还挺有主见的嘛，我喜欢——我说喜欢你的主见，莫多想。",
+ praise:"哎哟，嘴巴甜得很。冲你这句，今晚我采耳多给你采五分钟，巴适得板。",
+ jealous:"你给别个充卡了？……要得嘛。就是下次来，莫让我看到那张卡，我眼睛头容不得沙子。",
+ truth:"说真的，我想回成都开个采耳店，名字都想好了。今晚你加不加钟，我都记得你这个人。",
+ lie:"我屋头是开火锅店的，连锁的，我来这儿是……下基层。哥你信不信嘛？不信？那你还挺精的。",
+ like:["maid","sport"], dislike:["gown","nurse"],
+ outfitReact:{like:"这套巴适！哥你眼光可以嘛，穿上我就是这条街最辣的妹。",dislike:"这套？哥你口味好怪哦。行嘛，穿给你看，莫笑我哈。",mid:"要得，就这套。我去换，哥你莫偷看哈，偷看要加钱的。"}},
+{id:"t22",num:22,name:"沈书瑶",type:"文艺型",age:26,skill:"头疗 · 肩颈",rate:"89%",status:"休息中",price:218,priceTier:"清雅价",
+ quote:"「哥，你信吗，按脚也能按出诗意。」",
+ hands:"手法轻柔有韵律，像在弹钢琴，边按边轻声念叨：「肩颈是情绪的仓库，你存了太多心事。」",
+ cold:"贵宾您好，22号书瑶。今天我本是休息的……听说有客人点我，就过来了。",
+ water:"水温……烫一点，像初恋；凉一点，像现实。你选哪个？……开玩笑的，适中就好。",
+ chat:["哥平时看书吗？……我最近在重读《边城》，翠翠等的人，到底没回来。你说，人为什么总爱等？",
+       "这间包间我最喜欢，窗外能看见月亮。你看，月亮今晚也加班，跟我们一样。",
+       "你别说话，听。隔壁在笑，楼下在吵，咱们这儿安安静静的。多好。"],
+ push:"你头皮绷得紧，心事重。加个头疗吧，我给你按开。按完你会觉得，世界都慢下来了。",
+ addClock:"时间……像沙漏，漏完了。哥，加钟吗？我想把刚才没聊完的那本书，跟你聊完。",
+ card:"充张卡吧，不为别的，为下次还能见到你。充一千五送四百，绑我。……这话是不是太直白了？",
+ refuse:"好。不勉强。有些相遇，一次就够了……不过我希望，不止一次。",
+ praise:"谢谢。你的夸奖，比小费还让我开心。今晚的月亮，我分你一半。",
+ jealous:"你给别人充了卡。……没关系，书翻到哪页，都是缘分。只是我这一页，你别合上得太快。",
+ truth:"我在写小说，写一个足疗店里的故事。你……是今晚的男主角。结局还没想好，看你怎么选。",
+ lie:"我家里是书香门第，我来这儿是采风。——你信了？那我小说里可得把你写得聪明点。",
+ like:["qipao","school"], dislike:["sport","stewardess"],
+ outfitReact:{like:"这套……有故事感。我穿上，你可要好好听我讲故事。",dislike:"这套太热闹了，不像我。……好吧，为你破例一次。",mid:"嗯，就它吧。我去换，你看会儿月亮。"}},
+{id:"t11",num:11,name:"高燃",type:"健身型",age:28,skill:"拉伸 · 运动推拿",rate:"93%",status:"空闲",price:238,priceTier:"活力价",
+ quote:"「哥，你这体态，得练。先从躺平开始。」",
+ hands:"力道像教练带练，拉伸时把你的腿往肩上压：「呼吸！别憋气！这才哪到哪！」",
+ cold:"贵宾您好，11号高燃。哥，先说好，我手法偏重，受不了就喊停，别硬撑。",
+ water:"水温自己感受，烫了就说。泡脚是热身，待会儿拉伸才是正题，你做好心理准备。",
+ chat:["哥你平时运动吗？……一看就久坐。腰椎、颈椎、肩周，你这是集齐三件套了。",
+       "我以前是健身教练，学员跑路了，我就来按脚了。别笑，按脚和带练一个道理：都得听话。",
+       "你心率有点快。紧张什么，我又不让你做俯卧撑。……要不做两个？开玩笑的，躺好。"],
+ push:"加个运动拉伸吧，我把你这身僵硬全拉开。拉完你走路带风，明天肌肉酸爽，那叫一个通透。",
+ addClock:"时间到。哥，加钟吗？我这套拉伸才做一半，你现在走，明天浑身不得劲。加完，我陪你聊健身计划。",
+ card:"充卡绑我，充两千送五百。以后每次来，我给你制定恢复计划。比办健身卡实在，健身卡你肯定不去。",
+ refuse:"行，不加。……不过哥，你这体态，不加钟也得加运动。听我的，回去每天拉伸十分钟。",
+ praise:"哟，夸我手法好？那必须的。我这手，带过学员也按过客人，专业对口。",
+ jealous:"给别人充卡了？行，那你让她给你拉伸去。拉伤了别来找我，我可不售后。",
+ truth:"我想开个运动康复工作室，攒钱呢。今晚你这单，我离梦想又近一步。哥，你也是我的贵人。",
+ lie:"我家开健身房连锁的，我来这儿是……体验基层。信吗？不信就对了，我自己都编不下去了。",
+ like:["sport","stewardess"], dislike:["maid","gown"],
+ outfitReact:{like:"这套利落！穿上我干活都带劲，哥你懂行。",dislike:"这套？哥，我穿这个拉伸你，画面太美我不敢想。行，穿！",mid:"成，就它。我去换，哥你先活动活动脚踝。"}}
+];
+const OUTFITS = [
+{id:"uniform",name:"店内制服",price:0,filter:"none",badge:"",desc:"原汁原味，计时陪聊的经典款。"},
+{id:"qipao",name:"旗袍风",price:68,filter:"saturate(1.35) contrast(1.08) sepia(.18)",badge:"旗袍风",desc:"盘扣一系，包间秒变老上海。"},
+{id:"stewardess",name:"空姐风",price:88,filter:"hue-rotate(-14deg) saturate(1.25) brightness(1.05)",badge:"空姐风",desc:"「先生，起飞前请系好安全带。」"},
+{id:"nurse",name:"护士风",price:88,filter:"brightness(1.14) saturate(.82) contrast(1.02)",badge:"护士风",desc:"「别动，给你测测心跳。」"},
+{id:"maid",name:"女仆风",price:98,filter:"contrast(1.1) saturate(1.2) brightness(1.06)",badge:"女仆风",desc:"「主人，茶还是……加钟？」"},
+{id:"sport",name:"运动风",price:58,filter:"saturate(1.45) brightness(1.07)",badge:"运动风",desc:"活力拉满，拉伸都带节奏。"},
+{id:"gown",name:"晚礼服风",price:128,filter:"brightness(1.1) contrast(1.14) sepia(.28) saturate(1.2)",badge:"晚礼服风",desc:"包间变晚宴，你变贵宾中的贵宾。"},
+{id:"school",name:"学院风",price:78,filter:"brightness(1.12) saturate(1.1) hue-rotate(6deg)",badge:"学院风 · 成年版",desc:"成年人的青春回忆杀，点到为止。"}
+];
+
+/* ============ 状态 ============ */
+const MEM = {visits:0,lastTech:null,lastOutfit:null,lastRecharge:0,lastRechargeTech:null,boundTech:null,cardBal:0,cardLevel:"未办卡",totalRecharge:0,lastTopic:"",endingsSeen:[],rechargeHistory:[],techMemory:{}};
+let S = null;
+function newState(){
+  return {tech:null,outfit:"uniform",shorts:"蓝色小短裤",spent:0,favor:0,bold:0,risk:0,nerve:5,
+    extraClocks:0,recharged:0,flags:{},memes:[],echoes:[],chapter:"序章",clockMin:60,topic:""};
+}
+const SET = {speed:26,autoDelay:1500,tts:true,bgm:true,volume:.85,voiceRate:1,reduced:false};
+const $ = id => document.getElementById(id);
+/* ============ 本机持久化：会员卡 / 上次点钟 / 充卡记录 / 三档存档 / 设置 ============
+   保存在本机浏览器 localStorage：刷新、关掉重开（同设备同浏览器）都保留；
+   换设备或清除浏览器缓存后不保留。存储不可用时退回本页内存并在首页明示。 */
+const PERSIST_KEY = "jia-zhong-ma-ge:persist:v1";
+let scriptMem = null;      /* 本局开局时的 MEM 快照：读档时按它重建剧情，避免选人/充卡记录串话 */
+let replaying = false;     /* 读档静默重放中：抑制充卡等对 MEM 的重复副作用 */
+let persistReady = false, storageOK = false, hasStoredSettings = false;
+const clone = o => JSON.parse(JSON.stringify(o));
+const validTechId = id => TECHS.some(t=>t.id===id) ? id : null;
+const validOutfitId = id => OUTFITS.some(o=>o.id===id) ? id : "uniform";
+const techName = id => { const t=TECHS.find(x=>x.id===id); return t ? t.num+"号 "+t.name : "无"; };
+const outfitName = id => { const o=OUTFITS.find(x=>x.id===id); return o ? o.name : "店内制服"; };
+function sanitizeMem(m){
+  const d={visits:0,lastTech:null,lastOutfit:null,lastRecharge:0,lastRechargeTech:null,boundTech:null,
+    cardBal:0,cardLevel:"未办卡",totalRecharge:0,lastTopic:"",endingsSeen:[],rechargeHistory:[],techMemory:{}};
+  if(!m || typeof m!=="object") return d;
+  const num=v=>{ v=+v; return isFinite(v)&&v>0 ? v : 0; };
+  d.visits=Math.floor(num(m.visits)); d.cardBal=num(m.cardBal);
+  d.totalRecharge=num(m.totalRecharge); d.lastRecharge=num(m.lastRecharge);
+  d.lastTech=validTechId(m.lastTech); d.boundTech=validTechId(m.boundTech);
+  d.lastRechargeTech=validTechId(m.lastRechargeTech);
+  d.lastOutfit=m.lastOutfit?validOutfitId(m.lastOutfit):null;
+  d.cardLevel=typeof m.cardLevel==="string"&&m.cardLevel?m.cardLevel:(d.cardBal>0?"普通会员":"未办卡");
+  d.lastTopic=typeof m.lastTopic==="string"?m.lastTopic:"";
+  d.endingsSeen=Array.isArray(m.endingsSeen)?m.endingsSeen.filter(x=>typeof x==="string"):[];
+  d.rechargeHistory=Array.isArray(m.rechargeHistory)?m.rechargeHistory.filter(x=>x&&typeof x==="object").slice(-50).map(x=>({
+    amount:num(x.amount),techId:validTechId(x.techId),at:+x.at||0,balanceAfter:num(x.balanceAfter),
+    level:typeof x.level==="string"?x.level:""})):[];
+  if(m.techMemory && typeof m.techMemory==="object"){
+    for(const id in m.techMemory){ if(!validTechId(id)) continue; const v=m.techMemory[id]||{};
+      d.techMemory[id]={visits:Math.floor(num(v.visits)),lastOutfit:v.lastOutfit?validOutfitId(v.lastOutfit):null,
+        lastTopic:typeof v.lastTopic==="string"?v.lastTopic:"",lastFavor:+v.lastFavor||0,
+        totalRecharge:num(v.totalRecharge),lastRecharge:num(v.lastRecharge)}; }
+  }
+  return d;
+}
+function sanitizeSet(v){
+  const d={speed:26,autoDelay:1500,tts:true,bgm:true,volume:.85,voiceRate:1,reduced:false};
+  if(!v || typeof v!=="object") return d;
+  if(isFinite(+v.speed)) d.speed=Math.min(60,Math.max(0,+v.speed));
+  if(isFinite(+v.autoDelay)) d.autoDelay=Math.min(5000,Math.max(300,+v.autoDelay));
+  if(isFinite(+v.volume)) d.volume=Math.min(1,Math.max(0,+v.volume));
+  if(isFinite(+v.voiceRate)) d.voiceRate=Math.min(1.3,Math.max(.8,+v.voiceRate));
+  d.tts=v.tts!==false; d.bgm=v.bgm!==false; d.reduced=v.reduced===true;
+  return d;
+}
+function sanitizeState(v){
+  const d=newState();
+  if(!v || typeof v!=="object") return d;
+  d.tech=validTechId(v.tech); d.outfit=validOutfitId(v.outfit);
+  ["spent","favor","bold","risk","nerve","extraClocks","recharged","clockMin"].forEach(k=>{
+    if(isFinite(+v[k])) d[k]=+v[k]; });
+  if(typeof v.shorts==="string") d.shorts=v.shorts;
+  if(typeof v.chapter==="string") d.chapter=v.chapter;
+  if(typeof v.topic==="string") d.topic=v.topic;
+  if(v.flags && typeof v.flags==="object") d.flags=clone(v.flags);
+  if(Array.isArray(v.memes)) d.memes=v.memes.filter(x=>typeof x==="string");
+  if(Array.isArray(v.echoes)) d.echoes=v.echoes.filter(x=>typeof x==="string");
+  return d;
+}
+function sanitizeSave(v){
+  if(!v || typeof v!=="object" || !isFinite(+v.stepCount)) return null;
+  return {v:1,label:typeof v.label==="string"?v.label:"存档",savedAt:+v.savedAt||0,
+    choiceLog:Array.isArray(v.choiceLog)?v.choiceLog.map(x=>Math.max(0,Math.floor(+x)||0)):[],
+    stepCount:Math.max(0,Math.floor(+v.stepCount)),
+    mem:sanitizeMem(v.mem),scriptMem:sanitizeMem(v.scriptMem||v.mem),
+    state:sanitizeState(v.state),
+    backlog:Array.isArray(v.backlog)?v.backlog.filter(x=>x&&typeof x.text==="string").slice(-200)
+      .map(x=>({name:String(x.name||""),text:x.text})):[],
+    currentLine:(v.currentLine&&typeof v.currentLine.text==="string")
+      ?{who:String(v.currentLine.who||"narr"),text:v.currentLine.text}:null};
+}
+function persistSnapshot(){
+  return {key:PERSIST_KEY,available:storageOK,mem:clone(MEM),set:clone(SET),
+    saves:(typeof saves!=="undefined"?saves:[null,null,null]).map(sv=>sv?
+      {label:sv.label,savedAt:sv.savedAt,stepCount:sv.stepCount,
+       tech:sv.state?sv.state.tech:null,outfit:sv.state?sv.state.outfit:null,
+       cardBal:sv.mem?sv.mem.cardBal:0}:null)};
+}
+let persistTimer=null, persistDirty=false;
+function persistNow(){
+  persistDirty=false;
+  if(persistTimer){ clearTimeout(persistTimer); persistTimer=null; }
+  try{
+    localStorage.setItem(PERSIST_KEY,JSON.stringify({v:1,savedAt:Date.now(),
+      mem:MEM,set:SET,saves:(typeof saves!=="undefined"?saves:[null,null,null])}));
+    storageOK=true;
+  }catch(e){ storageOK=false; }
+  window.__persistState=persistSnapshot();
+  return storageOK;
+}
+function persistAll(immediate){
+  if(!persistReady || replaying) return false;
+  window.__persistState=persistSnapshot();
+  if(immediate) return persistNow();
+  /* 高频变更（拖滑杆/话题记录）合并写入，避免每帧序列化+落盘卡顿；
+     页面隐藏/关闭时 flushPersist 兜底，刷新重开不丢。 */
+  persistDirty=true;
+  if(persistTimer) clearTimeout(persistTimer);
+  persistTimer=setTimeout(()=>{ if(persistDirty) persistNow(); },160);
+  return storageOK;
+}
+function flushPersist(){ if(persistDirty && persistReady && !replaying) persistNow(); }
+window.addEventListener("pagehide",flushPersist);
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) flushPersist(); });
+function loadPersisted(){
+  let raw=null;
+  try{ raw=localStorage.getItem(PERSIST_KEY); storageOK=true; }
+  catch(e){ storageOK=false; }
+  if(raw){
+    try{
+      const data=JSON.parse(raw);
+      Object.assign(MEM,sanitizeMem(data.mem));
+      if(data.set){ Object.assign(SET,sanitizeSet(data.set)); hasStoredSettings=true; }
+      if(Array.isArray(data.saves) && typeof saves!=="undefined"){
+        for(let i=0;i<3;i++) saves[i]=sanitizeSave(data.saves[i]);
+      }
+    }catch(e){ /* 数据损坏则用默认值，不让游戏打不开 */ }
+  }
+  persistReady=true;
+  window.__persistState=persistSnapshot();
+  window.__jiaZhongPersist={key:PERSIST_KEY,save:persistAll,snapshot:persistSnapshot};
+}
+function refreshTitleNote(){
+  const hasSave=(typeof saves!=="undefined")&&saves.some(s=>s);
+  const cont=$("btnContinue"); if(cont) cont.disabled=!hasSave;
+  const card=$("hudCard");
+  if(card) card.textContent=MEM.cardBal>0?MEM.cardLevel+" · ¥"+MEM.cardBal:"未办卡";
+  const note=$("titleNote"); if(!note) return;
+  const tail=storageOK
+    ? "会员卡、存档与设置保存在本机浏览器，刷新/关掉重开都保留 · 换设备或清缓存不保留"
+    : "本机存储不可用（可能被浏览器拦截），会员卡与存档只能保留在本页，刷新会清零";
+  if(MEM.lastTech){
+    $("btnStart").textContent="再 次 进 店";
+    note.textContent="老客户回来了 · 上次你点了"+techName(MEM.lastTech)+
+      (MEM.lastOutfit?" · 穿着「"+outfitName(MEM.lastOutfit)+"」":"")+
+      (MEM.cardBal>0?" · "+MEM.cardLevel+"余额 ¥"+MEM.cardBal:"")+
+      (MEM.endingsSeen.length?" · 已解锁结局 "+MEM.endingsSeen.length+"/7":"")+
+      (hasSave?" · 有存档可继续":"")+" · "+tail;
+  }else{
+    note.textContent="全部角色均为成年人 · 暗示只靠黑话与误会 · "+tail;
+  }
+}
+/* 不在 pagehide 无条件回写：所有变更（选人/穿着/充卡/话题/结局/设置/存档）都已即时 persistAll，
+   关页回写反而可能覆盖另一标签页刚更新的数据。 */
+
+const tech = () => TECHS.find(t=>t.id===S.tech);
+const outfit = () => OUTFITS.find(o=>o.id===S.outfit);
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2600); }
+function addMeme(m){ if(!S.memes.includes(m)){ S.memes.push(m); if(!replaying && !ffMode) toast("梗收录 · "+m); } }
+function applyFx(fx){
+  if(!fx) return;
+  if(fx.spent) S.spent+=fx.spent;
+  if(fx.favor) S.favor+=fx.favor;
+  if(fx.bold) S.bold+=fx.bold;
+  if(fx.risk) S.risk+=fx.risk;
+  if(fx.nerve) S.nerve+=fx.nerve;
+  if(fx.clock) S.extraClocks+=fx.clock;
+  if(fx.flag) S.flags[fx.flag]=true;
+  if(fx.meme) addMeme(fx.meme);
+  if(fx.echo) S.echoes.push(fx.echo);
+  if(fx.topic){ S.topic=fx.topic; if(!replaying){ MEM.lastTopic=fx.topic; if(S.tech) MEM.lastTech=S.tech; persistAll(); } }
+  updateHud();
+}
+let hudCache="";
+function updateHud(){
+  if(!S) return;
+  const card=MEM.cardBal>0 ? MEM.cardLevel+" · ¥"+MEM.cardBal : "未办卡";
+  const key=S.chapter+"|"+S.spent+"|"+card;
+  if(key===hudCache) return; hudCache=key;
+  $("hudChapter").textContent=S.chapter;
+  $("hudSpent").textContent="¥"+S.spent;
+  $("hudCard").textContent=card;
+}
+/* ============ 节点构造器 ============ */
+const say=(who,text,o)=>Object.assign({t:"say",who,text},o||{});
+const narr=text=>say("narr",text);
+const me=text=>say("hero",text);
+const T=text=>say("tech",text);
+const ch=(no,title,sub)=>({t:"chapter",no,title,sub});
+const bg=m=>({t:"bg",mood:m});
+const gen=fn=>({t:"gen",fn});
+const ifN=(cond,then,els)=>({t:"if",cond,then:then||[],els:els||[]});
+const choice=(prompt,options)=>({t:"choice",prompt,options});
+const opt=(label,sub,fx,lines,tag)=>({label,sub,fx,lines:lines||[],tag});
+
+/* ============ 剧情：序章 + 第一、二章 ============ */
+function buildScript(){
+  const returning = !!MEM.lastTech;
+  const lastT = returning ? TECHS.find(t=>t.id===MEM.lastTech) : null;
+  const A=[];
+  /* ---- 序章 ---- */
+  A.push(ch("序 章","死党说，这家正规","深夜十一点 · 你的腰先投降了"));
+  A.push(bg("dim"));
+  A.push(narr("深夜十一点。加班到腰椎抗议，你扶着墙走出写字楼，手机震了。"));
+  A.push(say("friend","哥！别回家躺尸了，我带你去个好地方。洗脚，SPA，正规的！",{show:["friend","hero"]}));
+  A.push(me("你上次说『正规』，带我去的是密室逃脱，NPC追了我三条街。"));
+  A.push(say("friend","这次真正规！我充了卡的，老客户了。技师手法一流，还陪聊。"));
+  A.push(me("陪聊？洗脚还陪聊？"));
+  A.push(say("friend","计时开始，她就陪你聊。聊工作聊人生，聊着聊着，一个钟就过去了。"));
+  A.push(choice("去，还是不去？",[
+    opt("去！腰都快断了","养生正经派 · 先说好，只洗脚",{nerve:1,meme:"死党带路 · 这家正规",echo:"你嘴上说只洗脚，脚步比谁都快。"},
+      [me("先说好啊，我就洗个脚，按个肩。别的……没有别的。"),
+       say("friend","对对对，没有别的。你这表情，跟要去相亲似的。")],"养生正经派"),
+    opt("这家……它正经吗？","装不懂派 · 先探探口风",{bold:1,meme:"死党带路 · 这家正规",echo:"你问它正不正经的时候，眼睛已经亮了。"},
+      [me("我问你，这家店……它正经吗？"),
+       say("friend","正经！营业执照挂墙上呢。就是技师长得……都挺精神的。"),
+       me("精神？"),
+       say("friend","精神！")],"装不懂"),
+    opt("团购券能用吗？","砍价精明派 · 先问价格",{meme:"团购券",echo:"你掏出团购券的那一刻，死党沉默了三秒。"},
+      [me("等下，我手机里有张团购券，足浴的，能用吗？"),
+       say("friend","哥……你连这个都囤？"),
+       me("过日子嘛。")],"精明派")
+  ]));
+  A.push(narr("十分钟后。霓虹招牌下，玻璃门自动滑开，暖气混着精油香扑面而来。"));
+  A.push(narr("大厅里灯光暧昧，沙发上坐着几个穿同款短裤的男人，表情都很……祥和。"));
+  A.push(say("friend","看见没，这氛围，这格调。哥，今晚你就把心放肚子里。",{show:["friend","hero"]}));
+  A.push(me("我怎么觉得，我的心放不进肚子，它跳得有点快。"));
+  A.push(say("friend","那是心动——我是说，血液循环加快了。走，前台登记。"));
+  /* ---- 第一章 ---- */
+  A.push(ch("第 一 章","贵宾您好，几位？","前台 · 选项目 · 点钟还是排钟"));
+  A.push(bg(""));
+  if(returning){
+    A.push(say("front","哎哟，哥！又来了？",{show:["front","hero"]}));
+    A.push(say("front","还是上次那位"+lastT.num+"号"+lastT.name+"吗？她上次还念叨你呢，说你"+(MEM.lastTopic||"聊得投缘")+"。"));
+    if(MEM.lastRecharge>0) A.push(say("front","您上次给她充了"+MEM.lastRecharge+"，卡里还有余额，"+MEM.cardLevel+"，老贵宾了。"));
+    A.push(choice("前台笑盈盈地看着你",[
+      opt("还是她，"+lastT.num+"号","老客户的默契",{favor:2,flag:"sameTech",meme:"上次点了谁",echo:"你毫不犹豫，还是上次那位。她要是知道，嘴角得压不住。"},
+        [me("还是她吧。就她了。"),
+         say("front","好嘞！我就知道。哥您先坐，我这就喊她——她听见是您，肯定高兴。")],"老客户"),
+      opt("今天……换一位试试","新鲜感作祟",{bold:1,flag:"switched",meme:"上次点了谁",echo:"你说换一位的时候，前台的笑容意味深长。"},
+        [me("今天……换一位试试吧。"),
+         say("front","哦——换一位。行，哥您慢慢挑。就是她那边，我可不替您瞒着啊。"),
+         narr("你后背一凉。还没进包间，修罗场已经预热了。")],"换人"),
+      opt("排钟吧，随缘","躺平派 · 交给命运",{nerve:1,meme:"点钟排钟",echo:"你说随缘，前台给你排了个『缘分天注定』。"},
+        [me("排钟吧，轮到谁是谁，随缘。"),
+         say("front","随缘好啊。哥，缘分这东西，排着排着就排到了。")],"躺平派")
+    ]));
+  }else{
+    A.push(say("front","贵宾晚上好，几位呀？",{show:["front","hero"]}));
+    A.push(say("friend","两位！我老客户，他第一次来，照顾着点。"));
+    A.push(say("front","第一次来呀？那哥您可得好好体验。项目有足浴、SPA、采耳、头疗……"));
+    A.push(choice("选个项目吧",[
+      opt("招牌足浴 60分钟 ¥198","经典款 · 计时陪聊",{spent:198,meme:"计时开始",echo:"你选了最经典的足浴，经典永不过时。"},
+        [me("就招牌足浴吧，六十分钟。"),
+         say("front","好眼光，招牌的。计时开始之后，技师全程陪您聊，包您不无聊。")],"经典"),
+      opt("精油SPA 90分钟 ¥328","进阶款 · 灯光会调暗",{spent:328,bold:1,meme:"计时开始",echo:"你选了SPA，死党在旁边竖了个大拇指。"},
+        [me("SPA吧，九十分钟。腰实在不行了。"),
+         say("friend","哟，哥，一上来就整大活？"),
+         say("front","SPA好，灯光调暗，精油一推，整个人都松了。")],"进阶"),
+      opt("我有团购券，能叠加吗？","精明派 · 薅羊毛的快乐",{spent:128,meme:"团购券",echo:"团购券一出，前台的笑容僵了0.5秒。"},
+        [me("那个……我有团购券，足浴的，能用吗？"),
+         say("front","……能。哥您真会过日子。券后128，项目不打折，技师不打折。"),
+         say("friend","哥，我带你来潇洒，你带我来薅羊毛。")],"精明派")
+    ]));
+  }
+  A.push(say("manager","哎哟，这位哥一看就是贵客！我是经理老金。",{show:["manager","hero"]}));
+  A.push(say("manager","哥，点钟还是排钟？点钟能自己挑技师，排钟轮到谁是谁。"));
+  A.push(me("点钟……还能自己挑？"));
+  A.push(say("manager","那必须的。八位技师，个个有绝活。哥您慢慢挑，挑中谁，我喊谁。"));
+  A.push(say("friend","哥，挑的时候别光看脸啊——算了，你肯定光看脸。"));
+  A.push({t:"pickTech"});
+  A.push(gen(()=>{
+    const t=tech(); const L=[];
+    L.push(say("front",t.num+"号"+t.name+"，"+t.skill+"，点钟率"+t.rate+"。哥，好眼光。",{show:["front","hero"]}));
+    if(t.status==="上钟中"){
+      L.push(say("front","就是她刚上钟，得等十分钟。哥您等得起吗？好饭不怕晚，好技师不怕等。"));
+      L.push(me("等。……我这腰，等得起。"));
+      L.push(narr("十分钟里，你把大厅的价目表背了三遍。死党说你像在等相亲对象。"));
+    }
+    if(t.status==="休息中"){
+      L.push(say("front","她今天本来休息，听说有客人点她，刚从宿舍过来。哥，面子够大。"));
+      L.push(me("那多不好意思……"));
+      L.push(say("manager","不好意思就多加个钟，哈哈，开玩笑的。"));
+    }
+    const prevTechId=(scriptMem&&scriptMem.lastTech)||MEM.lastTech;
+    if(S.flags.switched && prevTechId && prevTechId!==t.id){
+      const lt=TECHS.find(x=>x.id===prevTechId);
+      L.push(narr("走廊那头，她正好路过，看了你一眼，什么也没说。"));
+      L.push(narr("那一眼，比说什么都响。"));
+    }
+    L.push(say("manager","哥，还有个事。我们店有主题服装定制，正规项目，氛围服务。"));
+    L.push(say("manager","您给"+t.name+"挑一套穿着，她换上再进包间。怎么样，挑一套？"));
+    return L;
+  }));
+  A.push({t:"pickOutfit"});
+  A.push(gen(()=>{
+    const t=tech(), o=outfit(); const L=[];
+    const kind = t.like.includes(o.id)?"like":(t.dislike.includes(o.id)?"dislike":"mid");
+    if(o.id!=="uniform") addMeme("穿着定制 · "+o.name);
+    if(kind==="like") applyFx({favor:2});
+    if(kind==="dislike") applyFx({favor:-1,bold:1});
+    L.push(narr("经理拿着平板去了后台。你坐在沙发上，手心有点出汗。"));
+    L.push(say("friend","哥，你紧张啥？又不是你换衣服。"));
+    L.push(me("我这是……腰疼，出虚汗。"));
+    L.push(narr("几分钟后，走廊尽头传来脚步声。"));
+    L.push(T(t.outfitReact[kind],{show:["tech","hero"]}));
+    L.push(choice("她站在你面前，你的反应是——",[
+      opt("「挺、挺好看的。」","纯情派 · 耳朵先红",{favor:1,echo:"你夸她好看，声音小得像蚊子，她听见了。"},
+        [me("挺……挺好看的。"),
+         T("……嗯。走吧，包间在里面。别愣着了，计时还没开始呢。")],"纯情"),
+      opt("「这钱花得值。」","老油条 · 点评式夸奖",{bold:1,favor:1,echo:"你说钱花得值，她挑了挑眉，记下了你的风格。"},
+        [me("这钱，花得值。"),
+         T("哟，哥是懂行的。那待会儿，可别让我失望啊——我是说手法。")],"老油条"),
+      opt("低头看手机，假装淡定","嘴硬派 · 手机屏幕是黑的",{nerve:-1,echo:"你假装看手机，屏幕是黑的，她看破不说破。"},
+        [narr("你低头划手机，屏幕都没亮。"),
+         T("哥，手机拿反了。……走吧，我带你去包间。")],"嘴硬")
+    ]));
+    return L;
+  }));
+  /* ---- 第二章 ---- */
+  A.push(ch("第 二 章","蓝色小短裤","换装名场面 · 包间初体验"));
+  A.push(bg("warm"));
+  A.push(narr("包间不大，灯光暖黄，沙发床软得像云。墙上挂着时钟，秒针走得咔哒咔哒。"));
+  A.push(T("哥，您先换衣服。柜子里有我们的养生服，换好喊我。",{show:["tech","hero"]}));
+  A.push(narr("她带上门。你打开柜子——"));
+  A.push(narr("一套叠得整整齐齐的衣服。上面，赫然是一条<span class='hl'>蓝色小短裤</span>。"));
+  A.push(me("……这就是传说中的，蓝色小短裤？"));
+  A.push(choice("换，还是不换？",[
+    opt("换！入乡随俗","蓝色小短裤 · 经典款",{meme:"蓝色小短裤",favor:1,echo:"你穿上了蓝色小短裤，整个人都『正规』了起来。"},
+      [narr("你换上养生服，蓝色小短裤一穿，镜子里的男人，陌生又熟悉。"),
+       me("这裤子……还挺透气。")],"经典"),
+    opt("有没有别的颜色？","试图挣扎一下",{meme:"蓝色小短裤",echo:"你问有没有别的颜色，她说蓝色是本店的灵魂。"},
+      [me("那个……短裤有没有别的颜色？灰色？黑色？"),
+       T("哥，全店统一蓝色。蓝色，是我们店的灵魂。"),
+       me("……行吧，灵魂就灵魂。")],"挣扎"),
+    opt("我穿自己的裤子就行","最后的倔强",{nerve:1,meme:"蓝色小短裤",echo:"你坚持穿自己的裤子，她耸耸肩，说泡脚裤腿会湿。"},
+      [me("我穿自己的就行，不用换。"),
+       T("行啊。就是泡脚的时候裤腿湿了，别喊我。"),
+       narr("三分钟后，你默默换上了蓝色小短裤。真香。")],"倔强")
+  ]));
+  A.push(narr("蓝色小短裤一穿，西装老板的身份自动注销——从这一刻起，你只是一个待宰的客人。这是暗号，懂的都懂。"));
+  A.push(narr("你刚在沙发床上躺好，门外传来敲门声。咚、咚、咚，三下，不多不少。"));
+  A.push(T("您好，服务员。可以进来吗？",{show:["tech"]}));
+  A.push(choice("这句『您好服务』，你怎么接？",[
+    opt("「进来吧。」","平平无奇",{meme:"您好服务",echo:"你说了进来吧，她推门进来，带进一阵香风。"},
+      [me("进来吧。")],"平常"),
+    opt("「暗号对上了，进来！」","戏精附体",{bold:1,favor:1,meme:"您好服务",echo:"你对暗号，她愣了一下，笑了。"},
+      [me("暗号对上了，进来！"),
+       T("……哥，你电影看多了吧。")],"戏精"),
+    opt("紧张到没出声","她又敲了三下",{nerve:-1,meme:"您好服务",echo:"你紧张到失声，她在门外又敲了三下。"},
+      [narr("你张了张嘴，没发出声音。"),
+       T("哥？您好，服务员。……哥你不会睡着了吧？"),
+       me("没、没睡！进来！")],"紧张")
+  ]));
+  A.push(gen(()=>{
+    const t=tech(); const L=[];
+    L.push(T("贵宾您好，我是"+t.num+"号"+t.name+"，很高兴为您服务。",{show:["tech","hero"]}));
+    L.push(T(t.cold));
+    L.push(narr("她把泡脚桶推过来，热气蒸腾。距离，忽然就近了。"));
+    L.push(T(t.water));
+    L.push(choice("水温，你怎么说？",[
+      opt("「烫一点，男人不怕烫。」","嘴硬派 · 烫得龇牙咧嘴",{bold:1,meme:"泡脚水烫不烫",echo:"你说烫一点，脚一进去，表情管理当场下线。"},
+        [me("烫一点。男人嘛，不怕烫。"),
+         narr("脚一入水，你的五官瞬间集合。"),
+         T("……哥，烫就说，别硬撑。脸都皱成包子了。"),
+         me("不烫。一点都不烫。嘶——")],"嘴硬"),
+      opt("「适中就好，听你的。」","乖巧派 · 她说啥是啥",{favor:1,meme:"泡脚水烫不烫",echo:"你说听她的，她嘴角动了一下。"},
+        [me("适中就好，听你的。你是专业的。"),
+         T("嗯，这还差不多。躺好吧，计时——开始。")],"乖巧"),
+      opt("「你试过吗？你说烫我就烫。」","反撩派 · 把球踢回去",{bold:2,favor:1,risk:1,meme:"泡脚水烫不烫",echo:"你把球踢回去，她接住了，还回敬了一记。"},
+        [me("你先试试？你说烫，我就烫。"),
+         T("哟，哥还会反问了。……我试过了，正好。你的脚，交给我吧。")],"反撩")
+    ]));
+    L.push(narr("墙上的时钟咔哒一声。六十分钟，开始倒计时。"));
+    L.push(T("计时开始。哥，我陪您聊会儿。",{meme:"计时开始，我陪您聊会儿"}));
+    L.push(T("灯光要调暗点吗？空调温度合适吗？"));
+    L.push(choice("灯光和空调，你怎么选？",[
+      opt("「灯调暗点，氛围好。」","暧昧派 · 灯下看美人",{bold:1,risk:1,echo:"你让灯调暗，她调暗了，还多看了你一眼。"},
+        [me("灯调暗点吧，氛围好。"),
+         T("……行。哥，你还挺懂氛围。")],"氛围"),
+      opt("「亮着吧，我怕黑。」","老实派 · 坦坦荡荡",{nerve:1,favor:1,echo:"你说怕黑，她笑出声，灯没调。"},
+        [me("亮着吧，我怕黑。"),
+         T("哈哈，哥你真逗。行，亮着，咱坦坦荡荡。")],"老实"),
+      opt("「你看着办，我都行。」","躺平派 · 交给她",{favor:1,echo:"你说都行，她调到最舒服的亮度。"},
+        [me("你看着办，我都行。"),
+         narr("她把灯调到刚刚好的亮度，不刺眼，也看得清彼此。")],"躺平")
+    ]));
+    return L;
+  }));
+  return A;
+}
+
+/* ============ 剧情：第三至七章 ============ */
+function buildScript2(){
+  const A=[];
+  /* ---- 第三章 计时聊天 ---- */
+  A.push(ch("第 三 章","计时开始，我陪您聊会儿","六十分钟 · 聊什么，由你决定"));
+  A.push(gen(()=>{
+    const t=tech(); const L=[];
+    L.push(narr("她坐在小凳上，手法不紧不慢。"+t.hands));
+    L.push(T(t.chat[0],{show:["tech","hero"]}));
+    L.push(choice("聊什么？计时可不等人",[
+      opt("聊工作：「最近项目压得喘不过气。」","成年人的疲惫",{favor:1,topic:"上次聊了工作烦心事",echo:"你聊起工作，她听得很认真，还记住了细节。"},
+        [me("最近项目压得喘不过气，天天加班，腰就是这么废的。"),
+         T(t.chat[1]),
+         me("……你这话说的，我都不知道该接哪句。")],"工作"),
+      opt("聊感情：「你……有男朋友吗？」","直球试探 · 心跳加速",{bold:2,risk:1,topic:"上次问了她有没有男朋友",echo:"你问她有没有男朋友，她的手顿了一下。"},
+        [me("那个……你有男朋友吗？"),
+         T("哥，查户口呢？……没有。怎么，你要给我介绍？"),
+         me("我、我就是随口一问。"),
+         T("随口一问，耳朵都红了。行，我记住了。")],"试探"),
+      opt("聊她：「你为什么做这行？」","想听她的故事",{favor:2,topic:"上次聊了她的故事",echo:"你问起她的故事，她沉默了两秒，才开口。"},
+        [me("你为什么……做这行啊？"),
+         narr("她的手，慢了半拍。"),
+         T(t.chat[2])],"走心"),
+      opt("不聊，闭眼躺平","躺平派 · 享受安静",{nerve:2,topic:"上次安安静静睡了一觉",echo:"你闭眼躺平，她把灯调暗了一格。"},
+        [narr("你闭上眼睛，什么都不说。"),
+         T("……行，躺平也是一种享受。灯我给你调暗点，睡吧，我按我的。"),
+         narr("包间里只剩下水声，和她均匀的呼吸。")],"躺平")
+    ]));
+    L.push(narr("聊着聊着，气氛松了下来。她忽然凑近了些，声音压低。"));
+    L.push(T(t.push));
+    L.push(choice("推项目了，你接不接？",[
+      opt("「加！听你的。」","爽快派 · 钱包在哭",{spent:128,favor:2,meme:"推项目",echo:"你爽快加了项目，她眼睛亮了一下。"},
+        [me("加。听你的，你说加啥就加啥。"),
+         T("哟，爽快。哥你这样的客人，我最喜欢——我是说，最省心。")],"爽快"),
+      opt("「先说清总价，别最后吓我。」","精明派 · 问清总价",{nerve:1,meme:"推项目",echo:"你问清总价，她笑着报了个数，一分不多。"},
+        [me("先说清总价啊，别结账的时候吓我一跳。"),
+         T("放心，明码标价。加完一共这个数，童叟无欺。哥你还挺会过日子。")],"精明"),
+      opt("「不加，我就出差两三天。」","经典拒绝话术",{meme:"我就出差两三天",echo:"你祭出『出差两三天』，她当场笑出声。"},
+        [me("不加了，我就出差两三天，马上就走。"),
+         T(t.refuse),
+         T("哥，这话我一周听八遍。你是本地人吧？口音都出卖你了。")],"拒绝")
+    ]));
+    L.push(T("哥，喝点什么？菊花茶、柠檬水，还是……我给你倒杯热水，养生。"));
+    L.push(choice("喝点什么？",[
+      opt("「菊花茶吧，降降火。」","养生派 · 火气有点大",{nerve:1,echo:"你点了菊花茶，她说降降火也好。"},
+        [me("菊花茶吧，降降火。"),
+         T("嗯，降降火。哥你这火，是熬夜熬的，还是……别的？")],"养生"),
+      opt("「你喝什么，我喝什么。」","跟随派 · 同款快乐",{favor:1,bold:1,echo:"你跟她喝同款，她给你倒了满满一杯。"},
+        [me("你喝什么，我喝什么。"),
+         T("哟，跟我同款啊。行，柠檬水，酸酸甜甜的，像今晚。")],"同款")
+    ]));
+    L.push(narr("手法渐入佳境。你舒服得直哼哼，又赶紧收住，怕显得没见过世面。"));
+    L.push(choice("夸她一句？",[
+      opt("「你手法真好，全店第一吧？」","直球夸奖",{favor:2,meme:"点名夸奖",echo:"你夸她全店第一，她嘴上谦虚，手上更卖力了。"},
+        [me("你手法真好。全店第一吧？"),
+         T(t.praise)],"夸奖"),
+      opt("「下次来，我还点你。」","锁客的双向奔赴",{favor:2,flag:"promised",meme:"下次还点你",echo:"你说下次还点她，她说这话她可记下了。"},
+        [me("下次来，我还点你。就你了。"),
+         T("这话我可记下了。哥，说话算话，下次不来，我可要念叨你。")],"承诺"),
+      opt("沉默是金，继续哼哼","用哼哼表达一切",{nerve:1,echo:"你用哼哼代替了千言万语，她都听懂了。"},
+        [narr("你闭着眼，哼哼了两声。"),
+         T("嗯，听懂了。舒服就多哼两声，不收费。")],"沉默")
+    ]));
+    return L;
+  }));
+  /* ---- 第四章 起飞 ---- */
+  A.push(ch("第 四 章","起飞不起飞","黑话试探 · 装懂还是装不懂"));
+  A.push(bg("warm"));
+  A.push(gen(()=>{
+    const t=tech(); const L=[];
+    L.push(narr("时钟走过一半。她忽然停下手，看着你，似笑非笑。"));
+    L.push(T("哥。问你个事。",{show:["tech","hero"]}));
+    L.push(me("……你说。"));
+    L.push(T("你，起飞不起飞？",{meme:"起飞不起飞"}));
+    L.push(narr("包间里安静了两秒。你的大脑飞速运转：起飞？什么起飞？是我想的那个起飞吗？"));
+    L.push(choice("「起飞不起飞」——你怎么接？",[
+      opt("「起飞！必须起飞！」","装懂派 · 先答应再说",{bold:3,risk:2,flag:"flyPretend",meme:"起飞降落",echo:"你不懂装懂喊了起飞，她笑得直不起腰。"},
+        [me("起飞！必须起飞！"),
+         T("……哥，你知道起飞是啥吗，你就起飞。"),
+         me("我……大概知道。"),
+         T("大概？哈哈哈。起飞是我们这儿的黑话——采耳加头疗，采完耳朵嗡嗡的，整个人飘飘然，跟起飞似的。"),
+         me("哦——是这个起飞啊。"),
+         T("不然呢？你以为是哪个起飞？哥，你思想不单纯啊。"),
+         narr("你的脸，红到了脖子根。她笑够了，羽毛已经凑到了你耳边。"),
+         narr("十分钟后，你飘飘然躺在沙发上，耳朵嗡嗡的。别说，真有点起飞。")],"装懂"),
+      opt("「起飞是啥意思？」","装不懂 · 老实反问",{favor:2,meme:"起飞降落",echo:"你老实反问起飞是啥，她说你这样的客人最可爱。"},
+        [me("起飞……是啥意思啊？"),
+         T("哟，老实人。起飞是黑话，采耳加头疗，弄完飘飘然的。"),
+         me("那……降落呢？"),
+         T("降落就是按完肩颈，踏踏实实睡一觉。哥，你还挺会举一反三。"),
+         T("你这样的客人最可爱，不懂就问。不像有些人，不懂装懂，最后自己尴尬。"),
+         narr("她凑近，羽毛轻扫耳廓。你打了个激灵，心跳漏了一拍。")],"装不懂"),
+      opt("「你先说说，怎么个飞法？」","反试探 · 把球踢回去",{bold:2,favor:2,risk:1,meme:"起飞降落",echo:"你反试探她，她挑眉，说你段位不低。"},
+        [me("你先说说，怎么个飞法？飞多高？"),
+         T("……哥，你段位不低啊。还飞多高。"),
+         me("那得问清楚，万一恐高呢。"),
+         T("行，我告诉你：采耳加头疗，飘飘然，叫起飞。按完肩颈睡踏实，叫降落。"),
+         T("今晚你想起飞，还是降落？我陪你。"),
+         narr("这句话，她说得很慢。你听得很认真。")],"反试探"),
+      opt("「我恐高，我降落。」","神回复 · 以退为进",{favor:3,bold:1,meme:"起飞降落",echo:"你说你恐高要降落，她笑出了声，说这句她能记一年。"},
+        [me("我恐高。我降落。"),
+         T("哈哈哈哈！哥，你这句，我能记一年。"),
+         T("行，降落就降落。我给你按肩颈，保你睡得踏踏实实，梦里都不带飞的。"),
+         narr("她笑着摇头，手上的力道却温柔了几分。")],"神回复")
+    ]));
+    L.push(narr("不管起飞还是降落，包间里的温度，好像都升高了一点。"));
+    const BOND={t88:"说句不该说的。给你按，时间过得快。给别人按，我盯着钟熬。……别多想，夸你呢。",
+      t66:"哥，我跟你说……给你按，我一点都不紧张。别的客人，我怕按疼了被换掉。你不一样。",
+      t99:"哎，我发现给你按时间过得特别快。别的客人我巴不得他赶紧下钟。你嘛……再陪我一会儿呗。",
+      t77:"姐跟你说句掏心窝的。客人来来去去，你是少数让姐觉得『这孩子不容易』的。",
+      t55:"哥，我大妮说话直：给你按得劲儿，给别人按没感觉。你和别的客人，不一样！",
+      t33:"哥，我跟你摆句真心话嘛。给你采耳，我手都不抖。别个客人，我怕得很。你不一样噻。",
+      t22:"时间在你这儿，流速不一样。跟别人聊是熬钟，跟你聊……像翻一本好书，舍不得合上。",
+      t11:"说真的，给你拉伸我最有成就感。别的客人哼哼唧唧，你咬牙坚持。哥，你不一样。"};
+    L.push(T(BOND[t.id]));
+    L.push(choice("这句『你和别的客人不一样』，你信吗？",[
+      opt("「我信。你也是，不一样的技师。」","双向奔赴 · 情感绑定完成",{favor:3,meme:"你和别的客人不一样",echo:"你信了她的话，她也信了你的。绑定完成。"},
+        [me("我信。你也是，不一样的技师。"),
+         T("……哥，你这句，比加钟还让我高兴。")],"信了"),
+      opt("「这话你对每个客人都说吧？」","清醒派 · 拆穿话术",{bold:2,favor:1,meme:"你和别的客人不一样",echo:"你拆穿话术，她笑着承认一半，又留了一半。"},
+        [me("这话……你对每个客人都说吧？"),
+         T("一半一半吧。话术是话术，但今晚这句，是真的。你爱信不信。")],"清醒"),
+      opt("装不懂：「哪不一样？我脚大？」","装不懂 · 逼她说直白",{favor:2,meme:"你和别的客人不一样",echo:"你装不懂问哪不一样，她被你逼得耳根发红。"},
+        [me("哪不一样？我脚比较大？"),
+         T("……哥，你故意的吧。非要我说直白？我说不出口，你自己品。")],"装不懂")
+    ]));
+    L.push(T("哥，你这人……挺有意思的。"));
+    L.push(me("有意思？那是夸我还是损我？"));
+    L.push(T("你猜。猜对了……也不告诉你。"));
+    return L;
+  }));
+  /* ---- 第五章 隔壁 + 老婆查岗 ---- */
+  A.push(ch("第 五 章","隔壁包间","动静 · 电话 · 查岗预警"));
+  A.push(gen(()=>{
+    const t=tech(); const L=[];
+    L.push(narr("正聊得热乎，隔壁包间忽然传来动静——"));
+    L.push(say("neighbor","（隔壁）哎哟哟哟——轻点轻点！啊——舒服！",{show:["tech","hero"]}));
+    L.push(narr("你和她对视一眼。空气凝固了。"));
+    L.push(choice("隔壁这动静，你怎么评价？",[
+      opt("「隔壁……挺投入啊。」","心照不宣",{bold:1,meme:"隔壁包间",echo:"你说隔壁挺投入，她憋着笑点头。"},
+        [me("隔壁……挺投入啊。"),
+         T("那是李哥，老客户了，每次按脚都跟唱戏似的。你习惯就好。")],"调侃"),
+      opt("「你们这墙，隔音不行啊。」","转移话题",{nerve:1,meme:"隔壁包间",echo:"你吐槽隔音，她说隔音好就没这乐子了。"},
+        [me("你们这墙，隔音不行啊。"),
+         T("隔音太好，哪来这乐子。哥，你听听，多热闹。")],"吐槽"),
+      opt("默默把被子拉高","假装什么都没听见",{nerve:-1,meme:"隔壁包间",echo:"你拉高被子，她笑你像个受惊的鹌鹑。"},
+        [narr("你默默把毯子拉到下巴。"),
+         T("哥，你这反应，跟受惊的鹌鹑似的。放心，咱这是正规店。")],"装傻")
+    ]));
+    L.push(narr("就在这时，你的手机震了。屏幕上两个字：老婆。"));
+    L.push(narr("视频电话。"));
+    L.push(T("……接啊。看我干嘛，我又不会出声。",{show:["tech","hero"]}));
+    L.push(choice("老婆查岗！视频电话，你接不接？",[
+      opt("坦然接：「老婆，我在洗脚，正规的。」","坦白派 · 镜头扫一圈",{nerve:2,favor:1,meme:"老婆查岗",echo:"你坦然接了视频，还扫了一圈包间，老婆说回来带点水果。"},
+        [me("老婆，我在洗脚呢，正规店，你看——"),
+         narr("你把镜头扫了一圈：泡脚桶、价目表、墙上的营业执照。"),
+         say("wife","（电话里）……行吧。腰好点没？回来路上带点水果。"),
+         me("好嘞！"),
+         T("哥，你这家庭地位……还挺稳。坦坦荡荡的，难怪你耳朵红得理直气壮。")],"坦白"),
+      opt("挂掉，回消息：「在加班。」","撒谎派 · 心跳如鼓",{bold:2,risk:3,flag:"liedWife",meme:"老婆查岗定位",echo:"你撒谎说在加班，手机定位却诚实得可怕。"},
+        [narr("你手忙脚乱挂掉视频，回了条消息：在加班，开会呢。"),
+         T("哥……你撒谎的时候，手都在抖。"),
+         me("别说话，让我缓缓。"),
+         narr("手机又震了。老婆发来一张截图——你的共享定位，正钉在这家足浴店上。"),
+         say("wife","（消息）在足浴店加班？你们公司福利挺好啊。"),
+         me("……完了。"),
+         T("哥，我先声明，我什么都没干。你的家庭会议，我可不参加。")],"撒谎"),
+      opt("接，但让她别出声","掩耳盗铃派",{bold:1,risk:2,flag:"hidTech",meme:"老婆查岗",echo:"你让她别出声，她憋笑憋得肩膀直抖。"},
+        [me("嘘——你别出声，我接个电话。"),
+         T("……行。我不出声。我就看着你演。"),
+         me("喂，老婆，我在外面应酬呢，马上回。"),
+         say("wife","（电话里）应酬？怎么有水声？"),
+         me("……火锅！涮火锅的水声！"),
+         narr("她在旁边憋笑，肩膀抖得像筛糠。你瞪她，她笑得更欢了。")],"掩耳盗铃")
+    ]));
+    L.push(narr("电话风波过去，包间恢复安静。时钟，还剩二十分钟。"));
+    L.push(T("哥，你这日子，过得挺刺激啊。"));
+    L.push(me("刺激的还在后头呢，我有预感。"));
+    return L;
+  }));
+  /* ---- 第六章 警察查岗 ---- */
+  A.push(ch("第 六 章","警察查岗","敲门声 · 虚惊一场"));
+  A.push(bg("alert"));
+  A.push(gen(()=>{
+    const t=tech(); const L=[];
+    L.push(narr("你的预感应验了。走廊里忽然一阵骚动，脚步声急促。"));
+    L.push(narr("咚、咚、咚。敲门声。这次不是三下服务员的节奏，是——"));
+    L.push(say("police","（门外）您好，警察，例行检查，请开门配合一下。",{show:["tech","hero"]}));
+    L.push(narr("你的心，瞬间提到了嗓子眼。你低头看看自己：蓝色小短裤，泡脚桶，包间，技师。"));
+    L.push(me("我……我这是正规洗脚啊！"));
+    L.push(T("哥，冷静。咱这是正规店，营业执照挂墙上呢。你越慌，越像有事。"));
+    L.push(choice("警察查岗！你怎么办？",[
+      opt("坦然开门：「同志，我洗脚呢。」","坦荡派 · 身正不怕影子斜",{nerve:3,meme:"警察查岗",echo:"你坦然开门，警察看了一眼泡脚桶，点了点头。"},
+        [narr("你深吸一口气，拉开门。"),
+         me("同志，我洗脚呢。正规项目，这是价目表。"),
+         say("police","嗯，例行检查，看看消防通道。……你这短裤挺别致。"),
+         me("店里的，统一的，蓝色是灵魂。"),
+         say("police","行，打扰了。注意安全，早点回家。"),
+         narr("门关上，你长出一口气，腿有点软。"),
+         T("哥，刚才你开门那一下，还挺帅的。")],"坦荡"),
+      opt("躲进衣柜！","做贼心虚派 · 衣柜里全是短裤",{risk:3,flag:"hidCloset",meme:"警察查岗",echo:"你躲进衣柜，里面挂满了蓝色小短裤。"},
+        [narr("你一个箭步冲进衣柜，关上门。里面挂满了蓝色小短裤，你与它们融为一体。"),
+         T("哥？！你躲什么啊！咱是正规的！"),
+         say("police","（门外）开门，例行检查。"),
+         narr("她无奈开门。警察环视包间，目光落在衣柜上。"),
+         say("police","衣柜里……有人吗？"),
+         narr("你屏住呼吸。衣柜门，被拉开了。"),
+         say("police","……你躲衣柜里干什么？"),
+         me("我……我试衣服。对，试短裤。蓝色，灵魂。"),
+         narr("警察沉默了三秒，在本子上记了一笔。你觉得那一笔，写的是『此人有病』。")],"心虚"),
+      opt("让她先出去，你装睡","装睡派 · 呼噜声太假",{bold:1,risk:2,meme:"警察查岗",echo:"你装睡打呼噜，警察说这呼噜打得挺有节奏。"},
+        [me("你先出去，我装睡。"),
+         T("哥，你这智商……行，你睡。"),
+         narr("你闭眼，发出均匀的呼噜声。门开了。"),
+         say("police","这位客人……睡着了？"),
+         T("嗯，按睡着了。我们店手法好，客人睡着率全店第一。"),
+         say("police","这呼噜打得……挺有节奏。行，例行检查消防，你们继续。"),
+         narr("门关上。你睁开眼，她正抱着胳膊看你。"),
+         T("哥，你装睡的演技，奥斯卡欠你一座奖杯。")],"装睡")
+    ]));
+    L.push(bg("warm"));
+    L.push(narr("虚惊一场。刚才那一分钟，整层楼灯火通明，所有包间正襟危坐，齐刷刷谈穴位、聊颈椎，养生氛围拉满。"));
+    L.push(narr("警察一走，灯光调暗，音乐恢复，隔壁李哥的唱戏声又响了起来。"));
+    L.push(narr("手机震了，死党发来消息：「哥，怎么样？起飞了没？」"));
+    L.push(choice("死党问你起飞了没，你怎么回？",[
+      opt("「起飞了，降落中。」","暗号对上 · 懂的都懂",{bold:1,meme:"起飞降落",echo:"你回了暗号，死党秒回一排666。"},
+        [narr("你回：起飞了，降落中。"),
+         narr("死党秒回：666666。哥，你出师了。"),
+         T("跟谁聊天呢，笑这么开心？……哦，死党啊。你们男人，暗号还挺多。")],"暗号"),
+      opt("「正规洗脚，别瞎说。」","正经派 · 守口如瓶",{nerve:1,echo:"你守口如瓶，死党说你被拿捏了。"},
+        [narr("你回：正规洗脚，别瞎说。"),
+         narr("死党回：完了，你被拿捏了。别只找同一技师啊哥！"),
+         T("他说啥？……不用告诉我，我猜得到。")],"正经")
+    ]));
+    L.push(T("哥，今晚这一个钟，信息量够你回味一年的。"));
+    L.push(me("可不是嘛。老婆查岗，警察查岗，就差我妈查岗了。"));
+    L.push(narr("话音刚落，时钟咔哒一声——六十分钟，到了。"));
+    return L;
+  }));
+  /* ---- 第七章 加钟充卡 ---- */
+  A.push(ch("第 七 章","加钟吗，哥","计时结束 · 真正的抉择"));
+  A.push(gen(()=>{
+    const t=tech(); const L=[];
+    L.push(narr("她停下手，擦了擦，抬头看你。包间里安静下来。情感按分钟计费，余额不足了。"));
+    L.push(narr("你忽然想起死党的话：团购第一钟便宜，加钟可是原价。钱包和心，开始打架。"));
+    L.push(T(t.addClock,{show:["tech","hero"],meme:"加钟吗，哥"}));
+    L.push(choice("加钟吗，哥？",[
+      opt("「加！再来一个钟。」","爽快加钟 · 聊天继续",{spent:t.price,clock:1,favor:2,meme:"加钟",echo:"你加了钟，她眼睛弯成了月牙。"},
+        [me("加。再来一个钟。"),
+         T("哟，爽快。那咱继续——刚才聊到哪了？"),
+         narr("时钟重新开始走。有些话，刚才没说完；有些话，现在才敢说。")],"加钟"),
+      opt("「不加了，家里等着呢。」","克制派 · 见好就收",{nerve:2,echo:"你克制地不加钟，她说你这样的男人少见。"},
+        [me("不加了，家里还等着呢。"),
+         T("……行。哥，你这样的男人，少见。回去路上慢点。")],"克制"),
+      opt("「加钟……有优惠吗？」","精明派 · 加钟也要砍价",{bold:1,favor:1,meme:"加钟",echo:"你问加钟优惠，她说送你十分钟聊天。"},
+        [me("加钟的话……有优惠吗？"),
+         T("哥，你可真会过日子。行，送你十分钟聊天，算我的。加不加？"),
+         me("加！")],"砍价")
+    ]));
+    L.push(gen(()=>{
+      const t2=tech(); const L2=[];
+      if(S.extraClocks>0){
+        L2.push(narr("加的这个钟，聊得比第一个还深。她讲了些平时不讲的话。"));
+        L2.push(ifN(()=>S.favor>=5,
+          [T(t2.truth), me("……你跟我说这些，不怕我转头就忘？"), T("忘了就忘了。说了，我心里痛快。")],
+          [T(t2.lie), me("真的假的？"), T("你猜。猜对了，下次告诉你。")]));
+        L2.push(narr("时钟又一次走到尽头。她看着你，没说话。"));
+        L2.push(T("哥。还加吗？"));
+        L2.push(choice("还加吗？",[
+          opt("「再加一个！今晚聊透。」","加钟狂魔 · 聊到天亮",{spent:t2.price,clock:1,favor:2,meme:"加钟加到天亮",echo:"你连加两个钟，经理在门口探头探脑。"},
+            [me("再加一个。今晚，聊透。"),
+             T("哥，你这是要把我包圆了啊。行，陪你聊透。"),
+             narr("经理在门口探了探头，又默默缩了回去。")],"狂魔"),
+          opt("「不加了，再加天亮了。」","理智回归",{nerve:1,echo:"你理智地停下，她说天亮了记得想她。"},
+            [me("不加了，再加天都亮了。"),
+             T("行。天亮了……记得想我。开玩笑的，回去好好睡觉。")],"理智")
+        ]));
+      }
+      return L2;
+    }));
+    L.push(narr("下钟了。她递过服务单，上面有三个选项：非常满意、满意、一般。"));
+    L.push(T("哥，签个单，点评一下。非常满意加十块提成，满意加五块，一般……不加。"));
+    L.push(choice("服务单点评，你打哪个钩？",[
+      opt("非常满意 ✓","提成+10 · 她值得",{favor:2,meme:"服务单点评",echo:"你勾了非常满意，她把单子小心收好。"},
+        [narr("你大笔一挥，勾了『非常满意』，还画了个笑脸。"),
+         T("……谢谢哥。这单子，我留着。")],"满意"),
+      opt("满意 ✓","提成+5 · 中规中矩",{favor:1,meme:"服务单点评",echo:"你勾了满意，她点点头，说下次争取非常。"},
+        [narr("你勾了『满意』。"),
+         T("满意啊。行，下次我争取让你勾非常。")],"中规"),
+      opt("一般 ✓（逗她的）","皮一下很开心",{bold:2,meme:"服务单点评",echo:"你逗她勾了一般，她当场翻了个白眼。"},
+        [narr("你故意勾了『一般』。"),
+         T("一般？！哥，你摸着良心说，刚才哼哼的是谁？"),
+         me("开玩笑的开玩笑的，改非常，改非常。"),
+         T("这还差不多。吓死我了，提成差点没了。")],"皮一下")
+    ]));
+    L.push(narr("结账台前，经理老金笑得像朵花，手里捏着会员卡。"));
+    L.push(say("manager","哥，今晚体验怎么样？咱算笔账：单次来是原价，办卡会员价，还送项目。",{show:["manager","tech","hero"]}));
+    L.push(say("manager","放心啊哥，办卡全凭自愿。我们店的客人，都是自愿办卡的——对吧，哥？"));
+    L.push(me("……你这『自愿』，说得我有点慌。"));
+    L.push(T(t.card));
+    L.push(choice("充卡吗？这是今晚最大的抉择",[
+      opt("充3000送1000，绑她名下","大手笔 · 专属绑定",{flag:"bigCard",meme:"充卡续卡",echo:"你充了三千绑她名下，她愣了好几秒。"},
+        [gen(()=>{ recharge(3000,t); return [
+          me("充三千。绑她名下。"),
+          narr("刷卡声响起。她愣了好几秒，才小声说——"),
+          T("哥……你认真的？三千呢。"),
+          me("认真的。以后来，就点你。"),
+          say("manager","哎哟！贵宾卡！哥您以后就是我们店的头号贵宾！")];})],"大手笔"),
+      opt("充1000送200，小充怡情","理性消费 · 留个念想",{meme:"充卡续卡",echo:"你小充一千，她说够了，心意到了。"},
+        [gen(()=>{ recharge(1000,t); return [
+          me("充一千吧，小充怡情。"),
+          T("够了够了，心意到了。哥，下次来记得点我，卡里的钱别便宜了别人。")];})],"小充"),
+      opt("「不充，我就出差两三天。」","经典话术 · 二连",{meme:"我就出差两三天",echo:"你第二次祭出出差话术，经理和她一起笑了。"},
+        [me("不充了，我就出差两三天，马上走。"),
+         say("manager","哥，这话您今晚说第二遍了。"),
+         T(t.refuse)],"拒绝"),
+      opt("「充卡可以，绑别人行吗？」","作死试探 · 看她反应",{bold:3,risk:2,flag:"cardOther",meme:"给别人充卡",echo:"你说绑别人，她的笑容瞬间消失。"},
+        [me("充卡可以……绑别人行吗？比如前台小周？"),
+         narr("空气凝固了。她的笑容，消失得干干净净。"),
+         T(t.jealous),
+         say("manager","哥……您这话，我都不知道怎么接。"),
+         me("开玩笑的！绑她，绑她！"),
+         T("……晚了。我记仇了。下次来，你看着办。")],"作死")
+    ]));
+    L.push(gen(()=>{
+      const t3=tech(); const L3=[];
+      const startBal=scriptMem?scriptMem.cardBal:MEM.cardBal;
+      if(startBal>0 && S.recharged===0){
+        L3.push(say("manager","哥您卡里还有余额，今晚的消费从卡里扣？还是续个卡，充多少送多少？"));
+        L3.push(choice("卡里还有余额，续卡吗？",[
+          opt("续充2000，老贵宾了","续卡 · 关系升级",{meme:"充卡续卡",echo:"你续了卡，经理说您这是把店当家了。"},
+            [gen(()=>{ recharge(2000,t3); return [
+              me("续两千吧。来都来了。"),
+              say("manager","老贵宾就是爽快！"),
+              T("哥，你这是把我们店当家了。……也行，我给你留着位置。")];})],"续卡"),
+          opt("先扣卡里的，不续了","理性派",{echo:"你说先扣卡里的，她点点头说听你的。"},
+            [me("先扣卡里的吧，不续了。"),
+             T("行，听你的。卡里有钱，下次还得来啊。")],"理性")
+        ]));
+      }
+      L3.push(narr("结完账，你换回自己的衣服。蓝色小短裤叠好放回柜子，像告别一位战友。"));
+      L3.push(T("哥，走了？……路上慢点。",{show:["tech","hero"]}));
+      L3.push(choice("告别的话，你说哪句？",[
+        opt("「下次还点你。」","承诺 · 她记下了",{favor:2,flag:"promised",meme:"下次还点你",echo:"你说下次还点她，她说一言为定。"},
+          [me("下次来，还点你。"),
+           T("一言为定。哥，我等你。")],"承诺"),
+        opt("「今晚……挺开心的。」","真心话",{favor:2,echo:"你说今晚挺开心的，她说她也是。"},
+          [me("今晚……挺开心的。真的。"),
+           T("……我也是。哥，晚安。")],"真心"),
+        opt("挥挥手，潇洒转身","潇洒派 · 背影杀",{bold:1,echo:"你潇洒转身，差点撞上玻璃门。"},
+          [narr("你挥挥手，潇洒转身——差点撞上玻璃门。"),
+           T("哥，门是自动的，你慢点。哈哈哈。")],"潇洒")
+      ]));
+      L3.push(narr("夜风一吹，你清醒了大半。腰不疼了，心里却有点空落落的。"));
+      L3.push(say("friend","哥，怎么样？正规吧？",{show:["friend","hero"]}));
+      L3.push(me("正规。太正规了。正规得……我有点想再来。"));
+      L3.push(say("friend","哈哈哈哈！我就说吧！这家店，有毒！"));
+      return L3;
+    }));
+    return A.length?L:L;
+  }));
+  A.push({t:"ending"});
+  return A;
+}
+function recharge(amount,t){
+  S.recharged+=amount; S.spent+=amount;
+  if(replaying) return; /* 读档重放只恢复本局金额，会员卡以存档快照为准，不重复入账 */
+  MEM.cardBal+=amount+Math.round(amount/3);
+  MEM.totalRecharge+=amount; MEM.boundTech=t.id;
+  MEM.lastTech=t.id; MEM.lastRecharge=amount; MEM.lastRechargeTech=t.id;
+  MEM.cardLevel = MEM.totalRecharge>=5000?"钻石贵宾":MEM.totalRecharge>=3000?"黄金贵宾":MEM.totalRecharge>=1000?"白银贵宾":"普通会员";
+  MEM.rechargeHistory.push({amount:amount,techId:t.id,at:Date.now(),balanceAfter:MEM.cardBal,level:MEM.cardLevel});
+  if(MEM.rechargeHistory.length>50) MEM.rechargeHistory=MEM.rechargeHistory.slice(-50);
+  const tm=MEM.techMemory[t.id]||(MEM.techMemory[t.id]={visits:0,lastOutfit:null,lastTopic:"",lastFavor:0,totalRecharge:0,lastRecharge:0});
+  tm.totalRecharge+=amount; tm.lastRecharge=amount; tm.lastOutfit=S.outfit;
+  persistAll(true); refreshTitleNote();
+  toast("充卡成功 ¥"+amount+" · "+MEM.cardLevel+" · 余额 ¥"+MEM.cardBal+"（本机已保留）");
+  updateHud();
+}
+/* ============ 结局 ============ */
+function computeEnding(){
+  const t=tech();
+  if(S.flags.liedWife) return {id:"wife",no:"结局 · 被抓包",title:"家庭会议",
+    desc:["你到家的时候，老婆坐在沙发上，手机屏幕亮着，定位钉在足浴店上。",
+      "「洗脚？正规的？」她问。你点头如捣蒜，把价目表、服务单、团购券一股脑掏出来自证清白。",
+      "证据确凿：你确实只是洗了个脚。她哼了一声：「下次洗脚，带我一起去。」",
+      "从此，你的洗脚之旅变成了夫妻养生局。"+t.name+"见到你们，还得喊一声姐。"]};
+  if(S.flags.hidCloset) return {id:"police",no:"结局 · 查岗虚惊",title:"衣柜里的男人",
+    desc:["警察走后，你从衣柜里爬出来，头上顶着一条蓝色小短裤。",
+      t.name+"笑得直不起腰：「哥，你躲什么啊，咱是正规店！」",
+      "这件事成了店里的传说。每次你来，前台都问：「哥，今天还躲衣柜吗？」",
+      "你发誓：下次查岗，你坦然开门。身正不怕影子斜，影子怕衣柜。"]};
+  if(S.recharged>=3000 && S.favor>=8) return {id:"shop",no:"结局 · 再遇",title:"她开店了",
+    desc:["半年后，你路过那条街，发现足浴店旁边新开了一家小店，招牌上写着她的名字。",
+      "玻璃门推开，"+t.name+"站在里面，笑着看你：「哥，你来了。还是老样子？」",
+      "她说，你那晚充的卡，是她攒够启动资金的最后一笔。她一直记着。",
+      "「这回不计时了。」她说，「我陪你聊会儿，免费的。」"]};
+  if(S.recharged>=3000) return {id:"card",no:"结局 · 大冤种",title:"充卡大冤种",
+    desc:["你充了三千，绑了她的名下，成了黄金贵宾。",
+      "然后你发现——卡里的钱，只能在这家店用。而你，出差两三天是假的，忙是真的。",
+      "每次路过，你都想：下次一定去。每次下次，你都在加班。",
+      "但每次想起那晚，她笑着问『加钟吗，哥』，你又觉得，这三千，花得不冤。"]};
+  if(S.extraClocks>=2 && S.favor>=6) return {id:"chat",no:"结局 · 加钟聊人生",title:"聊到天亮",
+    desc:["你连加了两个钟，聊工作，聊人生，聊她为什么做这行，聊你为什么总加班。",
+      "天蒙蒙亮的时候，她说：「哥，你是我见过最能聊的客人。」",
+      "你走出店门，腰不疼了，心也不堵了。有些话，只能跟陌生人说；说完，就不陌生了。",
+      "下次来，你不用点钟了——她会给你留着位置。"]};
+  if(S.flags.flyPretend) return {id:"fly",no:"结局 · 社死",title:"起飞失败，降落成功",
+    desc:["你不懂装懂喊了『起飞』，被她笑了一整晚。",
+      "但采耳加头疗的飘飘然，你是真真切切感受到了。回家路上，你走路都带飘。",
+      "老婆问你怎么了，你说：「我起飞了。」她摸了摸你的额头：「没发烧啊。」",
+      "这个梗，你能跟死党讲一年。"]};
+  return {id:"health",no:"结局 · 养生",title:"正经养生，腰好腿好",
+    desc:["你洗了脚，按了肩，聊了天，坦坦荡荡走出店门。",
+      "腰不疼了，肩松了，心里也敞亮了。死党问你感觉怎么样，你说：「正规，真正规。」",
+      t.name+"在门口挥手：「哥，下次还点我啊！」你笑着点头。",
+      "成年人的快乐，有时候就是这么简单：一个钟，一双手，一句『加钟吗，哥』。"]};
+}
+
+/* ============ 引擎 ============ */
+let queue=[], backlog=[], waiting=false, typing=false, typeTimer=null, fullText="", autoTimer=null;
+let choiceLog=[], stepCount=0, replayTarget=null, saves=[null,null,null], pickMode="game", selTech=null, selOutfit="uniform";
+const actorEls={};
+function actorId(who){ return who==="tech" ? S.tech : who; }
+function charOf(who){
+  if(who==="tech"){ const t=S&&S.tech?tech():null;
+    if(!t) return CHARS.narr;
+    return {name:t.num+"号 · "+t.name,img:"assets/"+t.id+".webp",voiceLabel:TECH_VOICE[t.id].label}; }
+  return CHARS[who]||CHARS.narr;
+}
+let actorShowKey="";
+function renderActors(show,speaker){
+  const wrap=$("actors");
+  if(show){
+    /* 同一组立绘不重建 DOM：避免图片反复解码闪烁与强制重排 */
+    const key=show.join(",")+"|"+(S?S.tech:"")+"|"+(S?S.outfit:"");
+    if(key!==actorShowKey){
+      actorShowKey=key;
+      wrap.innerHTML=""; for(const k in actorEls) delete actorEls[k];
+      const visible=show.filter(who=>charOf(who).img);
+      visible.forEach((who,i)=>{
+        const c=charOf(who);
+        const d=document.createElement("div");
+        const pos=visible.length===1?"center":
+          visible.length===2?(i===0?"left":"right"):
+          (i===0?"left trio":i===visible.length-1?"right trio":"mid trio");
+        d.className="actor "+pos;
+        const isTech = who==="tech";
+        const badge = isTech && outfit().badge ? outfit().badge : "";
+        d.innerHTML='<span class="badge'+(badge?" show":"")+'">'+badge+'</span><img src="'+c.img+'" alt="'+c.name+'" decoding="async"'+
+          (isTech?' style="filter:'+outfit().filter+'"':"")+'>';
+        wrap.appendChild(d); actorEls[who]=d;
+      });
+      requestAnimationFrame(()=>{ for(const k in actorEls) actorEls[k].classList.add("on"); });
+    }
+  }
+  for(const who in actorEls){
+    actorEls[who].classList.toggle("speaking",who===speaker);
+    actorEls[who].classList.toggle("dimmed",!!speaker && who!==speaker && speaker!=="narr");
+  }
+}
+function clearActors(){ $("actors").innerHTML=""; for(const k in actorEls) delete actorEls[k]; actorShowKey=""; }
+function stripTags(s){ return s.replace(/<[^>]+>/g,""); }
+/* ============ 配音引擎（真人感预生成音频 · 逐条对应 · 不串句） ============
+   全部台词在构建时逐条生成为音频文件 assets/voice/{角色}_{哈希}.mp3，
+   运行时按「角色+台词原文」哈希定位文件播放，不使用浏览器系统朗读。
+   声线：苏曼御姐低沉慵懒 / 林小满清纯软糯 / 唐果果辣妹撩人 / 周慧兰温柔姐姐 /
+   赵大妮东北爽朗 / 罗小椒川渝娇嗔 / 沈书瑶文艺轻声 / 高燃健身元气，
+   男主、旁白、前台、死党、经理、老婆、警察、隔壁客人各有独立声线；
+   全部音频已做响度归一化，配音时 BGM 自动压低。 */
+let audioUnlocked=false, speechToken=0, currentLine=null, speakingNow=false, ducked=false, speechKind="line", voicePausedByHide=false;
+let voiceAudio=null;
+const voicePreloadCache=new Map();
+window.__voiceLog = window.__voiceLog || [];
+window.__audioState = {unlocked:false, speaking:false, tts:true, bgm:true, ducked:false,
+  mode:"file", voiceCount:1162, missing:0, lastSrc:null};
+function voiceHash(str){
+  let h=0x811c9dc5;
+  const bytes=new TextEncoder().encode(str);
+  for(let i=0;i<bytes.length;i++){ h^=bytes[i]; h=Math.imul(h,0x01000193)>>>0; }
+  return ("0000000"+h.toString(16)).slice(-8);
+}
+function voiceSpeakerId(who,techId){
+  if(techId) return techId;
+  if(who==="tech") return (S&&S.tech)||"t88";
+  return who;
+}
+const voiceSrcCache=new Map();
+function voiceSrc(who,text,techId){
+  const id=voiceSpeakerId(who,techId);
+  const key=id+"\u0001"+text;
+  let src=voiceSrcCache.get(key);
+  if(!src){
+    src="assets/voice/"+id+"_"+voiceHash(key)+".mp3";
+    if(voiceSrcCache.size>400) voiceSrcCache.clear();
+    voiceSrcCache.set(key,src);
+  }
+  return src;
+}
+function releaseAudio(a){
+  if(!a || a===voiceAudio) return;
+  try{ a.pause(); a.removeAttribute("src"); a.load(); }catch(e){}
+}
+function preloadVoice(src){
+  if(!src || voicePreloadCache.has(src)) return;
+  if(voicePreloadCache.size>=16){
+    for(const [k,a] of voicePreloadCache){
+      if(a!==voiceAudio){ voicePreloadCache.delete(k); releaseAudio(a); break; }
+    }
+  }
+  const a=new Audio(); a.preload="auto"; a.src=src;
+  voicePreloadCache.set(src,a);
+}
+let preloadTimer=null;
+function preloadNextVoices(){
+  /* 当前句先播稳，再预加载接下来两句 + 抉择各分支首句，避免抢带宽导致当前句卡顿 */
+  if(preloadTimer) clearTimeout(preloadTimer);
+  preloadTimer=setTimeout(()=>{
+    preloadTimer=null;
+    let found=0;
+    for(const node of (typeof queue!=="undefined"?queue:[])){
+      if(found>=2) break;
+      if(node.t==="say"){ preloadVoice(voiceSrc(node.who,node.text)); found++; }
+      else if(node.t==="choice"){
+        node.options.forEach(o=>{
+          const first=(o.lines||[]).find(n=>n.t==="say");
+          if(first) preloadVoice(voiceSrc(first.who,first.text));
+        });
+        break;
+      }
+      else if(node.t==="pickTech"||node.t==="pickOutfit"||node.t==="ending") break;
+    }
+  },320);
+}
+function setSpeakingUI(on,btn){
+  speakingNow=on;
+  document.body.classList.toggle("speaking",on);
+  const d=$("dlg"); if(d) d.classList.toggle("speaking",on);
+  document.querySelectorAll(".voice-playing").forEach(el=>el.classList.remove("voice-playing"));
+  if(on && btn) btn.classList.add("voice-playing");
+  const chip=$("voiceChipText");
+  if(chip) chip.textContent = on ? "配音中…" : (SET.tts?"配音开":"配音关");
+  const hud=$("btnVoice");
+  if(hud) hud.textContent = on ? "配音中…" : (SET.tts?"配音开":"配音关");
+  window.__audioState.speaking=on; window.__audioState.ducked=ducked;
+  window.__audioState.tts=SET.tts; window.__audioState.bgm=SET.bgm;
+  window.__audioState.unlocked=audioUnlocked;
+}
+function duckBgm(on){
+  ducked=on;
+  if(typeof bgmGain!=="undefined" && bgmGain && typeof audioCtx!=="undefined" && audioCtx){
+    const target = SET.volume*(on?.028:.12);
+    try{ bgmGain.gain.cancelScheduledValues(audioCtx.currentTime);
+         bgmGain.gain.setTargetAtTime(target,audioCtx.currentTime,.12); }
+    catch(e){ bgmGain.gain.value=target; }
+  }
+  window.__audioState.ducked=on;
+}
+function finishSpeech(token){
+  if(token!==speechToken) return;
+  setSpeakingUI(false); duckBgm(false);
+  if(speechKind==="line"||speechKind==="chapter") maybeAuto();
+}
+function cancelSpeech(){
+  speechToken++;
+  if(preloadTimer){ clearTimeout(preloadTimer); preloadTimer=null; }
+  if(voiceAudio){
+    voiceAudio.onended=null; voiceAudio.onerror=null;
+    try{ voiceAudio.pause(); }catch(e){}
+  }
+  voicePausedByHide=false;
+  setSpeakingUI(false); duckBgm(false);
+}
+function speakLine(who,text,opts){
+  opts=opts||{};
+  if(!SET.tts && !opts.force) return false;
+  const id=voiceSpeakerId(who,opts.techId);
+  const src=voiceSrc(who,text,opts.techId);
+  const token=++speechToken;
+  speechKind=opts.kind||"line";
+  /* 复用预加载的音频元素：不重复下载，点按即播、不串句 */
+  const cached=voicePreloadCache.get(src);
+  if(cached && cached!==voiceAudio){
+    if(voiceAudio){ voiceAudio.onended=null; voiceAudio.onerror=null; try{voiceAudio.pause();}catch(e){} }
+    voiceAudio=cached;
+  }
+  if(!voiceAudio){ voiceAudio=new Audio(); voiceAudio.preload="auto"; voicePreloadCache.set(src,voiceAudio); }
+  try{ voiceAudio.pause(); }catch(e){}
+  if(voiceAudio.getAttribute("src")!==src) voiceAudio.src=src;
+  try{ voiceAudio.currentTime=0; }catch(e){}
+  voiceAudio.playbackRate=SET.voiceRate;
+  if("preservesPitch" in voiceAudio) voiceAudio.preservesPitch=true;
+  voiceAudio.volume=Math.min(1,SET.volume);
+  voiceAudio.onended=()=>finishSpeech(token);
+  voiceAudio.onerror=()=>{
+    if(token!==speechToken) return;
+    /* 快速切句时旧加载被 abort 不是缺失文件，不计数、不打断当前句状态 */
+    if(voiceAudio.error && voiceAudio.error.code===1) return;
+    if(voiceAudio.currentSrc && !voiceAudio.currentSrc.endsWith(src)) return;
+    window.__audioState.missing++;
+    window.__voiceLog.push({who:id,text:stripTags(text),src:src,missing:true,at:Date.now()});
+    finishSpeech(token);
+  };
+  window.__audioState.lastSrc=src;
+  window.__voiceLog.push({who:id,text:stripTags(text),src:src,at:Date.now()});
+  if(window.__voiceLog.length>90) window.__voiceLog.shift();
+  setSpeakingUI(true,opts.btn); duckBgm(true);
+  const pr=voiceAudio.play();
+  if(pr && pr.catch) pr.catch(()=>{ if(token===speechToken) finishSpeech(token); });
+  preloadNextVoices();
+  return true;
+}
+function speakTTS(who,text){ return speakLine(who,text); }
+function previewTechVoice(t,btn,quiet){
+  if(!SET.tts){ SET.tts=true; syncVoiceUI(); persistAll(); }
+  unlockAudio();
+  speakLine("tech",t.quote,{techId:t.id,force:true,btn:btn,kind:"preview"});
+  if(!quiet) toast(t.num+"号 "+t.name+" · "+TECH_VOICE[t.id].label);
+}
+function unlockAudio(){
+  if(audioUnlocked){
+    if(typeof audioCtx!=="undefined" && audioCtx && audioCtx.state==="suspended") audioCtx.resume();
+    return;
+  }
+  audioUnlocked=true;
+  window.__audioState.unlocked=true;
+  if(SET.bgm && typeof startBgm==="function") startBgm();
+}
+document.addEventListener("pointerdown",()=>unlockAudio(),{capture:true,passive:true});
+function syncVoiceUI(){
+  const label=SET.tts?"配音开":"配音关";
+  const chip=$("voiceChipText"); if(chip) chip.textContent=label;
+  const hud=$("btnVoice"); if(hud){ hud.textContent=label; hud.classList.toggle("active",SET.tts); }
+  window.__audioState.tts=SET.tts;
+}
+function toggleVoice(){
+  SET.tts=!SET.tts; syncVoiceUI(); persistAll();
+  if(!SET.tts){ cancelSpeech(); toast("配音关 · 只看字幕"); return; }
+  unlockAudio();
+  const t=(S&&S.tech)?tech():TECHS[0];
+  speakLine("tech",t.quote,{techId:t.id,force:true,kind:"preview"});
+  toast("配音开 · "+t.num+"号"+t.name+" · "+TECH_VOICE[t.id].label);
+}
+let typeRaf=null;
+function stopTyping(complete){
+  if(typeRaf) cancelAnimationFrame(typeRaf);
+  typeRaf=null; typing=false;
+  if(complete) $("text").innerHTML=fullText;
+}
+function clearAuto(){ if(autoTimer){ clearTimeout(autoTimer); autoTimer=null; } }
+function overlayOpen(){
+  return ["ovPanel","ovPick","ovOutfit","ovEnding","ovDetail"].some(id=>$(id).classList.contains("show"));
+}
+function showSay(node,instant,silent){
+  const c=charOf(node.who);
+  if(!silent){
+    $("speaker").textContent=c.name;
+    $("speaker").classList.toggle("narr",node.who==="narr");
+    renderActors(node.show,node.who);
+  }
+  if(node.meme) addMeme(node.meme);
+  backlog.push({name:c.name,text:stripTags(node.text)});
+  fullText=node.text;
+  const el=$("text");
+  stopTyping(false); clearAuto();
+  if(instant || SET.speed<=0){ if(!silent) el.innerHTML=fullText; }
+  else{
+    typing=true;
+    const plain=stripTags(fullText);
+    el.textContent="";
+    const t0=performance.now(); let shown=0;
+    const stepFn=now=>{
+      if(!typing) return;
+      const n=Math.min(plain.length,Math.floor((now-t0)/SET.speed)+1);
+      if(n!==shown){ shown=n; el.textContent=plain.slice(0,n); }
+      if(n>=plain.length){ typing=false; typeRaf=null; el.innerHTML=fullText; maybeAuto(); return; }
+      typeRaf=requestAnimationFrame(stepFn);
+    };
+    typeRaf=requestAnimationFrame(stepFn);
+  }
+  currentLine={who:node.who,text:node.text};
+  waiting=true;
+  if(instant){ cancelSpeech(); }
+  else if(!speakTTS(node.who,node.text) && !typing){ maybeAuto(); }
+  if(!silent){
+    const clock=S.tech ? ("计时中 · "+tech().num+"号"+tech().name+" · "+outfit().name) : "";
+    if($("clock").textContent!==clock) $("clock").textContent=clock;
+  }
+}
+function maybeAuto(){
+  clearAuto();
+  if(!$("btnAuto").classList.contains("active")) return;
+  if($("title").classList.contains("hide")===false) return;
+  if(overlayOpen() || $("choices").classList.contains("show")) return;
+  if(typing || speakingNow) return;
+  if(waiting===true){
+    autoTimer=setTimeout(()=>{ autoTimer=null; if(waiting===true && !speakingNow && !overlayOpen()) advance(); },
+      Math.min(SET.autoDelay,700));
+  }else if(waiting==="chapter"){
+    autoTimer=setTimeout(()=>{ autoTimer=null;
+      if(waiting==="chapter" && !speakingNow && !overlayOpen()){
+        $("chapter").classList.remove("show"); waiting=false; shieldClicks(200); process();
+      } },Math.min(SET.autoDelay,900));
+  }
+}
+function process(){
+  while(queue.length){
+    const node=queue.shift();
+    if(node.t==="bg"){ $("bg").className=node.mood||""; continue; }
+    if(node.t==="gen"){ queue=node.fn().concat(queue); continue; }
+    if(node.t==="if"){ queue=(node.cond()?node.then:node.els).concat(queue); continue; }
+    if(node.t==="chapter"){
+      S.chapter=node.no.replace(/ /g,""); updateHud(); stepCount++;
+      $("chNo").textContent=node.no; $("chTitle").textContent=node.title; $("chSub").textContent=node.sub;
+      $("chapter").classList.add("show"); waiting="chapter";
+      if(!speakLine("narr",node.no.replace(/ /g,"")+"。"+node.title,{kind:"chapter"})) maybeAuto();
+      return;
+    }
+    if(node.t==="say"){ stepCount++; showSay(node,false); return; }
+    if(node.t==="choice"){ showChoice(node); return; }
+    if(node.t==="pickTech"){ openPick("game"); return; }
+    if(node.t==="pickOutfit"){ openOutfit(); return; }
+    if(node.t==="ending"){ showEnding(); return; }
+  }
+}
+let shieldUntil=0;
+function shieldClicks(ms){ shieldUntil=Math.max(shieldUntil,performance.now()+(ms||280)); }
+function advance(){
+  if(performance.now()<shieldUntil) return;
+  if(overlayOpen() || $("choices").classList.contains("show")) return;
+  clearAuto();
+  if(typing){ stopTyping(true); maybeAuto(); return; }
+  if(waiting===true){ waiting=false; process(); }
+}
+$("dlg").addEventListener("click",advance);
+$("chapter").addEventListener("click",()=>{
+  if(performance.now()<shieldUntil) return;
+  if(waiting==="chapter"){ clearAuto(); $("chapter").classList.remove("show"); waiting=false; shieldClicks(240); process(); }
+});
+function showChoice(node){
+  cancelSpeech();
+  if(replayTarget!==null){
+    const idx=choiceLog[replayChoiceIdx++];
+    const o=node.options[idx]||node.options[0];
+    applyFx(o.fx); queue=(o.lines||[]).concat(queue); process(); return;
+  }
+  $("choicePrompt").textContent=node.prompt;
+  const list=$("choiceList"); list.innerHTML="";
+  node.options.forEach((o,i)=>{
+    const b=document.createElement("button"); b.className="choice";
+    b.innerHTML='<span class="choice-no">0'+(i+1)+"</span>"+(o.tag?'<span class="tag">'+o.tag+"</span>":"")+o.label+(o.sub?"<small>"+o.sub+"</small>":"");
+    b.onclick=()=>{
+      if(node._picked) return; node._picked=true;
+      list.querySelectorAll(".choice").forEach(x=>x.disabled=true);
+      choiceLog.push(i); applyFx(o.fx);
+      backlog.push({name:"你的选择",text:o.label});
+      $("choices").classList.remove("show");
+      shieldClicks(280);
+      queue=(o.lines||[]).concat(queue); process();
+    };
+    list.appendChild(b);
+  });
+  $("choices").classList.add("show");
+}
+let replayChoiceIdx=0;
+/* 快进：跳到下一个选择/选人/结局 */
+let ffMode=false;
+$("btnFF").onclick=()=>{
+  if(overlayOpen()) return;
+  if($("choices").classList.contains("show")){ toast("先做个选择吧，哥"); return; }
+  if(!queue.length){ toast("已经到最后啦，哥"); return; }
+  const head=queue[0];
+  if(waiting!=="chapter" && (head.t==="choice"||head.t==="pickTech"||head.t==="pickOutfit"||head.t==="ending")){
+    toast(head.t==="ending"?"马上就结局了，哥":"先做个选择吧，哥"); return;
+  }
+  cancelSpeech(); clearAuto(); stopTyping(false);
+  $("chapter").classList.remove("show"); waiting=false;
+  ffMode=true;
+  let guard=0, lastSay=null;
+  while(queue.length && guard++<600){
+    const node=queue[0];
+    if(node.t==="choice"||node.t==="pickTech"||node.t==="pickOutfit"||node.t==="ending") break;
+    queue.shift();
+    if(node.t==="bg"){ $("bg").className=node.mood||""; }
+    else if(node.t==="gen"){ queue=node.fn().concat(queue); }
+    else if(node.t==="if"){ queue=(node.cond()?node.then:node.els).concat(queue); }
+    else if(node.t==="chapter"){ S.chapter=node.no.replace(/ /g,""); stepCount++; updateHud(); }
+    else if(node.t==="say"){ stepCount++; showSay(node,true,true); lastSay=node; }
+  }
+  ffMode=false;
+  if(lastSay){ /* 只渲染快进落点这一句的立绘/说话人 */
+    $("speaker").textContent=charOf(lastSay.who).name;
+    $("speaker").classList.toggle("narr",lastSay.who==="narr");
+    renderActors(lastSay.show,lastSay.who);
+    $("text").innerHTML=fullText;
+  }
+  waiting=false; shieldClicks(200); process();
+  toast("已快进到下一个抉择");
+};
+$("btnAuto").onclick=e=>{
+  e.currentTarget.classList.toggle("active");
+  toast(e.currentTarget.classList.contains("active")?"自动播放开":"自动播放关");
+  maybeAuto();
+};
+/* ============ 选人 / 服装 ============ */
+/* 主机式角色选择：大立绘展示 + 每位技师的主题色（纯视觉） */
+const TECH_ACCENT={t88:["#d9a94f","rgba(217,169,79,.20)"],t66:["#ff8fb5","rgba(255,143,181,.20)"],
+  t99:["#ff2e63","rgba(255,46,99,.22)"],t77:["#ffb35c","rgba(255,179,92,.20)"],
+  t55:["#ff7a3c","rgba(255,122,60,.22)"],t33:["#ff4545","rgba(255,69,69,.22)"],
+  t22:["#a78bfa","rgba(167,139,250,.22)"],t11:["#19c2b8","rgba(25,194,184,.22)"]};
+let pickShowId=null;
+function updatePickShow(t){
+  if(pickShowId===t.id && $("ovPick").classList.contains("show")) return;
+  pickShowId=t.id;
+  const acc=TECH_ACCENT[t.id]||TECH_ACCENT.t88, ov=$("ovPick");
+  ov.style.setProperty("--accent",acc[0]); ov.style.setProperty("--accentSoft",acc[1]);
+  const show=$("pickShow");
+  $("pickShowImg").src="assets/"+t.id+".webp";
+  $("pickShowNum").textContent=t.num;
+  $("pickShowInfo").innerHTML='<div class="ps-type">'+t.num+'号 · '+t.type+' · '+TECH_VOICE[t.id].label+'</div>'+
+    '<div class="ps-name">'+t.name+'</div>'+
+    '<div class="ps-stats"><span>擅长 <b>'+t.skill+'</b></span><span>点钟率 <b>'+t.rate+'</b></span>'+
+    '<span>'+t.priceTier+' <b>¥'+t.price+'/钟</b></span><span>'+t.status+'</span></div>'+
+    '<div class="ps-quote">'+t.quote+'</div>';
+  show.classList.remove("swap"); void show.offsetWidth; show.classList.add("swap");
+}
+let pendingPickId=null;
+function selectPickTech(t,card){
+  selTech=t.id;
+  const grid=$("techGrid");
+  grid.querySelectorAll(".tcard").forEach(x=>x.classList.remove("sel"));
+  if(card) card.classList.add("sel");
+  $("btnPickOk").disabled=false;
+  $("btnPickOk").textContent="就 她 了 · "+t.num+"号";
+}
+function openPick(mode){
+  pickMode=mode; selTech=null; pickShowId=null; clearAuto();
+  $("pickLead").textContent = mode==="roster"
+    ? "八位技师，个个有绝活。点卡片打开她的详情大卡，听招牌句、看手法——正式上钟时再选也不迟。"
+    : (MEM.lastTech ? "前台把平板推过来：「哥，还是上次那位，还是换换口味？点卡片先看详情，选好了在卡里确认。」" : "前台把平板推到你面前：「哥，今天当班的都在这儿了，点钟还是排钟？点卡片先看详情，选好了在卡里确认。」");
+  const grid=$("techGrid"); grid.innerHTML="";
+  TECHS.forEach(t=>{
+    const stCls=t.status==="上钟中"?"busy":t.status==="休息中"?"rest":"";
+    const bound=MEM.boundTech===t.id;
+    const b=document.createElement("button"); b.className="tcard";
+    b.dataset.tech=t.id;
+    b.setAttribute("aria-label","查看"+t.num+"号"+t.name+"详情");
+    b.innerHTML='<div class="ph"><img src="assets/'+t.id+'.webp" alt="'+t.num+'号'+t.name+'" loading="lazy" decoding="async">'+
+      '<span class="num">'+t.num+'号</span><span class="st '+stCls+'">'+t.status+'</span><span class="detail-hint">详情 ›</span></div>'+
+      '<div class="bd"><div class="nm">'+t.name+"<span>"+t.type+" · "+t.age+"岁</span></div>"+
+      '<div class="meta">擅长 <b>'+t.skill+'</b><br>点钟率 <b>'+t.rate+'</b> · '+t.priceTier+' <b>¥'+t.price+'/钟</b>'+
+      (bound?'<br><b>★ 你的专属技师 · 卡里 ¥'+MEM.cardBal+"</b>":"")+
+      (MEM.lastTech===t.id&&!bound?'<br><b>上次你点的就是她</b>':"")+"</div>"+
+      '<div class="quote">'+t.quote+"</div></div>";
+    b.onmouseenter=()=>updatePickShow(t);
+    b.onclick=()=>{ updatePickShow(t); openDetail(t.id, mode==="roster"?"roster":"pick"); };
+    grid.appendChild(b);
+  });
+  updatePickShow(TECHS.find(t=>t.id===MEM.lastTech)||TECHS[0]);
+  $("pickInfo").textContent="点卡片打开详情大卡，看好了在卡里选她。";
+  if(mode!=="roster" && pendingPickId){
+    const pt=TECHS.find(t=>t.id===pendingPickId); pendingPickId=null;
+    if(pt){ const card=grid.querySelector('[data-tech="'+pt.id+'"]');
+      selectPickTech(pt,card); updatePickShow(pt);
+      $("pickInfo").innerHTML="<b>"+pt.num+"号 "+pt.name+"</b> · 你在首页就相中她了<br>"+pt.hands; }
+  }
+  $("btnPickOk").disabled = mode!=="roster";
+  $("btnPickOk").textContent = mode==="roster" ? "关 闭" : "就 她 了";
+  $("ovPick").classList.add("show");
+  $("ovPick").scrollTop=0;
+}
+let pickConfirming=false;
+$("btnPickOk").onclick=()=>{
+  if(pickConfirming) return;
+  if(pickMode==="roster"){ cancelSpeech(); $("ovPick").classList.remove("show"); shieldClicks(200); return; }
+  if(!selTech) return;
+  pickConfirming=true; setTimeout(()=>pickConfirming=false,600); shieldClicks(300);
+  S.tech=selTech; MEM.lastTech=selTech; persistAll(); refreshTitleNote();
+  addMeme("点钟 · "+tech().num+"号"+tech().name);
+  S.echoes.push("你点了"+tech().num+"号"+tech().name+"（"+tech().type+"），"+(tech().status==="空闲"?"她正好空闲。":"她"+tech().status+"，你还是选了她。"));
+  $("ovPick").classList.remove("show"); updateHud(); process();
+};
+function openOutfit(){
+  selOutfit="uniform"; clearAuto();
+  const t=tech();
+  $("outfitLead").textContent="经理凑过来，压低声音：「哥，给"+t.num+"号"+t.name+"挑一套穿着吧，正规项目，氛围拉满。不同姑娘，喜好可不一样。」";
+  $("outfitImg").src="assets/"+t.id+".webp";
+  const grid=$("outfitGrid"); grid.innerHTML="";
+  OUTFITS.forEach(o=>{
+    const b=document.createElement("button"); b.className="ocard"+(o.id==="uniform"?" sel":"");
+    b.innerHTML='<span class="on">'+o.name+'</span><span class="op">'+(o.price?"¥"+o.price:"免费")+"</span>"+
+      '<span class="od">'+o.desc+"</span>";
+    b.onclick=()=>{
+      selOutfit=o.id;
+      grid.querySelectorAll(".ocard").forEach(x=>x.classList.remove("sel"));
+      b.classList.add("sel"); previewOutfit();
+    };
+    grid.appendChild(b);
+  });
+  previewOutfit();
+  $("ovOutfit").classList.add("show"); $("ovOutfit").scrollTop=0;
+}
+let outfitPreviewId=null;
+function previewOutfit(){
+  const o=OUTFITS.find(x=>x.id===selOutfit), t=tech();
+  const pv=$("outfitPreview");
+  if(outfitPreviewId!==selOutfit){
+    outfitPreviewId=selOutfit;
+    pv.classList.remove("flash"); void pv.offsetWidth; pv.classList.add("flash");
+  }
+  $("outfitImg").style.filter=o.filter;
+  $("outfitCapName").textContent=t.num+"号 "+t.name+" · "+o.name;
+  $("outfitCapText").textContent=o.desc+(o.price?" 定制费 ¥"+o.price+"，结账时一并算。":"");
+}
+let outfitConfirming=false;
+$("btnOutfitOk").onclick=()=>{
+  if(outfitConfirming) return;
+  outfitConfirming=true; setTimeout(()=>outfitConfirming=false,600); shieldClicks(300);
+  S.outfit=selOutfit; MEM.lastOutfit=selOutfit; if(S.tech) MEM.lastTech=S.tech;
+  persistAll(); refreshTitleNote();
+  if(outfit().price) S.spent+=outfit().price;
+  S.echoes.push("你给她定制了「"+outfit().name+"」，她"+(tech().like.includes(selOutfit)?"明显喜欢，眼睛都亮了。":tech().dislike.includes(selOutfit)?"嘴上吐槽，还是穿上了。":"欣然接受。"));
+  $("ovOutfit").classList.remove("show"); updateHud(); process();
+};
+/* ============ 面板：菜单/回看/设置/存档 ============ */
+function openPanel(title,lead,html){
+  clearAuto();
+  $("panelTitle").textContent=title; $("panelLead").textContent=lead||"";
+  $("panelBody").innerHTML=html; $("ovPanel").classList.add("show"); $("ovPanel").scrollTop=0;
+}
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{ $(b.dataset.close).classList.remove("show"); maybeAuto(); });
+$("btnBacklog").onclick=()=>{
+  openPanel("回 看","刚才聊了什么，都在这儿",
+    '<div class="panel" id="backlogList">'+(backlog.length?backlog.map(x=>'<div class="bl"><b>'+x.name+"</b>"+x.text+"</div>").join(""):"还没开始聊呢。")+"</div>");
+};
+function settingsHTML(){
+  return '<div class="panel">'+
+  '<div class="set-row"><div class="lab">文字速度<small>打字机逐字速度</small></div><input type="range" id="setSpeed" min="0" max="60" step="2" value="'+(60-SET.speed)+'"></div>'+
+  '<div class="set-row"><div class="lab">语音配音（默认开）<small>真人感预生成配音，八位技师各有声线，台词逐条对应，对话框可重播</small></div><button class="switch'+(SET.tts?" on":"")+'" id="setTTS" aria-label="语音配音开关"></button></div>'+
+  '<div class="set-row"><div class="lab">配音语速<small>嫌慢就往右拉</small></div><input type="range" id="setVoiceRate" min="80" max="130" step="5" value="'+Math.round(SET.voiceRate*100)+'"></div>'+
+  '<div class="set-row"><div class="lab">试听声线<small>88号苏曼 · 御姐低沉慵懒</small></div><button class="ghost-btn" id="setVoiceTest" style="min-height:44px;padding:9px 18px">▶ 试听</button></div>'+
+  '<div class="set-row"><div class="lab">环境音乐（默认开）<small>包间氛围垫音，配音说话时自动压低</small></div><button class="switch'+(SET.bgm?" on":"")+'" id="setBGM" aria-label="环境音乐开关"></button></div>'+
+  '<div class="set-row"><div class="lab">音量</div><input type="range" id="setVol" min="0" max="100" value="'+Math.round(SET.volume*100)+'"></div>'+
+  '<div class="set-row"><div class="lab">减少动态<small>关掉立绘与界面动画</small></div><button class="switch'+(SET.reduced?" on":"")+'" id="setReduced" aria-label="减少动态开关"></button></div>'+
+  "</div>";
+}
+function bindSettings(){
+  const sp=$("setSpeed"); if(sp) sp.oninput=()=>{ SET.speed=60-(+sp.value); persistAll(); };
+  const vol=$("setVol"); if(vol) vol.oninput=()=>{ SET.volume=(+vol.value)/100; setBgmVolume(); if(voiceAudio) voiceAudio.volume=Math.min(1,SET.volume); persistAll(); };
+  const t=$("setTTS"); if(t) t.onclick=()=>{ toggleVoice(); t.classList.toggle("on",SET.tts); };
+  const vr=$("setVoiceRate"); if(vr) vr.oninput=()=>{ SET.voiceRate=(+vr.value)/100; if(voiceAudio) voiceAudio.playbackRate=SET.voiceRate; persistAll(); };
+  const vt=$("setVoiceTest"); if(vt) vt.onclick=()=>previewTechVoice(TECHS[0],vt);
+  const b=$("setBGM"); if(b) b.onclick=()=>{ SET.bgm=!SET.bgm; b.classList.toggle("on",SET.bgm); persistAll(); toggleBgm(); };
+  const r=$("setReduced"); if(r) r.onclick=()=>{ SET.reduced=!SET.reduced; r.classList.toggle("on",SET.reduced);
+    document.body.classList.toggle("reduced",SET.reduced);
+    if(SET.reduced) setParallaxTarget(0,0); persistAll(); };
+}
+$("btnMenu").onclick=()=>{
+  const t=S&&S.tech?tech():null;
+  openPanel("菜 单","",
+    '<div class="panel"><h3>本局状态</h3>'+
+    '<div class="rowline"><span>当前章节</span><b>'+(S?S.chapter:"-")+"</b></div>"+
+    '<div class="rowline"><span>本局点钟</span><b>'+(t?t.num+"号 "+t.name+" · "+outfit().name:"还没选")+"</b></div>"+
+    '<div class="rowline"><span>本局已消费</span><b>¥'+(S?S.spent:0)+"</b></div>"+
+    '<div class="rowline"><span>会员卡</span><b>'+(MEM.cardBal>0?MEM.cardLevel+" · 余额 ¥"+MEM.cardBal:"未办卡")+"</b></div>"+
+    '<div class="rowline"><span>专属技师</span><b>'+(MEM.boundTech?techName(MEM.boundTech):"无")+"</b></div>"+
+    '<div class="rowline"><span>上次点钟</span><b>'+(MEM.lastTech?techName(MEM.lastTech)+(MEM.lastOutfit?" · "+outfitName(MEM.lastOutfit):""):"无")+"</b></div>"+
+    '<div class="rowline"><span>最近充卡</span><b>'+(MEM.rechargeHistory.length?(function(h){return "¥"+h.amount+" · 绑"+techName(h.techId);})(MEM.rechargeHistory[MEM.rechargeHistory.length-1]):"无")+"</b></div>"+
+    '<div class="rowline"><span>已收录梗</span><b>'+(S?S.memes.length:0)+" 个</b></div></div>"+
+    '<div class="btn-row"><button class="big-btn" id="mSave">存 档</button><button class="ghost-btn" id="mLoad">读 档</button>'+
+    '<button class="ghost-btn" id="mSet">设 置</button><button class="ghost-btn" id="mHome">回 首 页</button></div>'+
+    '<p style="text-align:center;color:var(--dim);font-size:12.5px;margin-top:14px">会员卡、存档与设置保存在本机浏览器，刷新/关掉重开都保留；换设备或清缓存不保留</p>');
+  $("mSave").onclick=()=>openSlots("save");
+  $("mLoad").onclick=()=>openSlots("load");
+  $("mSet").onclick=()=>{ openPanel("设 置","字速 / 配音 / 音乐 / 动态",settingsHTML()); bindSettings(); };
+  $("mHome").onclick=()=>{ $("ovPanel").classList.remove("show"); goTitle(); };
+};
+function openSlots(mode){
+  openPanel(mode==="save"?"存 档":"读 档","三个档位保存在本机浏览器，刷新/关掉重开都在；换设备或清缓存不保留",
+    '<div class="panel">'+saves.map((sv,i)=>
+      '<div class="slot"><div class="si"><b>档位 '+(i+1)+"</b><br><small>"+
+      (sv?sv.label:"空档")+'</small></div>'+
+      (sv?'<button class="ghost-btn" data-del="'+i+'" style="padding:10px 14px;min-height:44px">删除</button>':"")+
+      '<button class="ghost-btn" data-slot="'+i+'">'+(mode==="save"?"存到这里":"读取")+"</button></div>"
+    ).join("")+"</div>");
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+    saves[+b.dataset.del]=null; persistAll(true); refreshTitleNote();
+    toast("已删除档位 "+(+b.dataset.del+1)); openSlots(mode);
+  });
+  document.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.slot;
+    if(mode==="save"){
+      if(!S){ toast("还没开始上钟，先进店吧"); return; }
+      const now=new Date();
+      const stamp=(now.getMonth()+1)+"月"+now.getDate()+"日 "+
+        now.toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"});
+      saves[i]={v:1,savedAt:now.getTime(),
+        label:S.chapter+(S.tech?" · "+techName(S.tech)+" · "+outfitName(S.outfit):"")+
+          " · 已消费¥"+S.spent+" · 会员卡¥"+MEM.cardBal+" · "+stamp,
+        choiceLog:choiceLog.slice(),stepCount:stepCount,
+        mem:clone(MEM),scriptMem:clone(scriptMem||MEM),state:clone(S),
+        backlog:clone(backlog.slice(-200)),
+        currentLine:currentLine?clone(currentLine):null};
+      const ok=persistAll(true); refreshTitleNote();
+      toast(ok?"已存档到档位 "+(i+1)+" · 刷新重开都在":"已存档到档位 "+(i+1)+"（本机存储不可用，刷新会清零）");
+      $("ovPanel").classList.remove("show");
+    }else{
+      if(!saves[i]){ toast("这个档位是空的"); return; }
+      $("ovPanel").classList.remove("show"); loadSave(saves[i]);
+    }
+  });
+}
+function loadSave(rawSv){
+  const sv=sanitizeSave(rawSv);
+  if(!sv){ toast("这个存档读不了，换个档位试试"); return; }
+  cancelSpeech(); clearAuto(); stopTyping(false); shieldClicks(300);
+  $("choices").classList.remove("show"); $("chapter").classList.remove("show");
+  ["ovPick","ovOutfit","ovEnding"].forEach(id=>$(id).classList.remove("show"));
+  /* 按开局快照重建剧情：选人/穿着用存档里的记录续上，不再卡在选人界面，
+     充卡等副作用在重放中抑制，最后以存档快照为准恢复完整状态。 */
+  Object.assign(MEM,clone(sv.scriptMem));
+  startGame(true);
+  replayTarget=sv.stepCount; replayChoiceIdx=0;
+  choiceLog=sv.choiceLog.slice();
+  replaying=true;
+  let guard=0, lastNode=null, blocked=false;
+  while(stepCount<replayTarget && queue.length && guard++<3000){
+    const node=queue[0];
+    if(node.t==="ending"){ blocked=true; break; }
+    if(node.t==="pickTech" && !sv.state.tech){ blocked=true; break; }
+    if(node.t==="pickOutfit" && !sv.state.tech){ blocked=true; break; }
+    queue.shift();
+    if(node.t==="bg"){ $("bg").className=node.mood||""; }
+    else if(node.t==="gen"){ queue=node.fn().concat(queue); }
+    else if(node.t==="if"){ queue=(node.cond()?node.then:node.els).concat(queue); }
+    else if(node.t==="chapter"){ S.chapter=node.no.replace(/ /g,""); stepCount++; lastNode=node; }
+    else if(node.t==="say"){ stepCount++; showSay(node,true,true); lastNode=node; }
+    else if(node.t==="choice"){
+      const idx=choiceLog[replayChoiceIdx++];
+      const o=node.options[idx]||node.options[0];
+      applyFx(o.fx); queue=(o.lines||[]).concat(queue);
+    }
+    else if(node.t==="pickTech"){ S.tech=sv.state.tech; selTech=sv.state.tech; }
+    else if(node.t==="pickOutfit"){ S.outfit=sv.state.outfit; selOutfit=sv.state.outfit; }
+  }
+  replaying=false; replayTarget=null;
+  /* 完整恢复：技师、穿着、会员卡、关系数值、梗与回响都以存档为准 */
+  Object.assign(MEM,clone(sv.mem));
+  S=clone(sv.state); selTech=S.tech; selOutfit=S.outfit;
+  choiceLog=sv.choiceLog.slice(); stepCount=sv.stepCount;
+  backlog=clone(sv.backlog);
+  persistAll(true); refreshTitleNote(); updateHud();
+  if(lastNode && lastNode.t==="chapter" && stepCount<=sv.stepCount){
+    $("chNo").textContent=lastNode.no; $("chTitle").textContent=lastNode.title;
+    $("chSub").textContent=lastNode.sub;
+    $("chapter").classList.add("show"); waiting="chapter";
+  }else if(sv.currentLine && lastNode && lastNode.t==="say"){
+    const c=charOf(sv.currentLine.who);
+    $("speaker").textContent=c.name;
+    $("speaker").classList.toggle("narr",sv.currentLine.who==="narr");
+    renderActors(lastNode.show,sv.currentLine.who);
+    fullText=sv.currentLine.text; stopTyping(false);
+    $("text").innerHTML=fullText;
+    currentLine=clone(sv.currentLine);
+    $("clock").textContent=S.tech?("计时中 · "+techName(S.tech)+" · "+outfitName(S.outfit)):"";
+    waiting=true;
+  }else{
+    waiting=false; process();
+  }
+  toast("读档成功 · "+(S.tech?techName(S.tech)+" · "+outfitName(S.outfit)+" · ":"")+
+    "会员卡 ¥"+MEM.cardBal+"，继续按摩");
+}
+/* ============ BGM ============ */
+let audioCtx=null,bgmGain=null,bgmNodes=[];
+function startBgm(){
+  if(bgmNodes.length){ if(audioCtx && audioCtx.state==="suspended") audioCtx.resume(); return; }
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    audioCtx.resume();
+    bgmGain=audioCtx.createGain();
+    bgmGain.gain.value=SET.volume*(ducked?.028:.12);
+    bgmGain.connect(audioCtx.destination);
+    [110,220,277.18,329.63,440].forEach((f,i)=>{
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type="sine"; o.frequency.value=f; g.gain.value=.22/(i+1);
+      const lfo=audioCtx.createOscillator(),lg=audioCtx.createGain();
+      lfo.frequency.value=.07+i*.03; lg.gain.value=.1;
+      lfo.connect(lg); lg.connect(g.gain);
+      o.connect(g); g.connect(bgmGain); o.start(); lfo.start();
+      bgmNodes.push(o,lfo);
+    });
+    window.__audioState.bgm=true;
+  }catch(e){ /* 无音频设备时静默 */ }
+}
+function stopBgm(){
+  bgmNodes.forEach(n=>{ try{n.stop()}catch(e){} }); bgmNodes=[];
+  if(bgmGain){ try{bgmGain.disconnect();}catch(e){} bgmGain=null; }
+  window.__audioState.bgm=false;
+}
+function toggleBgm(){
+  if(SET.bgm){ unlockAudio(); startBgm(); toast("环境音乐开"); }
+  else{ stopBgm(); toast("环境音乐关"); }
+}
+function setBgmVolume(){
+  if(bgmGain && audioCtx){
+    try{ bgmGain.gain.setTargetAtTime(SET.volume*(ducked?.028:.12),audioCtx.currentTime,.1); }
+    catch(e){ bgmGain.gain.value=SET.volume*(ducked?.028:.12); }
+  }
+}
+/* ============ 结算 / 流程 ============ */
+let endingShown=false;
+function showEnding(){
+  if(endingShown) return; endingShown=true;
+  clearAuto(); stopTyping(false);
+  $("choices").classList.remove("show"); $("chapter").classList.remove("show");
+  const e=computeEnding(), t=tech();
+  MEM.visits++; MEM.lastTech=S.tech; MEM.lastOutfit=S.outfit;
+  if(S.recharged>0){ MEM.lastRecharge=S.recharged; MEM.lastRechargeTech=S.tech; }
+  if(S.topic) MEM.lastTopic=S.topic;
+  const tm=MEM.techMemory[S.tech]||(MEM.techMemory[S.tech]={visits:0,lastOutfit:null,lastTopic:"",lastFavor:0,totalRecharge:0,lastRecharge:0});
+  tm.visits++; tm.lastOutfit=S.outfit; tm.lastFavor=S.favor;
+  if(S.topic) tm.lastTopic=S.topic;
+  if(!MEM.endingsSeen.includes(e.id)) MEM.endingsSeen.push(e.id);
+  persistAll(true); refreshTitleNote();
+  $("hud").classList.remove("show"); $("dlg").classList.remove("show");
+  const rel = S.favor>=10?"她看你的眼神，已经不像看客人了":S.favor>=7?"关系升温，她记得你的每个细节":
+    S.favor>=4?"相处融洽，下次来她会先打招呼":"礼貌而克制，养生局的体面";
+  const grade=(S.favor>=10||(S.recharged>=3000&&S.favor>=7))?"S":S.favor>=7?"A":S.favor>=4?"B":"C";
+  $("endingCard").innerHTML=
+    '<div class="result-head"><div class="result-grade"><div class="g">'+grade+'</div>'+
+    '<div class="g-lab">本局评级 · RESULT</div></div>'+
+    '<img class="result-portrait" src="assets/'+t.id+'.webp" alt="'+t.num+'号'+t.name+'" decoding="async">'+
+    '<div class="result-titles"><div class="e-no">'+e.no+" · 已解锁结局 "+MEM.endingsSeen.length+" / 7</div>"+
+    "<h2>"+e.title+"</h2></div></div>"+
+    '<div class="e-desc">'+e.desc.map(p=>"<p>"+p+"</p>").join("")+"</div>"+
+    '<div class="panel" style="text-align:left"><h3>本局账单</h3>'+
+    '<div class="rowline"><span>本次点钟</span><b>'+t.num+"号 "+t.name+"（"+t.type+"）</b></div>"+
+    '<div class="rowline"><span>定制穿着</span><b>'+outfit().name+"</b></div>"+
+    '<div class="rowline"><span>加钟次数</span><b>'+S.extraClocks+" 次</b></div>"+
+    '<div class="rowline"><span>本局消费</span><b>¥'+S.spent+"</b></div>"+
+    '<div class="rowline"><span>充卡 / 续卡</span><b>'+(S.recharged?"¥"+S.recharged:"未充")+"</b></div>"+
+    '<div class="rowline"><span>会员卡</span><b>'+(MEM.cardBal>0?MEM.cardLevel+" · 余额 ¥"+MEM.cardBal:"未办卡")+"</b></div>"+
+    '<div class="rowline"><span>专属关系</span><b>'+rel+"</b></div></div>"+
+    '<div class="panel" style="margin-top:14px"><h3>本局梗清单（'+S.memes.length+"）</h3>"+
+    '<div class="meme-chips">'+S.memes.map(m=>"<span>"+m+"</span>").join("")+"</div></div>"+
+    '<div class="panel" style="margin-top:14px"><h3>选择回响</h3><ul class="echo">'+
+    S.echoes.map(x=>"<li>"+x+"</li>").join("")+"</ul></div>"+
+    '<div class="btn-row"><button class="big-btn" id="btnAgain">再 来 一 局 · 回 店</button>'+
+    '<button class="ghost-btn" id="btnHome2">回 首 页</button></div>'+
+    '<p style="color:var(--dim);font-size:12.5px;margin-top:14px">再来一局时，前台会记得你上次点了谁、充了多少——她也会。会员卡与存档保存在本机，刷新/关掉重开都保留；换设备或清缓存不保留。</p>';
+  $("ovEnding").classList.add("show"); $("ovEnding").scrollTop=0;
+  speakLine("narr","结局。"+e.title+"。",{kind:"preview"});
+  $("btnAgain").onclick=()=>{ $("ovEnding").classList.remove("show"); shieldClicks(300); startGame(false); };
+  $("btnHome2").onclick=()=>{ $("ovEnding").classList.remove("show"); shieldClicks(200); goTitle(); };
+}
+function startGame(fromLoad){
+  unlockAudio(); cancelSpeech(); clearAuto(); stopTyping(false);
+  endingShown=false; ffMode=false;
+  scriptMem=clone(MEM);
+  S=newState(); backlog=[]; choiceLog=[]; stepCount=0; waiting=false;
+  selTech=null; selOutfit="uniform"; currentLine=null; clearActors();
+  queue=buildScript().concat(buildScript2());
+  $("title").classList.add("hide");
+  ["ovPanel","ovPick","ovOutfit","ovEnding","ovDetail"].forEach(id=>$(id).classList.remove("show"));
+  $("choices").classList.remove("show"); $("chapter").classList.remove("show");
+  $("hud").classList.add("show"); $("dlg").classList.add("show");
+  $("bg").className="dim"; hudCache=""; updateHud();
+  if(!fromLoad){ shieldClicks(300); process(); }
+}
+function goTitle(){
+  cancelSpeech(); clearAuto(); stopTyping(false);
+  waiting=false; queue=[];
+  $("hud").classList.remove("show"); $("dlg").classList.remove("show");
+  $("choices").classList.remove("show"); $("chapter").classList.remove("show");
+  ["ovPanel","ovPick","ovOutfit","ovEnding","ovDetail"].forEach(id=>$(id).classList.remove("show"));
+  clearActors(); $("bg").className="";
+  $("title").classList.remove("hide");
+  buildVoicePreview();
+  refreshTitleNote();
+}
+$("btnStart").onclick=()=>{ if(performance.now()<shieldUntil) return; startGame(false); };
+$("btnContinue").onclick=()=>{
+  const sv=saves.filter(s=>s).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0))[0];
+  if(sv) loadSave(sv); else toast("还没有存档，先上个钟吧");
+};
+$("btnRoster").onclick=()=>openPick("roster");
+$("btnHow").onclick=()=>{
+  openPanel("玩 法 与 设 置","",
+    '<div class="panel"><h3>怎么玩</h3>'+
+    "<p>你扮演深夜去足浴SPA的成年客户。点按推进对话，在抉择处做选择——装懂、装不懂、反试探、坦白、撒谎，都会把剧情推向不同方向。</p>"+
+    "<p>你可以<b>选技师</b>（8位，性格话术手法全不同）、<b>定制她的穿着</b>、<b>加钟</b>、<b>充卡/续卡</b>绑定专属技师。再来一局时，前台和她都记得你上次点了谁、充了多少。</p>"+
+    "<p>共 7 种结局：正经养生、加钟聊人生、充卡大冤种、被抓包、查岗虚惊、她开店再遇、起飞社死。梗收录在结算的『本局梗清单』里。</p>"+
+    "<p><b>全程真人感配音默认开</b>：每句台词都是预生成音频，苏曼御姐低沉、林小满清纯软糯、唐果果辣妹撩人、周慧兰温柔姐姐、赵大妮东北爽朗、罗小椒川渝娇嗔、沈书瑶文艺轻声、高燃健身元气，男主、旁白、前台、死党、经理、老婆、警察也各有声线。首页点技师卡片打开详情大卡，里面能试听招牌句、预览穿着、左右切换看八位，对话框右下角可重播当前句，配音时背景音乐会自动压低。嫌吵可在下方关掉。</p>"+
+    "<p>隐藏数值不弹数字——她对你的态度，全写在行为里。会员卡余额/等级、专属技师、上次点了谁、穿着选择、充卡记录、三档存档和设置都保存在本机浏览器，刷新或关掉重开（同设备同浏览器）都保留；换设备或清除浏览器缓存后不保留。</p></div>"+
+    '<div style="height:14px"></div>'+settingsHTML());
+  bindSettings();
+};
+/* ============ 首页试听 / 立体视差 / 粒子 / 卡片倾斜 ============ */
+const TECH_TAGS={
+  t88:["御姐","话少手狠","气场两米八"], t66:["清纯","软糯","容易脸红"],
+  t99:["辣妹","会撩","节奏感手法"],   t77:["温柔姐姐","会照顾人","十年口碑"],
+  t55:["东北爽朗","大嗓门","力道透"], t33:["川渝泼辣","娇嗔","采耳一绝"],
+  t22:["文艺","轻声细语","爱看书"],   t11:["健身元气","教练出身","拉伸狠人"]};
+function relationBadge(t){
+  if(MEM.boundTech===t.id) return "★ 专属";
+  if(MEM.lastTech===t.id) return "上次点她";
+  return "";
+}
+function buildVoicePreview(){
+  const row=$("vpRow"); if(!row) return;
+  row.innerHTML="";
+  TECHS.forEach(t=>{
+    const acc=(TECH_ACCENT[t.id]||TECH_ACCENT.t88)[0];
+    const stCls=t.status==="上钟中"?"busy":t.status==="休息中"?"rest":"";
+    const rel=relationBadge(t);
+    const b=document.createElement("button");
+    b.type="button"; b.className="mini-card"; b.dataset.tech=t.id;
+    b.style.setProperty("--acc",acc);
+    b.title=t.num+"号"+t.name+" · "+t.type+" · 点开详情";
+    b.setAttribute("aria-label","查看"+t.num+"号"+t.name+"详情");
+    const faceY={t88:17,t66:13,t99:14,t77:14,t55:7,t33:8,t22:8,t11:8}[t.id]||10;
+    b.innerHTML=(rel?'<span class="mc-rel">'+rel+"</span>":"")
+      +'<span class="mc-ph"><img src="assets/'+t.id+'.webp" alt="'+t.num+'号'+t.name+'" loading="lazy" decoding="async" style="object-position:50% '+faceY+'%"></span>'
+      +'<span class="mc-bd"><span class="mc-nm">'+t.name+'</span>'
+      +'<span class="mc-num">'+t.num+'号 · '+t.type.replace(/型$/,"")+'</span>'
+      +'<span class="mc-type">'+t.skill.split(" · ")[0]+'</span>'
+      +'<span class="mc-st '+stCls+'"><i></i>'+t.status+' · '+t.rate+"</span></span>"
+      +'<span class="mc-go">详情 ›</span>';
+    /* 点击即时反馈 + 打开详情大卡（不再只是试听） */
+    b.addEventListener("pointerdown",()=>b.classList.add("pressed"),{passive:true});
+    ["pointerup","pointerleave","pointercancel"].forEach(ev=>
+      b.addEventListener(ev,()=>b.classList.remove("pressed"),{passive:true}));
+    b.addEventListener("click",()=>openDetail(t.id,"title"));
+    row.appendChild(b);
+  });
+}
+/* ============ 技师详情大卡 ============ */
+let detailId=null, detailSource="title", detailOutfit="uniform";
+function detailRelationHTML(t){
+  const tm=MEM.techMemory[t.id]||{};
+  const hist=(MEM.rechargeHistory||[]).filter(h=>h.techId===t.id);
+  const sum=hist.reduce((a,h)=>a+(+h.amount||0),0);
+  const parts=[];
+  if(MEM.boundTech===t.id)
+    parts.push("她是你的<b>专属技师</b>"+(MEM.cardBal>0?" · "+MEM.cardLevel+"余额 <b>¥"+MEM.cardBal+"</b>":""));
+  else if(MEM.boundTech)
+    parts.push("你的专属是<b>"+techName(MEM.boundTech)+"</b>，点她的话……专属那位看了会吃醋");
+  if(MEM.lastTech===t.id)
+    parts.push("<b>上次你点的就是她</b>"+(MEM.lastOutfit?" · 穿着「"+outfitName(MEM.lastOutfit)+"」":""));
+  if(tm.visits) parts.push("你一共点过她 <b>"+tm.visits+"</b> 次");
+  if(hist.length) parts.push("为她充卡 <b>"+hist.length+"</b> 次 · 累计 <b>¥"+sum+"</b> · 最近一次 ¥"+hist[hist.length-1].amount);
+  if(tm.lastTopic) parts.push("上次聊到「"+tm.lastTopic+"」");
+  if(!parts.length) parts.push("还没点过她。今晚第一次见面，她还不认识你——招牌句先听听，合眼缘就点她");
+  return '<span class="dr-t">你和她的关系</span>'+parts.join("；")+"。";
+}
+function renderDetail(dir){
+  const t=TECHS.find(x=>x.id===detailId)||TECHS[0];
+  const idx=TECHS.indexOf(t);
+  const acc=TECH_ACCENT[t.id]||TECH_ACCENT.t88;
+  const card=$("detailCard");
+  card.style.setProperty("--acc",acc[0]);
+  card.style.setProperty("--accSoft",acc[1]);
+  card.classList.remove("swap-next","swap-prev");
+  if(dir){ void card.offsetWidth; card.classList.add(dir>0?"swap-next":"swap-prev"); }
+  $("detailNum").textContent=t.num;
+  const img=$("detailImg");
+  img.src="assets/"+t.id+".webp"; img.alt=t.num+"号"+t.name+"立绘";
+  const outfitObj=OUTFITS.find(o=>o.id===detailOutfit)||OUTFITS[0];
+  img.style.filter=outfitObj.filter==="none"?"":outfitObj.filter;
+  $("detailOutfitBadge").textContent=outfitObj.name+(outfitObj.price?" · ¥"+outfitObj.price:"");
+  $("detailStageK").textContent="NO."+t.num+" · "+t.type+" · "+t.status;
+  $("detailStageName").textContent=t.name;
+  $("detailKicker").textContent="技师详情 · "+TECH_VOICE[t.id].label;
+  $("detailName").innerHTML=t.name+"<small>"+t.num+"号 · "+t.age+"岁</small>";
+  $("detailTags").innerHTML=(TECH_TAGS[t.id]||[t.type]).concat([t.skill])
+    .map(x=>"<span>"+x+"</span>").join("");
+  $("detailQuote").textContent=t.quote;
+  $("detailStats").innerHTML=
+    "<div><small>点钟率</small><b>"+t.rate+"</b></div>"+
+    "<div><small>"+t.priceTier+"</small><b>¥"+t.price+"<i>/钟</i></b></div>"+
+    "<div><small>状态</small><b>"+t.status+"</b></div>"+
+    "<div><small>擅长</small><b style='font-size:15px'>"+t.skill.split(" · ")[0]+"</b></div>";
+  $("detailHands").textContent=t.hands;
+  $("detailRelation").innerHTML=detailRelationHTML(t);
+  const ow=$("detailOutfits"); ow.innerHTML="";
+  OUTFITS.forEach(o=>{
+    const ob=document.createElement("button");
+    ob.type="button"; ob.className=o.id===detailOutfit?"sel":"";
+    ob.innerHTML=o.name+(o.price?"<i>¥"+o.price+"</i>":"<i>免费</i>");
+    ob.setAttribute("aria-label","预览穿着"+o.name);
+    ob.onclick=()=>{
+      detailOutfit=o.id;
+      ow.querySelectorAll("button").forEach(x=>x.classList.remove("sel"));
+      ob.classList.add("sel");
+      img.style.filter=o.filter==="none"?"":o.filter;
+      $("detailOutfitBadge").textContent=o.name+(o.price?" · ¥"+o.price:"");
+      const st=$("detailStage");
+      st.classList.remove("flash"); void st.offsetWidth; st.classList.add("flash");
+      uiBlip(660,.07,.025);
+    };
+    ow.appendChild(ob);
+  });
+  $("btnDetailPick").textContent = detailSource==="pick"
+    ? "就 选 她 · "+t.num+"号" : "点 她 上 钟 · "+t.num+"号";
+  $("detailDots").innerHTML=TECHS.map((x,i)=>'<i class="'+(i===idx?"on":"")+'"></i>').join("")
+    +"<span>"+(idx+1)+" / "+TECHS.length+" · 左右切换</span>";
+  card.scrollTop=0;
+}
+function openDetail(id,source){
+  detailId=id; detailSource=source||"title";
+  const tm=MEM.techMemory[id]||{};
+  detailOutfit=(MEM.lastTech===id&&MEM.lastOutfit)?MEM.lastOutfit:(tm.lastOutfit||"uniform");
+  unlockAudio();
+  renderDetail(0);
+  $("ovDetail").classList.add("show");
+  uiBlip(520,.08,.03);
+  const c=$("btnDetailClose"); if(c) c.focus({preventScroll:true});
+}
+function closeDetail(){
+  cancelSpeech();
+  $("ovDetail").classList.remove("show");
+  shieldClicks(200);
+}
+function stepDetail(dir){
+  const idx=TECHS.findIndex(x=>x.id===detailId);
+  const next=TECHS[(idx+dir+TECHS.length)%TECHS.length];
+  cancelSpeech();
+  detailId=next.id;
+  const tm=MEM.techMemory[next.id]||{};
+  detailOutfit=(MEM.lastTech===next.id&&MEM.lastOutfit)?MEM.lastOutfit:(tm.lastOutfit||"uniform");
+  renderDetail(dir);
+  uiBlip(dir>0?760:600,.07,.025);
+  if(detailSource!=="title" && $("ovPick").classList.contains("show")) updatePickShow(next);
+}
+$("btnDetailClose").addEventListener("click",closeDetail);
+$("btnDetailPrev").addEventListener("click",()=>stepDetail(-1));
+$("btnDetailNext").addEventListener("click",()=>stepDetail(1));
+$("ovDetail").addEventListener("click",e=>{ if(e.target===$("ovDetail")) closeDetail(); });
+$("btnDetailVoice").addEventListener("click",()=>{
+  const t=TECHS.find(x=>x.id===detailId)||TECHS[0];
+  previewTechVoice(t,$("btnDetailVoice"),true);
+});
+$("btnDetailPick").addEventListener("click",()=>{
+  const t=TECHS.find(x=>x.id===detailId)||TECHS[0];
+  if(detailSource==="pick"){
+    const card=$("techGrid").querySelector('[data-tech="'+t.id+'"]');
+    selectPickTech(t,card); updatePickShow(t);
+    $("pickInfo").innerHTML="<b>"+t.num+"号 "+t.name+"</b> · "+t.type+"<br>"+t.hands;
+    closeDetail();
+    toast("已选 "+t.num+"号"+t.name+"，点右下角确认上钟");
+  }else{
+    pendingPickId=t.id;
+    closeDetail();
+    $("ovPick").classList.remove("show");
+    startGame(false);
+  }
+});
+/* 详情卡左右滑动切换（触摸） */
+(function(){
+  let sx=null,sy=null;
+  const card=$("detailCard");
+  card.addEventListener("touchstart",e=>{
+    const t=e.changedTouches[0]; sx=t.clientX; sy=t.clientY;
+  },{passive:true});
+  card.addEventListener("touchend",e=>{
+    if(sx===null) return;
+    const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy;
+    sx=sy=null;
+    if(Math.abs(dx)>56 && Math.abs(dx)>Math.abs(dy)*1.6) stepDetail(dx<0?1:-1);
+  },{passive:true});
+})();
+/* 首页大立绘（苏曼）也可点开详情；选人展示区同理 */
+(function(){
+  const techImg=document.querySelector("#title .t-tech");
+  if(techImg){ techImg.title="点开88号苏曼详情";
+    techImg.addEventListener("click",()=>openDetail("t88","title")); }
+  const show=$("pickShow");
+  if(show){ show.title="点开详情大卡";
+    show.addEventListener("click",()=>{
+      if(pickShowId) openDetail(pickShowId, pickMode==="roster"?"roster":"pick");
+    }); }
+})();
+function idleLoadImages(){
+  document.querySelectorAll("img[data-src]").forEach(img=>{ img.src=img.dataset.src; img.removeAttribute("data-src"); });
+  /* 空闲时预热选人立绘，进选人屏不闪图；省流量模式下跳过 */
+  const conn=navigator.connection;
+  if(conn && (conn.saveData || /2g/.test(conn.effectiveType||""))) return;
+  TECHS.forEach(t=>{ const i=new Image(); i.decoding="async"; i.src="assets/"+t.id+".webp"; });
+  ["hero","friend","front","manager"].forEach(id=>{ const i=new Image(); i.decoding="async"; i.src="assets/"+id+".webp"; });
+}
+function buildParticles(){
+  const wrap=$("particles"); if(!wrap) return;
+  if(SET.reduced || document.body.classList.contains("lowfx")){ wrap.innerHTML=""; return; }
+  let seed=20261217;
+  const rnd=()=>{ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; };
+  for(let i=0;i<18;i++){
+    const sp=document.createElement("span");
+    const size=3+rnd()*7;
+    sp.style.left=(rnd()*100)+"%";
+    sp.style.top=(18+rnd()*78)+"%";
+    sp.style.width=size+"px"; sp.style.height=size+"px";
+    sp.style.animationDuration=(6+rnd()*8)+"s";
+    sp.style.animationDelay=(-rnd()*10)+"s";
+    if(rnd()>.72) sp.style.background="radial-gradient(circle,#eafffb 0%,rgba(57,230,212,.7) 42%,transparent 72%)";
+    else if(rnd()>.55) sp.style.background="radial-gradient(circle,#ffe4ee 0%,rgba(255,92,138,.7) 42%,transparent 72%)";
+    wrap.appendChild(sp);
+  }
+}
+let pxT=0,pyT=0,pxC=0,pyC=0,parallaxRaf=null;
+function setParallaxTarget(x,y){
+  if(SET.reduced){ pxT=0; pyT=0; }
+  else{ pxT=Math.max(-1,Math.min(1,x)); pyT=Math.max(-1,Math.min(1,y)); }
+  if(!parallaxRaf) parallaxRaf=requestAnimationFrame(parallaxStep);
+}
+function parallaxStep(){
+  parallaxRaf=null;
+  pxC+=(pxT-pxC)*.075; pyC+=(pyT-pyC)*.075;
+  const st=$("stage");
+  st.style.setProperty("--px",pxC.toFixed(4));
+  st.style.setProperty("--py",pyC.toFixed(4));
+  if(Math.abs(pxT-pxC)>.0015 || Math.abs(pyT-pyC)>.0015)
+    parallaxRaf=requestAnimationFrame(parallaxStep);
+}
+$("stage").addEventListener("pointermove",e=>{
+  if(SET.reduced) return;
+  if(e.pointerType!=="mouse"){
+    if(!e.isPrimary) return;
+    if(e.target.closest && e.target.closest("button,.voice-preview,.menu,.overlay,#dlg")) return;
+  }
+  setParallaxTarget((e.clientX/window.innerWidth-.5)*2,(e.clientY/window.innerHeight-.5)*2);
+},{passive:true});
+window.addEventListener("deviceorientation",e=>{
+  if(SET.reduced || e.gamma===null || e.gamma===undefined) return;
+  setParallaxTarget(e.gamma/30,((e.beta||45)-45)/30);
+},{passive:true});
+/* 卡片随鼠标轻微 3D 倾斜（仅鼠标，触摸不触发） */
+let tiltEl=null, tiltRect=null, tiltRaf=null, tiltXY=null;
+document.addEventListener("pointermove",e=>{
+  if(e.pointerType!=="mouse" || SET.reduced || document.body.classList.contains("lowfx")) return;
+  const el=e.target.closest ? e.target.closest(".tcard,.ocard,.choice") : null;
+  if(tiltEl && tiltEl!==el){ tiltEl.style.transform=""; tiltEl=null; tiltRect=null; }
+  if(!el) return;
+  if(tiltEl!==el){ tiltEl=el; tiltRect=el.getBoundingClientRect(); }
+  tiltXY=[e.clientX,e.clientY];
+  if(tiltRaf) return;
+  tiltRaf=requestAnimationFrame(()=>{
+    tiltRaf=null;
+    if(!tiltEl || !tiltRect || !tiltXY) return;
+    const r=tiltRect;
+    const rx=(.5-(tiltXY[1]-r.top)/r.height)*6;
+    const ry=((tiltXY[0]-r.left)/r.width-.5)*8;
+    tiltEl.style.transform="perspective(950px) translateY(-5px) rotateX("+rx.toFixed(2)+"deg) rotateY("+ry.toFixed(2)+"deg)";
+  });
+},{passive:true});
+document.addEventListener("pointerout",e=>{
+  if(tiltEl && !tiltEl.contains(e.relatedTarget)){ tiltEl.style.transform=""; tiltEl=null; tiltRect=null; }
+},{passive:true});
+$("btnVoiceTitle").onclick=()=>toggleVoice();
+$("btnVoice").onclick=()=>toggleVoice();
+$("btnReplay").addEventListener("click",e=>{
+  e.stopPropagation();
+  if(!currentLine){ toast("还没有台词，先点开始上钟"); return; }
+  if(!SET.tts){ SET.tts=true; syncVoiceUI(); persistAll(); }
+  unlockAudio();
+  speakLine(currentLine.who,currentLine.text,{force:true,btn:$("btnReplay"),kind:"preview"});
+});
+document.addEventListener("keydown",e=>{
+  if((e.key==="r"||e.key==="R") && $("dlg").classList.contains("show") && currentLine){
+    if(!SET.tts){ SET.tts=true; syncVoiceUI(); persistAll(); }
+    unlockAudio();
+    speakLine(currentLine.who,currentLine.text,{force:true,btn:$("btnReplay"),kind:"preview"});
+  }
+});
+/* ===== 主机式界面反馈：斜切转场 + 菜单音效 + 方向键选菜单（纯视觉/听觉，不改剧情） ===== */
+function slashWipe(){
+  if(SET.reduced) return;
+  const w=$("wipe"); if(!w) return;
+  w.classList.remove("go"); void w.offsetWidth; w.classList.add("go");
+}
+let lastBlip=0;
+function uiBlip(freq,dur,vol){
+  if(!audioCtx || audioCtx.state!=="running" || SET.reduced) return;
+  const now=performance.now(); if(now-lastBlip<45) return; lastBlip=now;
+  try{
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type="triangle"; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+dur+.02);
+  }catch(e){}
+}
+document.addEventListener("pointerover",e=>{
+  const b=e.target.closest?e.target.closest(".menu button,.choice,.tcard,.ocard,.hud-btn"):null;
+  if(b && !b.disabled) uiBlip(880,.06,.018);
+},{passive:true});
+document.addEventListener("click",e=>{
+  const b=e.target.closest?e.target.closest("button"):null;
+  if(!b || b.disabled) return;
+  uiBlip(520,.09,.03);
+  if(["btnStart","btnContinue","btnPickOk","btnOutfitOk","btnAgain","btnHome2"].includes(b.id)) slashWipe();
+});
+document.addEventListener("keydown",e=>{
+  const onTitle=!$("title").classList.contains("hide");
+  if(e.key==="Escape"){
+    if($("ovDetail").classList.contains("show")){ closeDetail(); }
+    else if($("ovPanel").classList.contains("show")){ $("ovPanel").classList.remove("show"); maybeAuto(); }
+    else if($("ovPick").classList.contains("show") && pickMode==="roster"){
+      cancelSpeech(); $("ovPick").classList.remove("show"); }
+    return;
+  }
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"||e.key==="ArrowLeft"||e.key==="ArrowRight"){
+    if($("ovDetail").classList.contains("show")){
+      if(e.key==="ArrowLeft"||e.key==="ArrowRight"){ e.preventDefault(); stepDetail(e.key==="ArrowRight"?1:-1); }
+      return;
+    }
+    let items=[];
+    if($("choices").classList.contains("show"))
+      items=[...document.querySelectorAll("#choiceList .choice:not(:disabled)")];
+    else if(onTitle)
+      items=[...document.querySelectorAll(".mini-card,.menu button:not(:disabled)")];
+    else if($("ovPick").classList.contains("show"))
+      items=[...document.querySelectorAll("#techGrid .tcard")];
+    else if($("ovOutfit").classList.contains("show"))
+      items=[...document.querySelectorAll("#outfitGrid .ocard")];
+    if(!items.length) return;
+    e.preventDefault();
+    const fwd=(e.key==="ArrowDown"||e.key==="ArrowRight");
+    const i=items.indexOf(document.activeElement);
+    const n=i<0?(fwd?0:items.length-1):(i+(fwd?1:-1)+items.length)%items.length;
+    items[n].focus({preventScroll:false}); uiBlip(880,.06,.02);
+    return;
+  }
+  if((e.key===" "||e.key==="Enter") && !onTitle && !overlayOpen()){
+    const tag=(document.activeElement&&document.activeElement.tagName)||"";
+    if(tag==="BUTTON"||tag==="INPUT") return; /* 按钮聚焦时交给按钮自己，避免双触发 */
+    e.preventDefault();
+    if(waiting==="chapter"){
+      if(performance.now()<shieldUntil) return;
+      clearAuto(); $("chapter").classList.remove("show"); waiting=false; shieldClicks(240); process();
+    }else if($("dlg").classList.contains("show") && !$("choices").classList.contains("show")){
+      advance();
+    }
+  }
+});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){
+    clearAuto();
+    if(audioCtx && audioCtx.state==="running") audioCtx.suspend();
+    if(voiceAudio && speakingNow && !voiceAudio.paused){
+      voicePausedByHide=true; try{ voiceAudio.pause(); }catch(e){}
+    }
+  }else{
+    if(SET.bgm && audioUnlocked && audioCtx && audioCtx.state==="suspended") audioCtx.resume();
+    if(voicePausedByHide && voiceAudio){
+      voicePausedByHide=false;
+      const pr=voiceAudio.play(); if(pr&&pr.catch) pr.catch(()=>{});
+    }
+    maybeAuto();
+  }
+});
+/* ===== 低端机自动降级：硬件信号 + 帧率看门狗 ===== */
+function enableLowFx(){
+  if(document.body.classList.contains("lowfx")) return;
+  document.body.classList.add("lowfx");
+  const p=$("particles"); if(p) p.innerHTML="";
+  setParallaxTarget(0,0);
+  window.__audioState.lowfx=true;
+}
+(function detectLowFx(){
+  const conn=navigator.connection;
+  if((conn&&conn.saveData) || (navigator.deviceMemory&&navigator.deviceMemory<=2) ||
+     (navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2)){
+    enableLowFx(); return;
+  }
+  /* 帧率看门狗：连续两个窗口平均帧时长 >34ms 才降级，避免误伤加载瞬间 */
+  let slowWindows=0, frames=0, windowStart=0, lastT=0, started=false;
+  function tick(t){
+    if(document.hidden || SET.reduced){ requestAnimationFrame(tick); return; }
+    if(!started){ started=true; windowStart=t; lastT=t; requestAnimationFrame(tick); return; }
+    frames++; lastT=t;
+    if(t-windowStart>=1400){
+      const avg=(t-windowStart)/Math.max(1,frames);
+      if(avg>36){ if(++slowWindows>=2){ enableLowFx(); return; } }
+      else slowWindows=0;
+      frames=0; windowStart=t;
+      if(performance.now()>45000) return; /* 开局45秒内判定，之后不再打扰 */
+    }
+    requestAnimationFrame(tick);
+  }
+  setTimeout(()=>requestAnimationFrame(tick),700);
+})();
+loadPersisted();
+if(!hasStoredSettings && window.matchMedia &&
+   window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+  SET.reduced=true;
+}
+document.body.classList.toggle("reduced",SET.reduced);
+buildVoicePreview();
+buildParticles();
+if(window.requestIdleCallback) requestIdleCallback(idleLoadImages,{timeout:1800});
+else setTimeout(idleLoadImages,700);
+syncVoiceUI();
+refreshTitleNote();
+updateHud();
+</script>
 </body>
 </html>
