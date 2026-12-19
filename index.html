@@ -6,7 +6,8 @@
 <meta name="color-scheme" content="dark">
 <title>加钟吗，哥</title>
 <meta name="theme-color" content="#02090d">
-<link rel="preload" as="image" href="assets/spa-bg.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/poster.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/spa-bg.webp">
 <!-- 开场配音抢第一波下载：点「开始上钟」第一句不用等网络 -->
 <link rel="preload" as="fetch" href="assets/voice/narr_1dea3cb0.mp3" fetchpriority="high" crossorigin="anonymous">
 <link rel="preload" as="fetch" href="assets/voice/narr_238af62f.mp3" fetchpriority="high" crossorigin="anonymous">
@@ -1167,6 +1168,198 @@ body.reduced .detail-card.swap-prev .detail-stage{animation:none}
   .ep-card{padding:9px 12px}.ep-card .ep-t{font-size:17px}.ep-card .ep-d{font-size:12px;line-height:1.6}
 }
 @media(max-height:540px){.story-card{min-height:0;padding:8px 11px}.story-card .sc-d{display:none}}
+
+/* ================================================================
+   v13 视觉调整：技师大图主体 + 性感新立绘
+   旧问题：66/77/88/99 立绘是窄条切片上屏只有一小条、人物偏侧被
+   椭圆遮罩吃掉、CG 特写大半黑场、章节卡纯黑、日常段无人物、
+   非说话人压到 42% 亮度、手机双人被推到屏外。
+   新规则：人物面板大图占画面主体（半身以上），不裁脸不溶解，
+   对话框只压腿部，选择贴底，暗角/HUD 不压人。
+   ================================================================ */
+/* ---- 背景与暗角：提亮，不压人 ---- */
+#bg::after{background:linear-gradient(180deg,rgba(4,12,16,.34),transparent 26%,transparent 62%,rgba(4,10,14,.55))}
+#bg.dim{filter:brightness(.8) saturate(.95)}
+#bg.warm{filter:brightness(.94) sepia(.2) saturate(1.15)}
+#bg.alert{filter:brightness(.78) hue-rotate(-20deg) saturate(1.25)}
+#bg.night{filter:brightness(.62) saturate(.9)}
+#bg.intimate{filter:brightness(.88) sepia(.22) saturate(1.28)}
+#bg.cg{background-position:50% 18%}
+#grade{background:
+  linear-gradient(90deg,rgba(0,40,44,.12),transparent 34%,transparent 66%,rgba(80,0,28,.12)),
+  radial-gradient(ellipse 104% 88% at 50% 42%,transparent 66%,rgba(1,5,8,.4) 100%),
+  linear-gradient(180deg,rgba(1,6,9,.3),transparent 18%,transparent 80%,rgba(1,6,9,.5))}
+#stage[data-shot="mid"] #grade{box-shadow:inset 0 0 120px 34px rgba(0,0,0,.38)}
+#stage[data-shot="close"] #grade{box-shadow:inset 0 0 150px 52px rgba(0,0,0,.48)}
+#stage:has(#dlg.show) .cine-bar,#stage:has(#choices.show) .cine-bar{height:2vh}
+#hud{background:linear-gradient(180deg,rgba(4,12,16,.5),transparent)}
+.hud-chip,.hud-btn{background:linear-gradient(90deg,rgba(5,16,21,.78),rgba(5,16,21,.6))}
+
+/* ---- 立绘：大图面板，人物占主体 ---- */
+#actors{z-index:6}
+.actor{bottom:8.5vh;height:min(87vh,920px);width:min(45vw,540px);
+  filter:drop-shadow(0 26px 34px rgba(0,0,0,.6))}
+.actor img{width:100%;height:100%;object-fit:cover;object-position:50% 10%;
+  clip-path:var(--cut);animation:none;
+  -webkit-mask-image:linear-gradient(180deg,#000 88%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 88%,transparent 100%);
+  filter:saturate(1.06) brightness(1.03)}
+.actor::after{display:none}
+.actor.left{left:3.5vw}.actor.right{right:3.5vw}
+.actor.center,.actor.mid{left:50%;margin-left:calc(min(45vw,540px)/-2)}
+.actor.solo{width:min(50vw,580px)}
+.actor.solo.center{margin-left:calc(min(50vw,580px)/-2)}
+.actor.pair{width:min(44vw,520px)}
+.actor.trio{height:min(80vh,840px);width:min(36vw,440px)}
+.actor.trio.mid{margin-left:calc(min(36vw,440px)/-2)}
+.actor.speaking{transform:translateY(-6px) scale(1.02);z-index:3}
+.actor.speaking img{filter:brightness(1.13) saturate(1.12)
+  drop-shadow(-9px 0 20px rgba(25,194,184,.4)) drop-shadow(9px 0 24px rgba(255,46,99,.45))}
+.actor.dimmed{transform:translateY(2px) scale(.995)}
+.actor.dimmed img{filter:brightness(.82) saturate(.92)}
+.actor.shot-mid img{transform:scale(1.03)}
+.actor.shot-close img{transform:scale(1.07)}
+.actor .badge{top:12px;z-index:4}
+body.lowfx .actor img{filter:saturate(1.05)}
+body.lowfx .actor.speaking img{filter:brightness(1.12)}
+body.lowfx .actor.dimmed img{filter:brightness(.82)}
+
+/* ---- 对话框：只压腿部，半透明 ---- */
+#dlg{bottom:calc(2.2vh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  min-height:126px;padding:24px 34px 14px}
+#dlg::after{background:linear-gradient(90deg,rgba(3,11,15,.9),rgba(3,11,15,.78) 68%,rgba(3,11,15,.55))}
+
+/* ---- 选择：贴底/靠右但不盖人，背景更透 ---- */
+#choices{background:linear-gradient(90deg,transparent 42%,rgba(2,8,11,.42));
+  place-items:center end;padding:24px 5vw 24px 24px}
+#choices .box{width:min(560px,94vw);max-height:92dvh;overflow-y:auto;overscroll-behavior:contain}
+.choice{padding:14px 22px 13px 56px}
+
+/* ---- 章节卡：她的大图打底，不再纯黑 ---- */
+#chapter{background:
+  linear-gradient(90deg,rgba(2,8,11,.82) 0%,rgba(2,8,11,.45) 52%,rgba(2,8,11,.18) 100%),
+  linear-gradient(0deg,rgba(2,8,11,.72),transparent 46%),
+  var(--ch-img,url(assets/poster.webp)) 50% 16%/cover no-repeat #010507}
+#chapter .card{text-shadow:0 3px 18px rgba(0,0,0,.85)}
+
+/* ---- 首页：性感海报主视觉全屏 ---- */
+#title{background:url(assets/poster.webp) 50% 14%/cover no-repeat #02090d}
+#title .t-actors{display:none}
+#title::before{background:linear-gradient(90deg,rgba(2,9,13,.8) 0%,rgba(2,9,13,.42) 36%,transparent 62%),
+  linear-gradient(0deg,rgba(2,9,13,.86),transparent 36%),
+  linear-gradient(180deg,rgba(2,9,13,.42),transparent 20%)}
+#title::after{background:radial-gradient(ellipse 100% 84% at 50% 44%,transparent 68%,rgba(1,5,8,.38) 100%)}
+.voice-preview{background:linear-gradient(165deg,rgba(10,28,36,.86),rgba(4,12,17,.82));backdrop-filter:blur(10px)}
+.story-card{background:linear-gradient(165deg,rgba(28,52,62,.88),rgba(8,20,27,.86))}
+.menu button{background:linear-gradient(90deg,rgba(8,22,28,.86),rgba(8,22,28,.5))}
+
+/* ---- 图鉴 / 详情 / 换装：大图不裁脸 ---- */
+#pickShow{min-height:min(72vh,760px)}
+#pickShowImg{left:0;bottom:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%;
+  transform:none;-webkit-mask-image:none;mask-image:none;filter:saturate(1.06)}
+#pickShow.swap #pickShowImg{animation:showSwap2 .38s cubic-bezier(.2,.9,.25,1)}
+@keyframes showSwap2{from{opacity:.2;transform:scale(1.05)}to{opacity:1;transform:scale(1)}}
+.tcard .ph{aspect-ratio:3/3.55}
+.tcard .ph img{object-position:50% 6%;-webkit-mask-image:none;mask-image:none}
+.mini-card .mc-ph img{object-position:50% 4%;-webkit-mask-image:none;mask-image:none}
+.detail-img{left:0;bottom:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%;
+  transform:none;-webkit-mask-image:none;mask-image:none;filter:saturate(1.06)}
+#outfitPreview img{width:100%;height:100%;object-fit:cover;object-position:50% 8%;
+  -webkit-mask-image:none;mask-image:none;filter:saturate(1.06)}
+.ocard{display:grid;grid-template-columns:52px 1fr;column-gap:12px;align-items:center;padding:10px 16px 10px 48px}
+.ocard .oc-ph{grid-row:1/3;width:52px;height:72px;object-fit:cover;object-position:50% 6%;clip-path:var(--cut-sm)}
+.ocard .od{grid-column:2}
+.result-portrait{width:172px;height:244px;object-position:50% 6%}
+#ovEnding .overlay,#ovEnding{background:linear-gradient(180deg,rgba(3,10,14,.78),rgba(3,10,14,.92))}
+
+/* ---- 手机竖屏：人物占画面主体 ---- */
+@media(max-width:900px){
+  #title{background-position:50% 6%}
+  #title::before{background:linear-gradient(0deg,rgba(2,9,13,.92) 26%,rgba(2,9,13,.28) 56%,rgba(2,9,13,.34))}
+  .neon-sign{display:none}
+  .actor{height:77vh;bottom:14.5vh;width:min(94vw,540px)}
+  .actor.center,.actor.mid{margin-left:calc(min(94vw,540px)/-2)}
+  .actor.solo{width:min(96vw,560px)}
+  .actor.solo.center{margin-left:calc(min(96vw,560px)/-2)}
+  .actor.pair{width:63vw;height:74vh}
+  .actor.pair.left{left:-5vw}.actor.pair.right{right:-5vw}
+  .actor.pair.speaking{width:68vw;z-index:4}
+  .actor.trio{width:52vw;height:70vh}
+  .actor.trio.left{left:-10vw}.actor.trio.right{right:-10vw}
+  .actor.trio.mid{margin-left:-26vw}
+  .actor img{object-position:50% 6%}
+  #dlg{min-height:112px;padding:22px 18px 11px;
+    bottom:calc(1.6vh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #text{font-size:16px;min-height:54px;line-height:1.7}
+  #choices{place-items:end center;padding:14px 12px calc(15vh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:linear-gradient(0deg,rgba(2,8,11,.66),transparent 58%)}
+  #choices .box{width:min(560px,96vw);gap:9px}
+  #choices .prompt{align-self:center;background:rgba(4,13,18,.85);padding:7px 16px;border-left:none;
+    clip-path:var(--cut-sm);font-size:18px;text-align:center}
+  .choice{padding:12px 16px 11px 48px;font-size:16px;min-height:50px}
+  #chapter{padding:0 7vw;background:
+    linear-gradient(0deg,rgba(2,8,11,.88) 8%,rgba(2,8,11,.3) 52%,rgba(2,8,11,.25) 100%),
+    var(--ch-img,url(assets/poster.webp)) 50% 8%/cover no-repeat #010507;
+    place-items:end start;padding-bottom:16vh}
+  #pickShow{height:330px;min-height:0}
+  #pickShowImg{left:0;height:100%}
+  #pickShowInfo{left:18px;right:18px;bottom:14px}
+  #pickShowInfo .ps-name{font-size:34px}
+  #pickShowInfo .ps-quote{display:block}
+  .detail-stage{height:44dvh;min-height:300px}
+  #outfitPreview{height:56vh}
+  .result-portrait{width:108px;height:154px}
+  .mini-card .mc-ph{height:58px}
+}
+@media(max-height:540px){
+  .actor{height:84vh;bottom:10vh}
+  .actor.pair{width:40vw}
+  #title{background-position:50% 20%}
+}
+
+/* v13.1 手机首页：人物面部窗口不被标题/卡片盖住 */
+@media(max-width:900px){
+  #title{background-position:50% 0%;justify-content:flex-start;
+    padding-top:calc(1.2vh + env(safe-area-inset-top,0px))}
+  #title::before{background:linear-gradient(180deg,rgba(2,9,13,.78),rgba(2,9,13,.12) 30%,transparent 52%),
+    linear-gradient(0deg,rgba(2,9,13,.94) 30%,rgba(2,9,13,.35) 58%,transparent 78%)}
+  .title-kicker{font-size:9.5px;letter-spacing:3px;margin:0 0 4px}
+  #title .hook{font-size:11px;padding:4px 10px;letter-spacing:1px}
+  #title h1{font-size:10.8vw;line-height:1.12}
+  #title .sub{font-size:10px;margin:2px 0 0;letter-spacing:2px}
+  #title .sub::after{display:none}
+  .voice-preview{margin-top:auto;padding:8px 10px 8px}
+  .vp-head{margin-bottom:6px}
+  .story-card{padding:7px 12px 7px 14px}
+  .story-card .sc-t{font-size:15px}
+  .story-card .sc-d{font-size:11px;line-height:1.5}
+  .menu{gap:6px}
+  .menu button{min-height:42px;padding:8px 12px 8px 24px;font-size:14.5px}
+  .menu button.primary{min-height:48px;font-size:17px}
+  #title .note{font-size:9.5px;line-height:1.5;margin-top:6px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+
+/* v13.2 过程镜头技师占主体 + 结算手机排版 */
+.actor.pair.shot-mid,.actor.pair.shot-close{width:min(52vw,600px);z-index:4}
+#actors:has(.shot-mid) .actor.pair:not(.shot-mid),
+#actors:has(.shot-close) .actor.pair:not(.shot-close){width:min(32vw,400px);opacity:.94}
+#ovEnding{background:linear-gradient(180deg,rgba(3,10,14,.94),rgba(3,10,14,.97))}
+@media(max-width:900px){
+  .actor.pair.shot-mid,.actor.pair.shot-close{width:74vw}
+  #actors:has(.shot-mid) .actor.pair:not(.shot-mid),
+  #actors:has(.shot-close) .actor.pair:not(.shot-close){width:47vw}
+  .result-head{flex-wrap:wrap;gap:14px}
+  .result-grade .g{font-size:76px}
+  .result-portrait{width:124px;height:176px}
+  .result-titles{flex:1 1 100%}
+  #endingCard .e-no{letter-spacing:2px;font-size:12px;line-height:1.7}
+  #endingCard h2{font-size:31px;letter-spacing:2px;line-height:1.3}
+}
+
+/* v13.3 技师徽章不压脸 */
+.actor .badge{top:56px;left:12px;transform:none}
+@media(max-width:900px){.actor .badge{top:52px;left:10px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -1487,14 +1680,14 @@ const TECHS = [
  outfitReact:{like:"这套利落！穿上我干活都带劲，哥你懂行。",dislike:"这套？哥，我穿这个拉伸你，画面太美我不敢想。行，穿！",mid:"成，就它。我去换，哥你先活动活动脚踝。"}}
 ];
 const OUTFITS = [
-{id:"uniform",name:"店内制服",price:0,filter:"none",badge:"",desc:"原汁原味，计时陪聊的经典款。"},
-{id:"qipao",name:"旗袍风",price:68,filter:"saturate(1.35) contrast(1.08) sepia(.18)",badge:"旗袍风",desc:"盘扣一系，包间秒变老上海。"},
-{id:"stewardess",name:"空姐风",price:88,filter:"hue-rotate(-14deg) saturate(1.25) brightness(1.05)",badge:"空姐风",desc:"「先生，起飞前请系好安全带。」"},
-{id:"nurse",name:"护士风",price:88,filter:"brightness(1.14) saturate(.82) contrast(1.02)",badge:"护士风",desc:"「别动，给你测测心跳。」"},
-{id:"maid",name:"女仆风",price:98,filter:"contrast(1.1) saturate(1.2) brightness(1.06)",badge:"女仆风",desc:"「主人，茶还是……加钟？」"},
-{id:"sport",name:"运动风",price:58,filter:"saturate(1.45) brightness(1.07)",badge:"运动风",desc:"活力拉满，拉伸都带节奏。"},
-{id:"gown",name:"晚礼服风",price:128,filter:"brightness(1.1) contrast(1.14) sepia(.28) saturate(1.2)",badge:"晚礼服风",desc:"包间变晚宴，你变贵宾中的贵宾。"},
-{id:"school",name:"学院风",price:78,filter:"brightness(1.12) saturate(1.1) hue-rotate(6deg)",badge:"学院风 · 成年版",desc:"成年人的青春回忆杀，点到为止。"}
+{id:"uniform",name:"店内制服",price:0,filter:"none",badge:"",desc:"低领修身短裙，计时陪聊的经典款，腿先入镜。"},
+{id:"qipao",name:"旗袍风",price:68,filter:"saturate(1.35) contrast(1.08) sepia(.18)",badge:"旗袍风",desc:"高开衩旗袍，露肩收腰，走一步晃三晃。"},
+{id:"stewardess",name:"空姐风",price:88,filter:"hue-rotate(-14deg) saturate(1.25) brightness(1.05)",badge:"空姐风",desc:"修身制服短裙配丝袜。「先生，起飞前请系好安全带。」"},
+{id:"nurse",name:"护士风",price:88,filter:"brightness(1.14) saturate(.82) contrast(1.02)",badge:"护士风",desc:"粉白修身短裙配白丝。「别动，给你测测心跳。」"},
+{id:"maid",name:"女仆风",price:98,filter:"contrast(1.1) saturate(1.2) brightness(1.06)",badge:"女仆风",desc:"蕾丝围裙短裙配黑丝。「主人，茶还是……加钟？」"},
+{id:"sport",name:"运动风",price:58,filter:"saturate(1.45) brightness(1.07)",badge:"运动风",desc:"紧身短上衣露腰线，拉伸都带节奏。"},
+{id:"gown",name:"晚礼服风",price:128,filter:"brightness(1.1) contrast(1.14) sepia(.28) saturate(1.2)",badge:"晚礼服风",desc:"露背高开衩长裙，回头一眼，包间变晚宴。"},
+{id:"school",name:"学院风",price:78,filter:"brightness(1.12) saturate(1.1) hue-rotate(6deg)",badge:"学院风 · 成年版",desc:"成年版学院风，百褶短裙配黑丝，点到为止。"}
 ];
 
 /* ============ 隐藏菜单 92 / 95 / 98：行业暗号，每位技师态度不同 ============
@@ -2636,6 +2829,10 @@ function serviceTail(level){
       [me("喂？我在洗脚呢，正规的，马上就完事了。"),
        T(m.interrupt,{show:["tech","hero"],shot:"mid",tone:"serious"}),
        narr("电话挂断。两个人对视一眼，差点笑出声。刚才的氛围，碎了一地，又有点好笑。")].concat(after),"装正经"),
+    opt("让她出声圆场，装前台查房","临界派 · 查岗边缘试探",{bold:2,risk:3,favor:2,flag:"sheCovered",echo:"你让她出声圆场，她临场发挥得天衣无缝，刺激拉满。"},
+      [me("嘘……别出声，我看看是谁。",{tone:"whisper"}),
+       T(m.interrupt,{show:["tech","hero"],shot:"close",tone:"serious"}),
+       narr("电话挂断。两个人对视一眼，差点笑出声。刚才的氛围，碎了一地，又有点好笑。")].concat(after),"圆场"),
     opt("嘘——让她别出声","掩耳盗铃 · 刺激加倍",{bold:2,risk:3,flag:"hushedHer",echo:"你让她别出声，她憋着笑，肩膀直抖。"},
       [me("嘘……别出声，我看看是谁。",{tone:"whisper"}),
        narr("她立刻屏住呼吸，眼睛却弯成了月牙。手机震了三下，停了。她凑到你耳边，气声说——"),
@@ -2702,6 +2899,10 @@ function serviceNodes(level,price){
       [me("加钟。再来一个钟，今晚不赶时间。"),
        T(t.addClock,{show:["tech","hero"],shot:"mid",tone:"warm"}),
        narr("前台在门外应了一声，计时器重新开始走。有些话，刚才没说完；有些事，现在才敢继续。")].concat(tail),"加钟"),
+    opt("「你来掌控，我听你的。」","反撩派 · 她主导节奏",{favor:3,bold:2,flag:"sheLeads",echo:"你把节奏交给她，她挑眉笑了，掌控感拉满。"},
+      [me("继续……别停。",{tone:"whisper"}),
+       T(m.cont,{show:["tech","hero"],shot:"close",tone:"breathy"}),
+       T(m.proc2,{show:["tech","hero"],shot:"close",tone:"laugh"})].concat(tail),"她掌控"),
     opt("喊停，装正经","喊停派 · 说停就停",{nerve:2,favor:1,flag:"serviceStopped",echo:"你中途喊停，她立刻停下，还给你倒了水。"},
       [me("停、停一下。我……我还是正经按吧。"),
        T(m.stop,{show:["tech","hero"],shot:"mid",tone:"warm"}),
@@ -3858,8 +4059,19 @@ function charOf(who){
   return CHARS[who]||CHARS.narr;
 }
 let actorShowKey="";
+/* v13 可见性兜底：日常段/旁白/电话段没有 show 时，画面不许空——
+   她（或上次那位）的大图顶上，像她发来的消息头像大图；还没遇见
+   任何人时显示说话人/男主。 */
+function fallbackShow(speaker){
+  if(S&&S.tech) return ["tech"];
+  if(typeof MEM!=="undefined"&&MEM&&MEM.lastTech) return [MEM.lastTech];
+  if(speaker&&charOf(speaker).img) return [speaker];
+  return ["hero"];
+}
 function renderActors(show,speaker,shot){
   const wrap=$("actors");
+  if(!show&&!Object.keys(actorEls).length) show=fallbackShow(speaker);
+  if(show&&!show.some(who=>charOf(who).img)) show=fallbackShow(speaker);
   document.getElementById("stage").dataset.shot=shot||"";
   if(show){
     /* 同一组立绘不重建 DOM：避免图片反复解码闪烁与强制重排 */
@@ -3871,13 +4083,15 @@ function renderActors(show,speaker,shot){
       visible.forEach((who,i)=>{
         const c=charOf(who);
         const d=document.createElement("div");
-        const pos=visible.length===1?"center":
-          visible.length===2?(i===0?"left":"right"):
+        const pos=visible.length===1?"center solo":
+          visible.length===2?(i===0?"left pair":"right pair"):
           (i===0?"left trio":i===visible.length-1?"right trio":"mid trio");
-        const isTech = who==="tech";
-        d.className="actor "+pos+((isTech&&shot)?" shot-"+shot:"");
+        const isTech = who==="tech"||TECHS.some(x=>x.id===who);
+        d.className="actor "+pos+((who==="tech"&&shot)?" shot-"+shot:"");
+        if(isTech) d.style.zIndex="2";
         const badge = who==="tech" ? ((outfit().badge||outfit().name)+(S&&S.service&&!S.flags.serviceStopped?" · "+S.service+"项目":"")) : "";
         const imgSrc=(who==="tech"&&shot)?("assets/cg-"+S.tech+"-"+shot+".webp"):c.img;
+        /* 双人同屏时技师永远在前层，不被男主/NPC 盖住 */
         d.innerHTML='<span class="badge'+(badge?" show":"")+'">'+badge+'</span><img src="'+imgSrc+'" alt="'+c.name+'" decoding="async"'+
           (isTech?' style="filter:'+outfit().filter+'"':"")+'>';
         wrap.appendChild(d); actorEls[who]=d;
@@ -3958,9 +4172,9 @@ function ensureAudioCtx(){
 }
 /* 语气调制：台词的 tone 不只是标注——气声放慢压低、压低声音、慵懒拖长、
    紧张加快、笑意轻快、查岗瞬间正经，逐句作用到播放速率与音量上 */
-const TONE_RATE={whisper:{rate:.92,gain:.72},breathy:{rate:.94,gain:.82},low:{rate:.95,gain:.88},
-  lazy:{rate:.93,gain:.9},warm:{rate:.98,gain:.96},casual:{rate:1.02,gain:1},playful:{rate:1.06,gain:1},
-  laugh:{rate:1.05,gain:1},nervous:{rate:1.09,gain:.95},cold:{rate:.96,gain:.9},serious:{rate:1,gain:1}};
+const TONE_RATE={whisper:{rate:.87,gain:.6},breathy:{rate:.9,gain:.7},low:{rate:.92,gain:.78},
+  lazy:{rate:.89,gain:.8},warm:{rate:.97,gain:.95},casual:{rate:1.03,gain:1},playful:{rate:1.1,gain:1},
+  laugh:{rate:1.09,gain:1},nervous:{rate:1.14,gain:.92},cold:{rate:.93,gain:.84},serious:{rate:1,gain:1}};
 let currentTone=null;
 const toneOf=()=>TONE_RATE[currentTone]||{rate:1,gain:1};
 function applyVoiceVolume(){
@@ -4483,7 +4697,9 @@ function maybeAuto(){
 }
 function applyBg(node){
   const b=$("bg");
-  const next=node.img?("url("+node.img+")"):"";
+  let img=node.img;
+  if(img==="assets/cg-close.webp"&&S&&S.tech) img="assets/cg-"+S.tech+"-close.webp";
+  const next=img?("url("+img+")"):"";
   if(b.style.backgroundImage!==next&&next){
     b.classList.add("swap");
     setTimeout(()=>{ b.className=(node.mood||"")+" cg"; b.style.backgroundImage=next; },160);
@@ -4501,6 +4717,8 @@ function process(){
     if(node.t==="chapter"){
       S.chapter=node.no.replace(/ /g,""); updateHud(); stepCount++;
       $("chNo").textContent=node.no; $("chTitle").textContent=node.title; $("chSub").textContent=node.sub;
+      const chTech=(S&&S.tech)||(MEM&&MEM.lastTech)||null;
+      $("chapter").style.setProperty("--ch-img",chTech?("url(assets/"+chTech+".webp)"):"url(assets/poster.webp)");
       $("chapter").classList.add("show"); waiting="chapter";
       if(!speakLine("narr",node.no.replace(/ /g,"")+"。"+node.title,{kind:"chapter"})) maybeAuto();
       return;
@@ -4685,7 +4903,8 @@ function openOutfit(){
   const grid=$("outfitGrid"); grid.innerHTML="";
   OUTFITS.forEach(o=>{
     const b=document.createElement("button"); b.className="ocard"+(o.id==="uniform"?" sel":"");
-    b.innerHTML='<span class="on">'+o.name+'</span><span class="op">'+(o.price?"¥"+o.price:"免费")+"</span>"+
+    b.innerHTML='<img class="oc-ph" src="assets/outfit-'+o.id+'.webp" alt="" loading="lazy" decoding="async">'+
+      '<span class="on">'+o.name+'</span><span class="op">'+(o.price?"¥"+o.price:"免费")+"</span>"+
       '<span class="od">'+o.desc+"</span>";
     b.onclick=()=>{
       selOutfit=o.id;
@@ -4705,7 +4924,8 @@ function previewOutfit(){
     outfitPreviewId=selOutfit;
     pv.classList.remove("flash"); void pv.offsetWidth; pv.classList.add("flash");
   }
-  $("outfitImg").style.filter=o.filter;
+  $("outfitImg").src="assets/outfit-"+o.id+".webp";
+  $("outfitImg").style.filter="saturate(1.08)";
   $("outfitCapName").textContent=t.num+"号 "+t.name+" · "+o.name;
   $("outfitCapText").textContent=o.desc+(o.price?" 定制费 ¥"+o.price+"，结账时一并算。":"");
 }
@@ -5128,7 +5348,8 @@ function renderDetail(dir){
   const img=$("detailImg");
   img.src="assets/"+t.id+".webp"; img.alt=t.num+"号"+t.name+"立绘";
   const outfitObj=OUTFITS.find(o=>o.id===detailOutfit)||OUTFITS[0];
-  img.style.filter=outfitObj.filter==="none"?"":outfitObj.filter;
+  if(outfitObj.id!=="uniform") img.src="assets/outfit-"+outfitObj.id+".webp";
+  img.style.filter="saturate(1.08)";
   $("detailOutfitBadge").textContent=outfitObj.name+(outfitObj.price?" · ¥"+outfitObj.price:"");
   $("detailStageK").textContent="NO."+t.num+" · "+t.type+" · "+t.status;
   $("detailStageName").textContent=t.name;
@@ -5154,7 +5375,8 @@ function renderDetail(dir){
       detailOutfit=o.id;
       ow.querySelectorAll("button").forEach(x=>x.classList.remove("sel"));
       ob.classList.add("sel");
-      img.style.filter=o.filter==="none"?"":o.filter;
+      img.src=o.id==="uniform"?("assets/"+t.id+".webp"):("assets/outfit-"+o.id+".webp");
+      img.style.filter="saturate(1.08)";
       $("detailOutfitBadge").textContent=o.name+(o.price?" · ¥"+o.price:"");
       const st=$("detailStage");
       st.classList.remove("flash"); void st.offsetWidth; st.classList.add("flash");
