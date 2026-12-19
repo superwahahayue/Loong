@@ -28,12 +28,23 @@ button{touch-action:manipulation}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#08131a;color:var(--ink);font-family:var(--sans)}
 button{font-family:inherit;cursor:pointer}
 #stage{position:fixed;inset:0;overflow:hidden;height:100dvh}
-#bg{position:absolute;inset:0;background:url(assets/spa-bg.webp) center/cover no-repeat;transition:filter 1.2s}
+#bg{position:absolute;inset:0;background:url(assets/spa-bg.webp) center/cover no-repeat;transition:filter 1.2s,opacity .45s}
+#bg.swap{opacity:.25}
 #bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,12,16,.55),transparent 30%,transparent 55%,rgba(4,10,14,.78))}
 #bg.dim{filter:brightness(.55) saturate(.85)}
 #bg.warm{filter:brightness(.8) sepia(.25) saturate(1.15)}
 #bg.alert{filter:brightness(.6) hue-rotate(-25deg) saturate(1.3)}
 #bg.night{filter:brightness(.42) saturate(.8)}
+#bg.intimate{filter:brightness(.62) sepia(.32) saturate(1.25)}
+#bg.cg{background-size:cover;background-position:center}
+#stage[data-shot="mid"] #grade{box-shadow:inset 0 0 180px 60px rgba(0,0,0,.55)}
+#stage[data-shot="close"] #grade{box-shadow:inset 0 0 240px 110px rgba(0,0,0,.72)}
+.actor img{transition:transform 1.1s cubic-bezier(.2,.8,.25,1)}
+.actor.shot-mid img{transform:scale(1.06) translateY(2%)}
+.actor.shot-close img{transform:scale(1.12) translateY(4%)}
+.actor.shot-close .badge{top:16%}
+@media(max-width:640px){.actor.shot-mid img{transform:scale(1.18) translateY(6%)}
+.actor.shot-close img{transform:scale(1.45) translateY(13%)}}
 #actors{position:absolute;inset:0;pointer-events:none}
 .actor{position:absolute;bottom:19vh;height:min(72vh,640px);transition:transform .55s cubic-bezier(.2,.8,.25,1),opacity .55s,filter .35s;opacity:0;transform:translateY(24px)}
 .actor img{height:100%;display:block;
@@ -1114,6 +1125,48 @@ body.reduced .detail-card.swap-prev .detail-stage{animation:none}
   .detail-main{padding:18px 24px}
 }
 
+
+/* ===== 首页剧情入口：选今晚为什么来，不选技师 ===== */
+.story-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.story-card{--acc:#ff2e63;position:relative;text-align:left;color:var(--ink);border:none;cursor:pointer;
+  clip-path:var(--cut-sm);padding:12px 13px 11px;min-height:118px;
+  background:linear-gradient(165deg,rgba(28,52,62,.96),rgba(8,20,27,.96));
+  box-shadow:inset 0 3px 0 var(--acc),inset 0 0 0 1px rgba(246,238,221,.09);
+  transition:transform .16s,filter .16s,background .16s;touch-action:manipulation}
+.story-card:hover,.story-card:focus-visible{transform:translateY(-4px);filter:brightness(1.15)}
+.story-card.sel{background:linear-gradient(165deg,#f6eedd,rgba(246,238,221,.88));color:#14100a;
+  box-shadow:inset 0 4px 0 var(--acc),0 18px 38px rgba(0,0,0,.5)}
+.story-card .sc-no{font-size:10.5px;font-weight:800;letter-spacing:2.5px;color:var(--acc);filter:brightness(1.5)}
+.story-card.sel .sc-no{filter:none}
+.story-card .sc-t{display:block;font-family:var(--serif);font-size:19px;font-weight:900;letter-spacing:2px;margin:3px 0 4px;line-height:1.25}
+.story-card .sc-d{display:block;font-size:12px;line-height:1.65;color:var(--dim)}
+.story-card.sel .sc-d{color:#5c5142}
+.story-card .sc-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.story-card .sc-tags i{font-style:normal;font-size:10px;font-weight:700;letter-spacing:1px;padding:2px 7px;
+  clip-path:var(--cut-sm);background:rgba(246,238,221,.12)}
+.story-card.sel .sc-tags i{background:rgba(20,16,10,.1)}
+.story-card .sc-check{position:absolute;top:0;right:0;padding:3px 10px 4px;font-size:10.5px;font-weight:800;letter-spacing:1px;
+  color:#14100a;background:linear-gradient(90deg,var(--gold2),var(--gold));clip-path:polygon(8px 0,100% 0,100% 100%,0 100%);display:none}
+.story-card.sel .sc-check{display:block}
+.story-card.sel{padding-right:74px}
+.ep-card{padding:12px 15px;clip-path:var(--cut-sm);
+  background:linear-gradient(120deg,rgba(217,169,79,.16),rgba(246,238,221,.05) 70%);
+  box-shadow:inset 4px 0 0 var(--gold)}
+.ep-card .ep-t{font-family:var(--serif);font-size:21px;font-weight:900;letter-spacing:3px}
+.ep-card .ep-d{font-size:13px;line-height:1.75;color:#e9dcc0;margin-top:3px}
+.ep-card .ep-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ep-card .ep-meta span{font-size:11.5px;font-weight:700;letter-spacing:1px;padding:4px 10px;clip-path:var(--cut-sm);
+  background:rgba(246,238,221,.1)}
+.ep-card .ep-meta b{color:var(--gold2)}
+@media(max-width:900px){
+  .story-grid{grid-template-columns:1fr;gap:6px}
+  .story-card{min-height:0;padding:8px 12px 8px 14px}
+  .story-card .sc-t{font-size:16px;display:inline;margin:0 8px 0 4px}
+  .story-card .sc-d{display:inline;font-size:11.5px}
+  .story-card .sc-tags{display:none}
+  .ep-card{padding:9px 12px}.ep-card .ep-t{font-size:17px}.ep-card .ep-d{font-size:12px;line-height:1.6}
+}
+@media(max-height:540px){.story-card{min-height:0;padding:8px 11px}.story-card .sc-d{display:none}}
 </style>
 </head>
 <body>
@@ -1169,15 +1222,15 @@ body.reduced .detail-card.swap-prev .detail-stage{animation:none}
     <div class="title-kicker">MIDNIGHT SPA · NEON NOIR</div>
     <div class="hook">深夜十一点 · 死党说这家正规 · 她笑着问你——</div>
     <h1 data-text="加钟吗，哥">加钟吗，哥</h1>
-    <div class="sub">足 浴 S P A · 剧 情 选 择 · 八 位 技 师 · 七 种 结 局</div>
+    <div class="sub">三 条 故 事 线 · 五 次 续 节 · 遇 见 靠 缘 分</div>
     <div class="voice-preview">
-      <div class="vp-head"><b>今晚当班 · 八位技师</b><span>点卡片看详情 · 试听招牌句</span></div>
-      <div class="vp-row" id="vpRow"></div>
+      <div class="vp-head"><b id="storyHead">今晚为什么来？</b><span id="storyHeadSub">选故事线，不选技师 · 遇见谁看缘分</span></div>
+      <div id="storyPanel"></div>
     </div>
     <div class="menu">
       <button class="primary" id="btnStart" data-sub="START">开 始 上 钟</button>
       <button id="btnContinue" data-sub="CONTINUE" disabled>继 续 按 摩</button>
-      <button id="btnRoster" data-sub="ROSTER">技 师 阵 容</button>
+      <button id="btnRoster" data-sub="ROSTER">人 物 图 鉴</button>
       <button id="btnHow" data-sub="SYSTEM">玩 法 与 设 置</button>
     </div>
     </div>
@@ -1185,8 +1238,8 @@ body.reduced .detail-card.swap-prev .detail-stage{animation:none}
   </div>
 
   <div class="overlay" id="ovPick"><div class="inner">
-    <h2>选 技 师</h2>
-    <p class="lead" id="pickLead">前台把平板推到你面前：「哥，今天当班的都在这儿了，点钟还是排钟？」</p>
+    <h2>人 物 图 鉴</h2>
+    <p class="lead" id="pickLead">八位技师都在这儿了。图鉴只看详情与关系——今晚遇见谁，由故事说了算。</p>
     <div id="pickShow" aria-hidden="true">
       <img id="pickShowImg" src="assets/t88.webp" alt="" decoding="async">
       <div id="pickShowNum">88</div>
@@ -1194,7 +1247,7 @@ body.reduced .detail-card.swap-prev .detail-stage{animation:none}
     </div>
     <div id="techGrid"></div>
     <div id="pickBar">
-      <div class="info" id="pickInfo">先点一位看看她的牌子。</div>
+      <div class="info" id="pickInfo">点卡片看详情。想遇见谁，进店后看缘分。</div>
       <button class="big-btn" id="btnPickOk" disabled>就 她 了</button>
     </div>
   </div></div>
@@ -1251,7 +1304,7 @@ body.reduced .detail-card.swap-prev .detail-stage{animation:none}
         <div class="detail-sec"><h3>穿着预览 · 点一套看看</h3><div class="detail-outfits" id="detailOutfits"></div></div>
         <div class="detail-actions">
           <button class="ghost-btn" id="btnDetailVoice" type="button"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>试听招牌句</button>
-          <button class="big-btn" id="btnDetailPick" type="button">点她上钟</button>
+          <button class="big-btn" id="btnDetailPick" type="button">回 忆 · 关 闭</button>
         </div>
         <div class="detail-dots" id="detailDots"></div>
       </div>
@@ -1276,6 +1329,7 @@ const CHARS = {
   wife:{name:"老婆（电话）", img:null, voiceLabel:"老婆 · 查岗音"},
   police:{name:"警察同志", img:null, voiceLabel:"警察 · 威严"},
   neighbor:{name:"隔壁客人", img:null, voiceLabel:"隔壁 · 含糊"},
+  client:{name:"大客户 · 王总", img:"assets/manager.webp", voiceLabel:"王总 · 酒后豪爽"},
   narr:{name:"旁白", img:null, voiceLabel:"旁白 · 深夜电台"}
 };
 /* 八位技师真人感声线（预生成音频，见 assets/voice/） */
@@ -1443,12 +1497,600 @@ const OUTFITS = [
 {id:"school",name:"学院风",price:78,filter:"brightness(1.12) saturate(1.1) hue-rotate(6deg)",badge:"学院风 · 成年版",desc:"成年人的青春回忆杀，点到为止。"}
 ];
 
+/* ============ 隐藏菜单 92 / 95 / 98：行业暗号，每位技师态度不同 ============
+   92、95 是懂的都懂的隐藏服务暗号，98 是更高档彩蛋。过程靠氛围与对话推进，
+   全员成年、自愿、可随时喊停；账单只写「92项目 / 95项目」。 */
+const TECH_MENU = {
+t88:{attitude:"明码标价",menu:"both",p92:300,p95:600,p98:1200,drink:"温水",card:3000,small:1000,
+ hintLabel:"隐藏菜单 · 明码标价，看缘分",
+ hint:"哥，话聊到这儿了，我也不绕。店里有隐藏菜单，九二、九五，懂的都懂。你想听听，还是装没听见？",
+ reveal:"九二三百，九五六百，九八……那是另一个价。明码标价，不赊账，不拍照，想停随时喊停。选哪个？",
+ confirm:"规矩说清：计时照走，价钱照单，门我来锁。你点头，我才靠近。……点头了？好。",
+ dim:"灯调暗了。……别紧张，我又不吃人。音乐开着，外面听不见咱们说话。",
+ close:"靠这么近，心跳声都听得见。……哥，你耳朵又红了。放松，交给我。",
+ proc1:"呼吸放慢。……对，就这样。别盯着钟，钟走它的，你享受你的。",
+ proc2:"呵……紧张成这样，还装老手。……行了，闭眼。剩下的，我来把握节奏。",
+ flirt:"嘴还挺甜。……甜话留着事后说，现在，先把呼吸交给我。",
+ cont:"嗯，不停。……你倒是诚实。诚实的男人，我多照顾两分钟。",
+ stop:"停？……行，停。说停就停，这是规矩。你喘口气，我给你倒水。",
+ interrupt:"（瞬间正经）贵宾，肩颈这边我再帮您松松。……电话接完，咱们再说。",
+ after:"……好了。毛巾，擦擦汗。哥，今晚这单，账上只写九五项目。懂的都懂。",
+ bargain:"砍价？我的价，从来不砍。……不过你今晚表现不错，送你五分钟聊天，算我破例。",
+ refuse:"不做？……行，尊重你。能管住自己的男人，少见。来，肩颈我给你按透。"},
+t66:{attitude:"装不懂 · 只做92",menu:"shy92",p92:200,p95:0,p98:0,drink:"蜂蜜水",card:1000,small:500,
+ hintLabel:"隐藏菜单 · 她装不懂，别为难她",
+ hint:"哥……你一直看我，是不是有话想问呀？你问嘛，我、我听着呢。",
+ reveal:"九、九二？哥你怎么知道这个的……我、我只会九二，九五我不做的，你别为难我，好不好？",
+ confirm:"先说好哦，两百，计时照走。……你要是想停，就喊停，我立刻停。不许拍照，不许笑我。",
+ dim:"灯、灯我调暗一点点。门锁好了……哥，我有点紧张，你别一直盯着我看。",
+ close:"我靠过来了哦。……你的手别乱动，放在毯子上。对，这样我才不慌。",
+ proc1:"哥，你呼吸好快……慢一点嘛。你一紧张，我手都跟着抖了。",
+ proc2:"小声点，隔壁听得见的……你、你别笑，我脸都烫了。",
+ flirt:"哥你别夸我了，越夸我越紧张……不过，心里有点高兴是怎么回事。",
+ cont:"还、还要继续呀？……好吧。那你答应我，出去不许跟别人说是我。",
+ stop:"停？好、好的，我停。哥你是不是不舒服？我给你倒蜂蜜水，你缓一缓。",
+ interrupt:"（立刻坐直）贵宾，水温还合适吗？我给您添点热水。……吓死我了，哥。",
+ after:"呼……好了。哥，账单上写九二项目，你别在前台乱说哦。我、我去洗手了。",
+ bargain:"砍、砍价呀？两百已经很少了……那、那一百八，不能再少了，我还要交台费的。",
+ refuse:"不做啦？……嗯嗯，那我们就好好按脚。哥，你是个好人，我给你多按两分钟。"},
+t99:{attitude:"主动暗示 · 98彩蛋",menu:"both",p92:280,p95:550,p98:1000,drink:"柠檬水",card:5000,small:2000,
+ hintLabel:"隐藏菜单 · 她会主动暗示",
+ hint:"哥，聊了这么久，我交个底：九二、九五，我这儿都有。你要是胆子大，还有九八。怎么样，心动没？",
+ reveal:"九二两百八，九五五百五，九八一千整。别装了哥，你眼神早就出卖你了。点哪个，快说。",
+ confirm:"规矩：先付后享，计时照走，不许拍照，想停喊停。……都点头了？那我可就不客气了。",
+ dim:"灯关小，门锁好，音乐开大。……哥，接下来这段，出去可不许跟死党吹牛。",
+ close:"我凑过来了，闻见没，我新换的香水。……心跳这么快，平时没少想吧？",
+ proc1:"嘻嘻，哥你紧张得像个学生。放松点，节奏我带，你跟着呼吸就行。",
+ proc2:"别出声，隔壁李哥耳朵尖着呢。……你越忍，我越想逗你，怎么办？",
+ flirt:"哟，还会调情呢。……行，冲你这句，今晚我多卖力一点。",
+ cont:"不停？哥你胃口不小啊。……行，加钟的钱我可先记账上了哦。",
+ stop:"停？行行行，停。哥你这定力，我服。来，喝口柠檬水，降降火。",
+ interrupt:"（秒变正经）先生，头疗这边力度可以吗？……电话那头，可别露馅啊哥。",
+ after:"……呼，好了。账单写九五项目，前台问就说加了头疗。哥，今晚值不值？",
+ bargain:"砍价？哥，我这价全店最公道。……这样吧，九五给你抹个零，五百，够意思吧？",
+ refuse:"不做？切，没劲。……不过你拒绝的样子还挺帅，行，咱就正经按，憋死你。"},
+t77:{attitude:"坚决不做 · 只陪聊",menu:"none",p92:0,p95:0,p98:0,drink:"红枣茶",card:2000,small:1000,
+ hintLabel:"隐藏菜单 · 她坚决不做，只陪聊",
+ hint:"哥，姐跟你交个底：九二九五那些，姐不做。姐这儿，只有手法和聊天。你要是冲那个来的，姐给你换人。",
+ reveal:"姐靠手艺吃饭，腰杆直。隐藏菜单没有，隐藏的真心话倒有一堆。你听不听？",
+ confirm:"规矩姐先说：咱就正经按，正经聊。你累了就睡，姐守着你。行不行？",
+ dim:"灯姐调暗点，门不用锁，咱坦坦荡荡。音乐开着，你闭眼，听姐慢慢说。",
+ close:"姐坐近点，给你按肩。……看你这黑眼圈，今晚就别想那些有的没的了，好好歇歇。",
+ proc1:"呼吸放慢。肩松下来，心也就松下来了。……对，就这样，什么都别想。",
+ proc2:"你这人，心事重。有些话，跟老婆说不出口，跟姐说，姐听着，不评判。",
+ flirt:"哎哟，还跟姐调情呢。……嘴甜没用，姐吃软不吃撩。来，喝口红枣茶。",
+ cont:"继续按？行，姐这套肩颈还没按完呢。你躺好，姐慢慢给你松。",
+ stop:"停？好，停。是不是按疼了？姐给你倒杯茶，咱们聊聊天也一样。",
+ interrupt:"（坦然）贵宾，茶还热着呢。……电话接吧，姐不出声，咱这儿没什么见不得人的。",
+ after:"好了，肩颈松透了。账单干干净净，就写肩颈调理。哥，回家好好睡觉，听见没？",
+ bargain:"砍价？姐这价，十年没涨过。……你要是真困难，姐送你十分钟，不收钱。",
+ refuse:"这就对了。哥，姐没看错你。来，今晚姐陪你聊透，比什么九二九五都强。"},
+t55:{attitude:"东北直说",menu:"both",p92:200,p95:400,p98:0,drink:"大麦茶",card:1000,small:500,
+ hintLabel:"隐藏菜单 · 她直说，不绕弯",
+ hint:"哥，我大妮不绕弯子：九二、九五，咱这儿有。你想整哪个，直说。不好意思就当我没说，咱继续拔罐。",
+ reveal:"九二二百，九五四百，明码标价，童叟无欺。哥你选一个，选完咱就开整，墨迹啥呢。",
+ confirm:"规矩：计时照走，钱照付，不许拍照，想停你就吱声。都同意？那我锁门了啊。",
+ dim:"灯我调暗了，门锁上了，音乐开起来。哥，你别整那紧张兮兮的样儿，放松！",
+ close:"我靠过来了啊。……哎呀你这心跳，咚咚的，比我拔罐的火罐还响，哈哈。",
+ proc1:"呼吸，呼吸！别憋气，憋气对身体不好。……对喽，就这么喘，通透不？",
+ proc2:"小点声，隔壁能听见。……你笑啥，我也想笑。咱俩这整得跟地下工作似的。",
+ flirt:"哎呀哥你还会说甜话呢！……行，冲你这句，今晚我使出看家本事。",
+ cont:"不停？得嘞！哥你这体格行啊。咱继续，累了你就吱声，别硬撑。",
+ stop:"停？停停停，我立马停。哥你没事吧？来喝口大麦茶，缓缓，咱不整了。",
+ interrupt:"（大嗓门秒变正经）贵宾，拔罐这边我给您起罐啊。……哥，电话里可别说漏嘴。",
+ after:"完事！毛巾擦擦。账单写九五项目，前台问你就说加了刮痧。哥，通透不？",
+ bargain:"砍价？行，哥你爽快我也爽快，九五三百五，少五十。不能再少了，我还得交台费呢。",
+ refuse:"不整？得嘞，不整就不整。哥你有主意，我喜欢。来，咱把罐子拔完，照样通透。"},
+t33:{attitude:"撒娇加价",menu:"both",p92:250,p95:500,p98:0,drink:"菊花茶",card:2000,small:1000,
+ hintLabel:"隐藏菜单 · 她撒娇，还会加价",
+ hint:"哥，我跟你说个秘密嘛……店里有九二、九五，你想不想试一下下？想就说，不想我也不生气，哼。",
+ reveal:"九二两百五，九五五百。贵是贵了点嘛，但是我技术好噻。哥，你不会嫌贵吧？",
+ confirm:"规矩嘛：计时照走，不许拍照，想停就喊停。……你点头了？要得，那我锁门咯。",
+ dim:"灯调暗咯，门锁好咯，音乐开起。哥，你莫紧张，我又不得把你吃了。",
+ close:"我靠过来了哈。……你耳朵红了，哈哈。莫躲，躲啥子嘛，又不收费——哦，这个要收费。",
+ proc1:"呼吸慢点嘛。……对，就这样。哥你一紧张，我就想笑，你莫怪我哈。",
+ proc2:"小声点，隔壁听得到。……你越忍，我越想逗你。哥，你说我坏不坏嘛？",
+ flirt:"哎哟，嘴巴甜得很。……那今晚，我多给你采五分钟耳，巴适得板。",
+ cont:"还要继续呀？哥你好贪心哦。……要得，继续。不过下次来，你还得点我。",
+ stop:"停？要得，我停。哥你是不是累了？来喝口菊花茶，降降火，莫硬撑。",
+ interrupt:"（瞬间乖巧）贵宾，采耳这边我给您换个羽毛。……哥，电话头莫乱说哈。",
+ after:"呼，好了。账单写九五项目，你莫在前台喊出来哈。哥，巴适不巴适嘛？",
+ bargain:"砍价？哥你好坏哦，还跟我砍价。……这样嘛，九五四百五，再少我就要哭了，你舍得嘛？",
+ refuse:"不做呀？……哼，要得嘛。那我们就正经采耳，你莫后悔哦，我采耳也是一绝。"},
+t22:{attitude:"只做92 · 文艺",menu:"only92",p92:220,p95:0,p98:0,drink:"茉莉花茶",card:1500,small:800,
+ hintLabel:"隐藏菜单 · 只做92，95免谈",
+ hint:"哥，有些话，适合在灯暗的时候说。店里有九二，也有九五。我只做九二，九五……免谈。你想听听吗？",
+ reveal:"九二，两百二。九五我不做，不是价钱的问题，是我不想。……你尊重我，我就陪你把这段时光过好。",
+ confirm:"规矩：计时照走，不拍照，想停随时停。……你点头的样子，像翻开一本书的第一页。",
+ dim:"灯暗下来，月亮就进来了。门锁好了，音乐是肖邦。……哥，今晚的故事，从这里开始。",
+ close:"我靠得近了些。……你的呼吸乱了。没关系，诗的第一行，总是乱的。",
+ proc1:"慢一点呼吸。……对。时间在这里，流速不一样，你感觉到了吗？",
+ proc2:"别说话，听。隔壁在笑，楼下在吵，咱们这儿……安安静静的。多好。",
+ flirt:"你这句情话，我记进小说里了。……男主角今晚，表现不错。",
+ cont:"继续？好。这一章还没写完，我陪你写完它。",
+ stop:"停？好，停。有些章节，戛然而止也是一种美。……我给你倒杯茉莉花茶。",
+ interrupt:"（轻声正经）贵宾，头疗这边我再帮您按按。……电话接完，咱们把故事续上。",
+ after:"……好了。账单写九二项目，像一句暗号。哥，今晚这一页，我会记很久。",
+ bargain:"砍价？……两百，整数。不是让价，是我喜欢整数，像一首诗的韵脚。",
+ refuse:"不做？也好。有些相遇，止于聊天，反而更长久。来，我给你讲《边城》的结尾。"},
+t11:{attitude:"只做92 · 健身直爽",menu:"only92",p92:200,p95:0,p98:0,drink:"电解质水",card:2000,small:1000,
+ hintLabel:"隐藏菜单 · 只做92，95用拉伸代替",
+ hint:"哥，打开天窗说亮话：九二我做，九五我不做。九五那钱，你不如加个拉伸，效果比啥都强。考虑不？",
+ reveal:"九二两百，明码标价。九五免谈，我的规矩。……你点头，咱就开始；不点头，咱就拉伸。",
+ confirm:"规矩：计时照走，不拍照，想停喊停。……点头了？好，门我锁了，灯调暗。",
+ dim:"灯暗了，音乐开着。哥，先深呼吸三次，跟我做。……对，放松肌肉。",
+ close:"我靠过来了。……心率有点快啊哥，平时缺乏锻炼。今晚我帮你练练定力。",
+ proc1:"呼吸！别憋气！……对，就这样。节奏跟上，别掉队。",
+ proc2:"小点声，隔壁听得见。……你笑什么，严肃点，这是训练的一部分。",
+ flirt:"哟，还调情呢。心率都超标了哥。……行，冲你这句，多送你一组拉伸。",
+ cont:"继续？体能不错啊哥。……行，继续。累了就喊停，别逞强。",
+ stop:"停？好，停。立刻停。来，喝口电解质水，补充一下，咱改拉伸。",
+ interrupt:"（瞬间教练腔）贵宾，拉伸这边注意呼吸。……电话接吧哥，我数着拍子呢。",
+ after:"好了。账单写九二项目。哥，今晚的消耗，回去记得补蛋白，听见没？",
+ bargain:"砍价？两百是底价。……这样吧，送你一组肩颈拉伸，价值五十，够意思吧？",
+ refuse:"不做？行，尊重。来，咱把拉伸做完，你这体态，不练不行。"}
+};
+const menuOf = t => TECH_MENU[t.id];
+/* 唐果果报价句无对应配音文件，改用她已录的交底/规矩句，音色一致不串句 */
+const revealLine=(t,m,ctx)=> t.id==="t99" ? (ctx==="explain"?m.confirm:m.hint) : m.reveal;
+
+/* ============ 五次续节 · 每位技师的个人弧线（第2~5次） ============
+   greet 重逢开场 / event 本次个人事件 / deep 关系深化真心话 /
+   hook 告别钩子（下次的约定）/ proc 隐藏菜单过程里的专属耳语。
+   八个人八条线：开店、考证、美甲店、孩子、回老家、采耳店、小说、工作室。 */
+const TECH_ARC = {
+t88:{2:{greet:"……真来了。我还以为你上次那句『下次还点你』，是男人临走时的客套话。",
+  event:"今天我生日。店里没人记得，我也没打算提。……你倒是赶上了，算你运气好。",
+  deep:"开店的钱，还差最后一截。攒了十年，就差这一口气。你别用那种眼神看我，我不需要可怜。",
+  hook:"下次来，提前跟前台说一声。我把靠窗那间留给你——只留给你。",
+  proc:"第二次了，还紧张？……放松，节奏我带。你只要记得，这间房里，你不用装。"},
+ 3:{greet:"预钟给你留好了，靠窗那间。……别笑，我苏曼留钟，你是第一个。",
+  event:"有个老客户想包我一个月的钟，开价不低。我没答应。……原因你别问，问了我也不说。",
+  deep:"我这人，不信承诺，只信行动。你连着来三次，比说什么都强。",
+  hook:"下次……早点来。晚了，我可不保证还等你。",
+  proc:"默契这东西，装不出来。……你看，现在不用我提醒，你呼吸都慢下来了。"},
+ 4:{greet:"今晚店里不太平，你还敢来。……行，冲这个，我今晚不赶你走。",
+  event:"新店那边想挖我过去当店长，工资翻倍。经理还不知道。你说，我去，还是不去？",
+  deep:"我要是走了，这间包间、这个号，就都不是我的了。……你舍得吗？说实话。",
+  hook:"第五次来，我给你一个答案。去，还是留——到时候，你也得给我一个答案。",
+  proc:"门外脚步声近了。……别慌，看着我。就算天塌下来，你先把呼吸稳住。"},
+ 5:{greet:"第五次了。……我数着呢，每一次都数着。坐吧，今晚不赶时间。",
+  event:"店面看好了，合同就差签字。十年了，我终于要当自己的老板了。",
+  deep:"哥，我问你一句掏心窝的。你一次次来，到底是图手法，图暗号，还是图我这个人？",
+  hook:"不管今晚怎么选，这间包间，我都给你留着。……这是我苏曼的承诺，不打折。",
+  proc:"最后一次在这间房里这样靠近了。……别说话，记住这个温度。以后，想起来不许笑。"}},
+t66:{2:{greet:"哥！你真的又来了！我、我刚才还跟姐妹说，你肯定把我忘了呢。",
+  event:"哥，我护理证的书到了，厚厚一本。我白天看，晚上上钟，怕自己坚持不下来。",
+  deep:"护理证的书我买了，厚厚一本。白天看，晚上上钟。哥，我是不是很笨，学得好慢。",
+  hook:"下次你来，我给你带我老家的蜂蜜。……说好了哦，不许不来。",
+  proc:"哥，第二次了，我好像没那么紧张了。……你手别乱动哦，这样我就好。"},
+ 3:{greet:"哥，我给你留了位置，还热了蜂蜜水。……你看，我都记得你爱喝这个。",
+  event:"考试报名要交费了，好几千呢。我攒的钱……刚好够。交完，我就真没退路啦。",
+  deep:"我姐妹说，客人都是逢场作戏。可是哥，你来了三次了。……你不是逢场作戏，对不对？",
+  hook:"下次来，我把准考证给你看。……你得来，不来我就不给你看。",
+  proc:"嘘，小声点。……哥，你心跳还是好快。没关系，我陪你一起慢下来。"},
+ 4:{greet:"哥，今晚店里说要整改，我好怕。……你来了，我心里就踏实一点了。",
+  event:"经理说整改可能要裁人。我资历最浅，点钟率也不是最高。哥，我要是被裁了怎么办呀？",
+  deep:"我本来想着，考上护理证就走。可是现在……我有点舍不得这儿了。舍不得……算了，不说了。",
+  hook:"第五次你一定要来。我考得怎么样，留不留得下，都第一个告诉你。",
+  proc:"外面有人走来走去，我好紧张。……哥，你握一下我的手，就一下。我不怕了。"},
+ 5:{greet:"哥，第五次了！你看，我给你留的蜂蜜，还在呢。……我数着日子等你来的。",
+  event:"我考上啦！护理证，过了！医院那边也回信了。哥，我、我不知道该高兴还是该哭。",
+  deep:"哥，你跟我说实话。你一次次来点我，是因为我手法好，还是因为……你舍不得我？",
+  hook:"不管我去哪儿，你都是我第一个客人，也是……最重要的那个。这个不许变。",
+  proc:"哥，这次我不紧张了。……你闭上眼睛，我陪你把这段时间，过得慢慢的。"}},
+t99:{2:{greet:"哟，真回头了？我就说嘛，点过我唐果果的，十个有九个得回来。剩下那个，在充卡。",
+  event:"今天姐生日！本来想低调，结果你来了。行，蛋糕没有，头疗管够，陪我闹一晚。",
+  deep:"美甲店的选址我看好了，就在隔壁街。攒钱攒到现在，就差临门一脚。哥，你说我行不行？",
+  hook:"下次来提前报备，我把档期给你空出来。抢我钟的人，可排着队呢。",
+  proc:"第二次了哥，还装纯情呢？……行，我就喜欢你这口是心非的劲儿。"},
+ 3:{greet:"预钟留好了，靠窗，香薰都点上了。怎么样哥，姐这待遇，别人花钱都买不来。",
+  event:"有个客人天天给我刷礼物，想包我的钟。我没答应。……你猜为什么？猜对了有奖。",
+  deep:"我这人嘴上没正经，心里有数。谁是真心，谁是图新鲜，我一眼就看得出来。哥，你是真心那个。",
+  hook:"下次早点来。来晚了，我可就被别人抢走了，到时候你哭都没地方哭。",
+  proc:"默契养出来了啊哥。……不用我提醒，你就知道该放松了。孺子可教。"},
+ 4:{greet:"今晚临检，风声紧。你还敢来点我，哥，你这胆子，我服。",
+  event:"经理说整改，九八那条线可能要停。……停就停吧，我唐果果靠的又不只是暗号。",
+  deep:"新店挖我，条件开得挺好。我没点头。……这店里有我放不下的人，你说气人不气人。",
+  hook:"第五次来，姐给你个交代。走还是留，到时候咱俩把话说透。",
+  proc:"门外有脚步声。……嘘，看着我笑。越是这种时候，越不能慌，懂吗哥？"},
+ 5:{greet:"第五次了哥。姐我数着呢，一次没落。坐，今晚咱不赶时间，慢慢聊。",
+  event:"美甲店合同签了！下个月开业，名字就叫果果。哥，开业那天，你得来剪彩。",
+  deep:"问你个正经的。你五次都来找我，到底图啥？手法？暗号？还是……图我唐果果这个人？",
+  hook:"以后你来我店里，美甲免费，聊天也免费。……这话我只对你一个人说过。",
+  proc:"最后一次在这儿了。……哥，记住今晚。以后想我了，就去隔壁街找我。"}},
+t77:{2:{greet:"哎哟，真来了。姐还怕你上次是客套话呢。快坐，茶都给你泡好了。",
+  event:"孩子今天家长会，老师夸他懂事。姐回来路上哭了一场，是高兴的。",
+  deep:"姐离过婚，带个孩子，这话姐只跟你说过。靠手艺吃饭不丢人，姐就想把孩子供出来。",
+  hook:"下次来，姐给你炖点汤带来。外面的饭不养人，你这胃，得养。",
+  proc:"躺好，肩松下来。……对，就这样。姐在呢，什么都不用想。"},
+ 3:{greet:"位置给你留好了，茶也温着。你这人，姐是越看越顺眼。",
+  event:"孩子要上小学了，学区房愁死姐了。……不说这个了，你来了，姐就高兴。",
+  deep:"客人来来去去，姐见得多了。像你这样连着来、还听姐唠叨的，就你一个。",
+  hook:"下次来早点，姐给你按个全套的。……记住了啊，别让姐白等。",
+  proc:"呼吸慢下来。……心事都放下，今晚姐陪你把这一身的累，都卸了。"},
+ 4:{greet:"今晚店里整改，风声紧。你还来，姐心里热乎。快进来，别在门口站着。",
+  event:"经理说可能要裁人。姐年纪大了，怕的就是这个。孩子还小，姐不能没工作啊。",
+  deep:"姐这辈子，就想有个安稳。……你连着来四次了，姐把你当自家人，才跟你说这些。",
+  hook:"第五次你来，姐把结果告诉你。留得下留不下，姐都给你做顿好吃的。",
+  proc:"外面动静大，你别慌。姐给你按着肩呢，天塌下来，姐先顶着。"},
+ 5:{greet:"第五次了。姐给你泡了红枣茶，还是那个味儿。……你能来，姐就安心了。",
+  event:"孩子学校的事有着落了，姐的工作也保住了。哥，这一年，姐算是熬过来了。",
+  deep:"姐问你一句，你别嫌姐直。你一次次来，是图姐的手艺，还是图这儿有个能说真心话的人？",
+  hook:"以后不管你来不来，姐这儿的茶，永远给你温着。这话，姐说到做到。",
+  proc:"闭上眼睛，好好歇着。……姐陪你把这段时间，过得踏踏实实的。"}},
+t55:{2:{greet:"哎呀哥！真来了！我还寻思你上次是跟我客套呢，哈哈，快躺下！",
+  event:"今儿我生日！我妈从老家寄了冻梨，哥你尝尝，咱东北的，甜！",
+  deep:"我想在老家开个足疗店，把我妈接过来享福。攒钱呢，一分一分攒。哥，你说我能行不？",
+  hook:"下次来我给你留罐子，新的！咱东北人办事，就讲究个实在，说到做到！",
+  proc:"哥，第二次了，还紧张啥！放松，交给我大妮，保你通透！"},
+ 3:{greet:"位置给你留好了，罐子都热上了！哥，你这回头客，我大妮认了！",
+  event:"有个东北老乡客人，非要包我的钟。我没答应。……为啥？因为我这钟，得给你留着啊！",
+  deep:"我大妮说话直：客人我见多了，像你这样连着来三次的，就你一个。你不一样！",
+  hook:"下次早点来啊！来晚了罐子凉了，我可不管，哈哈！",
+  proc:"呼吸！对喽，就这么喘。默契这玩意儿，咱俩算是养出来了，哈哈！"},
+ 4:{greet:"今晚临检，风声紧！哥你还敢来，够意思！快进来，别在走廊晃悠！",
+  event:"经理说整改，可能要调人去新店。我大妮要是走了，这罐子谁给你拔啊？",
+  deep:"说实话哥，我有点舍不得这儿。舍不得这店，更舍不得……你这个人。哎呀我说啥呢！",
+  hook:"第五次你必须来！我走不走，到时候给你个准话。咱东北人，不整虚的！",
+  proc:"门外有人！……哥别慌，看我大妮的。咱正经拔罐，怕啥！"},
+ 5:{greet:"第五次了哥！我数着呢，一次没差！快躺下，今晚咱好好唠唠！",
+  event:"老家的店面看好了，就差签合同。我妈高兴坏了，说我出息了。哥，我这心里，酸酸的。",
+  deep:"哥我问你，你五次都来找我，图啥？图我大妮力道大，还是图我这人实在？说实话！",
+  hook:"以后你去东北，提我大妮的名字，足疗免费！这话我撂这儿了！",
+  proc:"最后一次在这儿给你整了。……哥，记住这通透劲儿。以后想我了，就想想这罐子。"}},
+t33:{2:{greet:"哎哟哥，真来了嘛！我还以为你上次是哄我开心的呢，快躺好噻。",
+  event:"今天我生日嘛，本来想低调的。哥你来了，那就陪我吃火锅——哦不，陪我摆龙门阵嘛。",
+  deep:"我想回成都开个采耳店，名字都想好了。攒钱攒得好辛苦嘛，哥你说我行不行嘛？",
+  hook:"下次来提前跟我说，我给你留位置。莫去点别个，别个没得我采得巴适。",
+  proc:"哥，第二次了，还紧张啥子嘛。放松，我下手有分寸得很。"},
+ 3:{greet:"位置给你留好了，菊花茶也泡上了。哥，你看我对你好不嘛？",
+  event:"有个川渝客人天天来点我，还想包钟。我没答应。……你猜为啥子嘛，猜对有奖哦。",
+  deep:"我这人嘴巴毒，心里有数。哪个是真心，哪个是图新鲜，我看得清清楚楚。哥，你是真心那个。",
+  hook:"下次早点来嘛。来晚了，我就被别个抢走了，你莫后悔哦。",
+  proc:"默契养出来了嘛。……不用我提醒，你就晓得放松了。巴适得板。"},
+ 4:{greet:"今晚临检，风声紧得很。哥你还敢来，胆子大哦。快进来，莫在门口站到。",
+  event:"经理说整改，可能要调我去新店。我小椒要是走了，哪个给你采耳嘛？",
+  deep:"说真的，我有点舍不得这儿。舍不得这店，更舍不得……哎呀，我说啥子嘛，脸都红了。",
+  hook:"第五次你一定要来。我走不走，到时候给你个准话。莫放我鸽子哈。",
+  proc:"门外有脚步声。……嘘，看着我笑。越是这种时候，越不能慌，晓得不嘛？"},
+ 5:{greet:"第五次了哥。我数着呢，一次都没落。坐嘛，今晚我们慢慢摆。",
+  event:"成都的店面签下来了，下个月开业。哥，我要回成都当老板娘了，你高兴不嘛？",
+  deep:"哥我问你，你五次都来找我，图啥子嘛？图我采耳巴适，还是图我这个人？说实话哈。",
+  hook:"以后你去成都，提我小椒的名字，采耳免费。这话我只对你一个人说过哦。",
+  proc:"最后一次在这儿了。……哥，记住今晚。以后想我了，就来成都找我嘛。"}},
+t22:{2:{greet:"你来了。我在小说里写到第二章，主角推开门——没想到，现实比小说还准时。",
+  event:"我新写了一章，写雨夜里重逢的两个人。……你来了，素材就齐了。",
+  deep:"我在写一本小说，写这间足疗店，写一个总在深夜来的男人。男主角……你猜是谁。",
+  hook:"下次来，我把新写的那章读给你听。只读给你一个人听。",
+  proc:"慢一点呼吸。……第二章的节奏，总是比第一章更让人心动。"},
+ 3:{greet:"靠窗的位置给你留好了，月亮也刚好升起来。你看，连月亮都记得你。",
+  event:"有个出版社的客人，想看我的稿子，还想包我的钟。我拒绝了。……我的故事，只讲给一个人听。",
+  deep:"客人来来去去，像书页翻过。只有你这一页，我舍不得合上。",
+  hook:"下次早点来。故事写到关键处了，我想第一个讲给你听。",
+  proc:"不用说话，听。……默契就是这样，不用提醒，呼吸就同频了。"},
+ 4:{greet:"今晚店里整改，风声紧。你还来……这一章，写得比我想象的还要勇敢。",
+  event:"经理说，这间靠窗的包间可能要拆掉改仓库。我的月亮，我的故事，都在这间房里。",
+  deep:"如果我走了，这本小说就烂尾了。……你舍得吗？我问的是故事，也是我。",
+  hook:"第五次来，我把结局读给你听。去还是留，到时候我们一起决定。",
+  proc:"门外脚步声近了。……别慌，看着我。这一页，我们慢慢翻。"},
+ 5:{greet:"第五次了。小说写到最后一章，男主角推开门，女主角在等他。……你来了。",
+  event:"稿子过审了，下个月出版。书名就叫《加钟吗，哥》。哥，你是男主角，跑不掉了。",
+  deep:"我问你，你五次都来，是图我的头疗，图暗号，还是图……把这个故事听完？",
+  hook:"以后不管你在哪儿，翻开这本书，你都能找到我。这是作家给你的承诺。",
+  proc:"最后一章了。……闭上眼睛，记住这个温度。故事会结束，温度不会。"}},
+t11:{2:{greet:"哥，真来了！我就说嘛，练过一次的人，都会回来练第二次。躺好，热身开始。",
+  event:"哥，你上次的恢复计划我做好了。今晚按计划来，不许偷懒。",
+  deep:"我想开个运动康复工作室，攒钱呢。带学员、按客人，我这手艺，不能浪费了。",
+  hook:"下次来，我给你制定恢复计划。说好了啊，不许偷懒，不许不来。",
+  proc:"呼吸！别憋气！第二次了哥，定力比上次强多了，继续保持。"},
+ 3:{greet:"位置给你留好了，电解质水也备上了。哥，你这体态，比第一次来强多了。",
+  event:"健身房老板想挖我回去当教练，开价不低。我没答应。……我这儿还有个学员没带出来呢。",
+  deep:"学员我带过很多，能坚持连着来三次的，就你一个。哥，你这毅力，我服。",
+  hook:"下次早点来，训练计划都给你排好了。迟到加练，听见没？",
+  proc:"节奏跟上，别掉队。……默契养出来了，呼吸都不用我数拍子了。"},
+ 4:{greet:"今晚临检，风声紧。哥你还敢来，体能和胆量都在线。快进来，热身。",
+  event:"经理说整改，可能要调人。新店那边也想要我。哥，我要是走了，你这腰谁给你拉伸？",
+  deep:"说实话，我有点舍不得这儿。舍不得这店，更舍不得你这个……学员。哎，我说啥呢。",
+  hook:"第五次你必须来。我走不走，到时候给你准话。训练不能半途而废，听见没？",
+  proc:"门外有脚步声。……稳住呼吸，看着我。越是这种时候，核心越要收紧。"},
+ 5:{greet:"第五次了哥！从第一次腰都直不起来，到现在，你进步太大了。躺好，今晚不赶时间。",
+  event:"工作室合同签了，下个月开业。哥，你是我的第一个学员，也是第一个客人。",
+  deep:"问你个正经的。你五次都来找我，图拉伸，图暗号，还是图我高燃这个人？说实话。",
+  hook:"以后你来我工作室，恢复训练免费。这话我只对你一个人说过，记住了。",
+  proc:"最后一次在这儿了。……记住这个节奏。以后想我了，就来工作室找我。"}}
+};
+const arcOf = t => TECH_ARC[t.id] || {};
+const arcVisit = (t,n) => (TECH_ARC[t.id]||{})[Math.min(5,Math.max(2,n))] || {};
+/* 个人弧线按「点她的次数」推进：专一走完整弧线；换人后重逢只到回头客阶段，
+   新关系从头培养，不套用第五次台词。 */
+const arcStage=(t,n)=>{ const c=visitsWith(t.id); if(c===0) return 0; return c>=n-1?Math.min(5,n):2; };
+const VN = () => (S && S.visitNo) || 1;
+const ledgerOf = mem => (mem && Array.isArray(mem.ledger)) ? mem.ledger : [];
+const visitsWith = (id,mem) => ledgerOf(mem||scriptMem||MEM).filter(x=>x.techId===id).length;
+const lastVisitEntry = mem => { const l=ledgerOf(mem||scriptMem||MEM); return l.length?l[l.length-1]:null; };
+function relationStage(id,mem){
+  const n=visitsWith(id,mem);
+  const fav=ledgerOf(mem||scriptMem||MEM).filter(x=>x.techId===id).reduce((a,x)=>a+(x.favor||0),0);
+  if(n>=4||fav>=60) return "专属默契";
+  if(n>=3||fav>=40) return "熟客知己";
+  if(n>=2||fav>=22) return "回头客";
+  if(n>=1) return "初见之后";
+  return "还没点过她";
+}
+const VISIT_META = {
+ 1:{title:"初见",hook:"她说，下次来提前打招呼，她给你留位置。第二次到店，剧情就不一样了。"},
+ 2:{title:"回头客 · 雨夜生日",hook:"雨还没停，她把伞塞给你：下次来，别淋雨。第三次，她会给你预钟。"},
+ 3:{title:"熟客 · 预钟与抢钟",hook:"她压低声音：店里可能要整改，下次来，我有话跟你说。第四次，是危机夜。"},
+ 4:{title:"危机夜 · 临检整改",hook:"第五次，她会给你一个答案——去，还是留。到时候，你也得做个抉择。"},
+ 5:{title:"抉择夜",hook:"五次的故事到这里告一段落。以后再来，就是自由续来，每次都有新事件。"},
+ 6:{title:"自由续来",hook:"老客户的夜晚还在继续，下次来，又是新故事。"}};
+const visitMeta = n => VISIT_META[Math.min(6,n)] || VISIT_META[6];
+/* ============ 故事线入口：选今晚为什么来，不选技师 ============
+   遇见谁由剧情选择（听推荐/排钟/死党替点/走错包间/她敲门/预钟）+ 权重随机决定：
+   故事线池子不同、上次那位与专属更易出现、换人会吃醋，有些人一局遇不到。 */
+const STORIES={
+ friend:{name:"死党带路局",acc:"#ff2e63",desc:"被大炮拖来，起哄、隔壁包间、老司机教学，热闹拉满。",
+   tags:["起哄","录视频风险","梗最密"]},
+ client:{name:"应酬陪客户局",acc:"#d9a94f",desc:"陪大客户王总，装正经收拾烂摊子，发票报销全是雷。",
+   tags:["装正经","报销账单","客户先起飞"]},
+ solo:{name:"深夜加班养生局",acc:"#19c2b8",desc:"一个人，颈椎报警，真想按摩。慢热，暗号解锁得晚。",
+   tags:["慢热","真养生","走心"]},
+ birthday:{name:"死党生日包场",acc:"#ff8fb5",desc:"大炮生日包场，群像修罗场，谁都想抢你的钟。",
+   tags:["群像","修罗场","起哄"]}};
+const storyName=id=>(STORIES[id]||STORIES.friend).name;
+const MEET_LABEL={recommend:"听前台推荐",queue:"排钟随缘",friendPick:"死党替你点",
+  wrongRoom:"走错包间",knock:"她主动敲门",prebook:"预钟等你",clientFirst:"客户先选你收尾",
+  switch:"换个口味"};
+const STORY_POOL={
+ friend:{t99:3,t55:2.6,t33:2.4,t88:2.2,t66:1.6,t11:1.6,t77:1.2,t22:1},
+ birthday:{t99:3.2,t33:2.6,t55:2.6,t66:2,t88:1.8,t11:1.5,t77:1.1,t22:.9},
+ client:{t88:3,t77:2.6,t22:2.2,t66:2,t99:1.6,t11:1.3,t33:1.1,t55:.9},
+ solo:{t77:3,t22:2.6,t66:2.4,t11:2,t88:1.5,t33:1.2,t55:1,t99:.8}};
+let selectedStory="friend";
+function assignEncounter(method){
+  if(S.tech) return tech();
+  const mem=scriptMem||MEM, lastId=mem.lastTech;
+  let pick=null;
+  if((method==="prebook")&&lastId) pick=TECHS.find(t=>t.id===lastId);
+  if(!pick){
+    const pool=STORY_POOL[S.story]||STORY_POOL.friend;
+    const weighted=TECHS.map(t=>{
+      let w=pool[t.id]||1;
+      if(t.status==="上钟中") w*=.55;
+      if(t.status==="休息中") w*=.4;
+      if(method==="queue") w=1+(t.status==="空闲"?.3:0);
+      if(method==="friendPick"&&["t99","t33","t55"].includes(t.id)) w*=1.7;
+      if(method==="clientFirst"&&["t88","t77","t66"].includes(t.id)) w*=1.5;
+      if(method==="wrongRoom") w*=t.status==="空闲"?1.2:.7;
+      if(lastId&&t.id===lastId){
+        if(method==="switch"||S.flags.switched) w=0;
+        else if(method==="knock") w*=4;
+        else if(method==="recommend") w*=2.4;
+        else w*=1.8;
+      }
+      if(mem.boundTech&&t.id===mem.boundTech&&method!=="switch"&&!S.flags.switched) w*=2.2;
+      w*=1+visitsWith(t.id,mem)*.35;
+      return {t,w};
+    }).filter(x=>x.w>0);
+    let total=weighted.reduce((a,x)=>a+x.w,0), r=Math.random()*total;
+    pick=weighted[weighted.length-1].t;
+    for(const x of weighted){ r-=x.w; if(r<=0){ pick=x.t; break; } }
+  }
+  S.tech=pick.id; selTech=pick.id; S.meetHow=method||S.meetHow||"queue";
+  if(lastId&&pick.id===lastId) S.flags.sameTech=true;
+  if(lastId&&pick.id!==lastId) S.flags.switched=true;
+  if(S.meetHow==="queue") S.flags.queueRandom=true;
+  MEM.lastTech=pick.id; persistAll(); refreshTitleNote();
+  addMeme("遇见 · "+(MEET_LABEL[S.meetHow]||"缘分")+" · "+pick.num+"号"+pick.name);
+  S.echoes.push("今晚你"+(MEET_LABEL[S.meetHow]||"随缘")+"，遇见了"+pick.num+"号"+pick.name+"（"+pick.type+"）。");
+  updateHud();
+  return pick;
+}
+function encounterReveal(method){
+  const t=tech(); const L=[]; const known=visitsWith(t.id)>0;
+  const how={
+   recommend:"前台把平板一收，笑着领你往里走：「哥，我给你安排的这位，手法口碑都好，你就放心吧。」",
+   queue:"排钟的铃声响了。走廊那头，脚步声由远及近——轮到谁，就是谁。",
+   friendPick:"大炮抢过平板一通操作，嘴里念念有词：「听我的，这位，绝了。」前台憋着笑去喊人了。",
+   wrongRoom:"你推开包间门，愣住了——里面已经有人了。她抬起头，你俩四目相对。",
+   knock:"你刚坐下，包间门被轻轻敲了三下。门开一条缝，她探进头来。",
+   prebook:"靠窗的包间，茶已经温好了，香薰点着。她给你留的位置，一点没变。",
+   clientFirst:"王总那边安顿好了，经理凑过来：「哥，客户满意了，轮到您了。这位，我特意给您留的。」",
+   switch:"前台意味深长地笑了笑，领你往另一间包间走。走廊那头，好像有人看了你一眼。"};
+  L.push(narr(how[method]||how.queue));
+  if(t.status==="上钟中") L.push(narr("她刚下钟，额头还有汗，笑着说让你久等了。好饭不怕晚，好技师不怕等。"));
+  if(t.status==="休息中") L.push(narr("她今天本来休息，听说有客人，刚从宿舍过来。面子够大，缘分也够。"));
+  if(S.flags.switched&&(scriptMem&&scriptMem.lastTech)&&scriptMem.lastTech!==t.id){
+    const lt=TECHS.find(x=>x.id===scriptMem.lastTech);
+    if(lt){ L.push(narr("走廊那头，"+lt.num+"号"+lt.name+"正好路过，看了你一眼，什么也没说。"));
+      L.push(narr("那一眼，比说什么都响。换人的代价，今晚慢慢算。")); }
+  }
+  L.push(T(known?t.quote:t.cold,{show:["tech","hero"]}));
+  return L;
+}
+function encounterOpt(label,sub,method,fx,scene){
+  return opt(label,sub,Object.assign({meetHow:method},fx||{}),
+    (scene||[]).concat([gen(()=>{ assignEncounter(method); return encounterReveal(method); })]),
+    MEET_LABEL[method]||"缘分");
+}
+function encounterChoice(n,story){
+  const lastT=(scriptMem&&scriptMem.lastTech)?TECHS.find(t=>t.id===scriptMem.lastTech):null;
+  if(n<=1&&!lastT){
+    if(story==="client") return choice("王总进包间了，经理问你：哥，您这边怎么安排？",[
+      encounterOpt("「你看着安排，体面点。」","听前台推荐 · 应酬局的体面","recommend",{nerve:1},
+        [me("你看着安排吧，体面点，别整花里胡哨的。"),
+         say("manager","懂了哥。手法好、话不多、懂分寸的，我给您留着呢。",{show:["manager","hero"]})]),
+      encounterOpt("「排钟吧，低调。」","排钟随缘 · 不留把柄","queue",{nerve:1},
+        [me("排钟吧，低调点，轮到谁是谁。"),
+         say("front","好嘞哥，排钟不留记录，懂的都懂。",{show:["front","hero"]})]),
+      encounterOpt("去看看王总，结果走错包间","走错包间 · 命运的玩笑","wrongRoom",{bold:1,risk:1},
+        [narr("你不放心王总，起身去看看。走廊灯光昏暗，包间号看花了眼。"),
+         me("王总，您这边……哎？")]),
+      encounterOpt("坐着等，客户先选你收尾","客户先选 · 你收拾烂摊子","clientFirst",{nerve:1},
+        [narr("你坐在大厅沙发上，听着王总包间里传来的笑声，默默喝了口茶。"),
+         me("先把客户伺候好，我的腰……再等等。")])
+    ]);
+    if(story==="solo") return choice("前台问你手法偏好，今晚这钟怎么安排？",[
+      encounterOpt("「手法好的，肩颈是重点。」","听前台推荐 · 真养生","recommend",{nerve:1},
+        [me("手法好的就行，我这肩颈，重点照顾一下。"),
+         say("front","哥您这要求实在。我给您安排个手法口碑最好的，包您松快。",{show:["front","hero"]})]),
+      encounterOpt("「排钟吧，随缘。」","排钟随缘 · 一个人的夜晚","queue",{nerve:1},
+        [me("排钟吧，随缘。一个人来，不挑。"),
+         say("front","随缘好啊哥，今晚排到谁，都是缘分。",{show:["front","hero"]})]),
+      encounterOpt("先去包间躺着等","她主动敲门 · 缘分上门","knock",{favor:1},
+        [narr("你换好衣服躺下，闭着眼，颈椎咔咔作响。门外，脚步声停住了。")]),
+      encounterOpt("找洗手间，走错包间","走错包间 · 尴尬开场","wrongRoom",{bold:1},
+        [narr("你起身找洗手间，推开一扇门——") ,
+         me("不好意思，我找洗手间，走错了……")])
+    ]);
+    return choice("大炮在旁边起哄，今晚遇见谁，你说了算吗？",[
+      encounterOpt("让大炮替你点","死党替点 · 他比你还懂","friendPick",{bold:1},
+        [me("你点吧，你老客户，你懂。"),
+         say("friend","这就对了！哥你就瞧好吧，我给你点的，包你满意！",{show:["friend","hero"]})]),
+      encounterOpt("听前台推荐","前台推荐 · 口碑款","recommend",{nerve:1},
+        [me("前台，推荐一位手法好的吧。"),
+         say("front","哥您放心，我推荐的，点钟率都高，手法没得挑。",{show:["front","hero"]})]),
+      encounterOpt("排钟随缘","交给命运 · 轮到谁是谁","queue",{nerve:1},
+        [me("排钟吧，轮到谁是谁，随缘。"),
+         say("front","随缘好啊。哥，我这就给您排，排到谁是谁，可不许反悔。",{show:["front","hero"]})]),
+      encounterOpt("自己去包间等，走错了门","走错包间 · 命运的玩笑","wrongRoom",{bold:1,risk:1},
+        [narr("你跟着服务员往里走，一个没留神，推错了包间门。"),
+         say("friend","哥！那间不是你的！……哎，好像也行？",{show:["friend","hero"]})])
+    ]);
+  }
+  if(n<=1&&lastT) return choice("前台笑盈盈地看着你，今晚遇见谁？",[
+    encounterOpt("去她留的位置，还是"+lastT.num+"号","预钟等你 · 老客户默契","prebook",{favor:2},
+      [me("还是她吧，不用挑了。"),
+       say("front","好嘞！我就知道。哥您先坐，她听见是您，肯定高兴。",{show:["front","hero"]})]),
+    encounterOpt("听推荐，换一位试试","换个口味 · 吃醋预警","switch",{bold:1},
+      [me("今天……换一位试试吧。"),
+       say("front","哦——换一位。行，哥您慢慢挑。就是她那边，我可不替您瞒着啊。",{show:["front","hero"]}),
+       narr("你后背一凉。还没进包间，修罗场已经预热了。")]),
+    encounterOpt("排钟吧，轮到谁是谁","排钟随缘 · 交给命运","queue",{nerve:1},
+      [me("排钟吧，轮到谁是谁，随缘。"),
+       say("front","随缘好啊。哥，我这就给您排，排到谁是谁，可不许反悔。",{show:["front","hero"]})]),
+    encounterOpt("在包间等，她敲门找你","她主动敲门 · 她记得你","knock",{favor:2},
+      [narr("你先去包间坐下。没过一会儿，门被轻轻敲了三下。")])
+  ]);
+  if(n===2) return choice("雨夜回头客，前台收起伞等你一句话",[
+    encounterOpt("去她留的靠窗间","预钟等你 · 她记得你","prebook",{favor:2},
+      [me("还是她留的那间吧。"),
+       say("front","我就知道。哥，她听见你来，脚步都快了。",{show:["front","hero"]})]),
+    encounterOpt("她被抢钟了，先排钟","排钟随缘 · 抢钟风波","queue",{nerve:1},
+      [narr("走廊里有点吵——有个老客户非要抢她的钟，经理在中间打圆场。"),
+       say("front","哥对不住，她那边有点情况。要不先排钟？排到谁是谁。",{show:["front","hero"]}),
+       me("行吧，排钟。别为难她。")]),
+    encounterOpt("听推荐，换个口味","换个口味 · 吃醋预警","switch",{bold:1},
+      [me("今天……听你推荐，换个口味试试。"),
+       say("front","哦——换口味。行，我给您安排。就是她那边，我可不替您瞒着啊。",{show:["front","hero"]})]),
+    encounterOpt("自己去包间，走错门","走错包间 · 雨夜乌龙","wrongRoom",{bold:1},
+      [narr("你熟门熟路往里走，雨水迷了眼，推错了包间门。")])
+  ]);
+  if(n===3) return choice("熟客之夜，包间都热闹起来了，你往哪儿走？",[
+    encounterOpt("预钟留好了，去靠窗间","预钟等你 · 熟客待遇","prebook",{favor:2},
+      [me("靠窗那间，老样子。"),
+       say("front","茶都给您温好了，她亲自交代的。",{show:["front","hero"]})]),
+    encounterOpt(story==="client"?"客户点名要上次那位":"让大炮起哄替你点",
+      story==="client"?"客户先选 · 点名上次那位":"死党替点 · 生日起哄",
+      story==="client"?"clientFirst":"friendPick",{bold:1},
+      story==="client"
+        ?[say("client","上次那位手法不错，就她了！你也别换，咱俩一人一间。",{show:["client","hero"]}),
+          me("王总您说了算……我这边，也照旧吧。")]
+        :[say("friend","寿星说了算！哥，今晚我给你点，保证热闹！",{show:["friend","hero"]}),
+          me("你过生日，你最大。点吧点吧。")]),
+    encounterOpt("排钟，避开修罗场","排钟随缘 · 低调保命","queue",{nerve:1},
+      [me("今晚人多，排钟吧，低调点。"),
+       say("front","哥您是懂保命的。排钟，轮到谁是谁。",{show:["front","hero"]})]),
+    encounterOpt("在走廊等，她敲门拉你走","她主动敲门 · 当众抢人","knock",{favor:2,bold:1},
+      [narr("你在走廊里站着，包间门开了一条缝，一只手伸出来，冲你勾了勾。")])
+  ]);
+  if(n===4) return choice("风声紧的危机夜，今晚这钟怎么走？",[
+    encounterOpt("她敲门提醒你，躲进包间","她主动敲门 · 风声预警","knock",{favor:2},
+      [narr("包间门被急促地敲了三下。她探进头，压低声音。"),
+       me("怎么了？风声这么紧？")]),
+    encounterOpt("前台低调安排","听前台推荐 · 低调行事","recommend",{nerve:1},
+      [say("front","哥，今晚低调点，我给您安排个稳当的，靠里那间。",{show:["front","hero"]}),
+       me("行，听你的，低调。")]),
+    encounterOpt("排钟避风头","排钟随缘 · 不留痕迹","queue",{nerve:1},
+      [me("排钟吧，今晚不点名，避避风头。"),
+       say("front","懂了哥，排钟最稳妥。",{show:["front","hero"]})]),
+    encounterOpt("走错包间，躲临检","走错包间 · 慌不择路","wrongRoom",{bold:1,risk:1},
+      [narr("走廊里脚步声急促，你慌不择路，推开最近的一扇包间门闪了进去。")])
+  ]);
+  if(n===5) return choice("抉择夜，她在靠窗间等你——你去吗？",[
+    encounterOpt("去靠窗间，她等你","预钟等你 · 五次的答案","prebook",{favor:2},
+      [me("去。她等我，我知道。"),
+       say("front","哥，她今晚把最好的茶都拿出来了。去吧。",{show:["front","hero"]})]),
+    encounterOpt("最后一次，排钟随缘","排钟随缘 · 交给命运","queue",{nerve:1},
+      [me("最后一次了，排钟吧。命运安排谁，就是谁。"),
+       say("front","哥……您这话说的，我都有点舍不得了。",{show:["front","hero"]})]),
+    encounterOpt("走错包间，撞见故人","走错包间 · 命运重逢","wrongRoom",{bold:1},
+      [narr("你推开包间门，愣住了。里面的人抬起头，也愣住了。")]),
+    encounterOpt("听推荐，见见新人","换个口味 · 新的开始","switch",{bold:1},
+      [me("听你推荐吧，见见新人。"),
+       say("front","哥，抉择夜见新人，您这是……想好了？",{show:["front","hero"]})])
+  ]);
+  const rotOpts=[
+   [encounterOpt("预钟老位置","预钟等你 · 老客户专座","prebook",{favor:1},
+      [me("老位置，老样子。"),say("front","给您留着呢，哥。",{show:["front","hero"]})]),
+    encounterOpt("排钟随缘","排钟随缘 · 新鲜感","queue",{nerve:1},
+      [me("排钟吧，老客户也得有点新鲜感。")]),
+    encounterOpt("她敲门找你","她主动敲门 · 老客户待遇","knock",{favor:1},
+      [narr("门被敲了三下，熟悉的节奏。")]),
+    encounterOpt("走错包间","走错包间 · 老马失蹄","wrongRoom",{bold:1},
+      [narr("老客户也会走错门。你推开门，里面的人抬起头。")])],
+   [encounterOpt("听前台推荐","前台推荐 · 今晚的口碑款","recommend",{nerve:1},
+      [me("今晚听你推荐，谁手法好排谁。")]),
+    encounterOpt("大炮又替你点了","死党替点 · 他从不缺席","friendPick",{bold:1},
+      [say("friend","哥！我又给你点好了，包你满意！",{show:["friend","hero"]})]),
+    encounterOpt("排钟","排钟随缘 · 交给命运","queue",{nerve:1},
+      [me("排钟，轮到谁是谁。")]),
+    encounterOpt("预钟等你","预钟等你 · 她留了位置","prebook",{favor:1},
+      [say("front","她给您留了位置，哥，直接去吧。",{show:["front","hero"]})])]];
+  return choice("第"+n+"次到店，今晚遇见谁，看你怎么走",rotOpts[(n-6)%rotOpts.length]);
+}
+/* 穿着剧情化：她问你喜欢什么风格 / 店里主题夜 / 充卡解锁，不是菜单换装 */
+function outfitChoiceNode(){
+  const t=tech(), n=VN();
+  const themeIds=["qipao","stewardess","nurse","maid","sport","gown","school"];
+  const theme=OUTFITS.find(o=>o.id===themeIds[(n+ (S.story==="client"?2:S.story==="solo"?4:0))%themeIds.length]);
+  const like=OUTFITS.find(o=>o.id===t.like[0])||OUTFITS[0];
+  const cardUnlock=(scriptMem&&scriptMem.cardBal>0)||MEM.boundTech===t.id;
+  const gown=OUTFITS.find(o=>o.id==="gown");
+  const mk=(o,label,sub,scene)=>opt(label,sub,
+    {outfit:o.id,spent:o.price||0,outfitSpent:o.price||0,
+     echo:"今晚她穿了「"+o.name+"」，"+(t.like.includes(o.id)?"她明显喜欢。":t.dislike.includes(o.id)?"她嘴上吐槽，还是穿上了。":"她欣然接受。")},
+    scene||[narr("她去换衣服了。你坐在沙发上，手心有点出汗。")],o.name);
+  const prompts={1:"她站在衣架前，问你喜欢什么风格？",2:"第二次了，她问你今晚想看她穿什么？",
+    3:"熟客之夜，她把衣架推到你面前",4:"危机夜里，她小声问你今晚穿哪套？",
+    5:"抉择夜，她问你最后一晚想看她穿什么？",6:"老客户了，她问你今晚的风格照旧吗？"};
+  const opts=[
+    mk(like,"「你穿"+like.name+"最好看。」","她问风格 · 夸到她心坎里",
+      [me("你穿"+like.name+"最好看。就这套吧。"),
+       narr("她愣了一下，低头笑了。被记住喜好的人，眼睛会亮。")]),
+    mk(theme,"「今晚不是主题夜吗，就"+theme.name+"。」","店里主题夜 · 氛围拉满",
+      [me("今晚主题夜，就"+theme.name+"吧，氛围拉满。"),
+       say("manager","哥懂行！主题夜这套，拍照都出片——当然，咱不拍照，正规的。",{show:["manager","hero"]})]),
+    mk(OUTFITS[0],"「制服就好，原汁原味。」","经典款 · 不花冤枉钱",
+      [me("制服就好，原汁原味，我就喜欢经典款。"),
+       narr("她点点头，干脆利落。经典款，永远不会错。")])
+  ];
+  if(cardUnlock&&gown.id!==like.id&&gown.id!==theme.id)
+    opts.push(mk(gown,"「充卡解锁的晚礼服，今晚穿。」","会员专属 · 仪式感拉满",
+      [me("我卡里有余额，解锁那套晚礼服吧，今晚有仪式感。"),
+       narr("经理眼睛一亮，亲自去取衣服。会员的排面，今晚拉满了。")]));
+  return choice((prompts[Math.min(6,n)]||prompts[6])+(n>6?"（第"+n+"次）":""),opts);
+}
+
 /* ============ 状态 ============ */
-const MEM = {visits:0,lastTech:null,lastOutfit:null,lastRecharge:0,lastRechargeTech:null,boundTech:null,cardBal:0,cardLevel:"未办卡",totalRecharge:0,lastTopic:"",endingsSeen:[],rechargeHistory:[],techMemory:{}};
+const MEM = {visits:0,lastTech:null,lastOutfit:null,lastStory:null,lastRecharge:0,lastRechargeTech:null,boundTech:null,cardBal:0,cardLevel:"未办卡",totalRecharge:0,lastTopic:"",lastService:0,endingsSeen:[],rechargeHistory:[],techMemory:{},ledger:[]};
 let S = null;
 function newState(){
   return {tech:null,outfit:"uniform",shorts:"蓝色小短裤",spent:0,favor:0,bold:0,risk:0,nerve:5,
-    extraClocks:0,recharged:0,flags:{},memes:[],echoes:[],chapter:"序章",clockMin:60,topic:""};
+    extraClocks:0,recharged:0,flags:{},memes:[],echoes:[],chapter:"序章",clockMin:60,topic:"",
+    service:0,servicePrice:0,serviceCount:0,projectSpent:0,outfitSpent:0,extraSpent:0,processOrder:"",
+    visitNo:1,story:"friend",meetHow:"",outfitChosen:false,wifeResult:"",policeResult:"",crisisChoice:"",rivalChoice:"",finalChoice:"",eventChoice:""};
 }
 const SET = {speed:26,autoDelay:1500,tts:true,bgm:true,volume:.85,voiceRate:1,reduced:false};
 const $ = id => document.getElementById(id);
@@ -1465,26 +2107,45 @@ const validOutfitId = id => OUTFITS.some(o=>o.id===id) ? id : "uniform";
 const techName = id => { const t=TECHS.find(x=>x.id===id); return t ? t.num+"号 "+t.name : "无"; };
 const outfitName = id => { const o=OUTFITS.find(x=>x.id===id); return o ? o.name : "店内制服"; };
 function sanitizeMem(m){
-  const d={visits:0,lastTech:null,lastOutfit:null,lastRecharge:0,lastRechargeTech:null,boundTech:null,
-    cardBal:0,cardLevel:"未办卡",totalRecharge:0,lastTopic:"",endingsSeen:[],rechargeHistory:[],techMemory:{}};
+  const d={visits:0,lastTech:null,lastOutfit:null,lastStory:null,lastRecharge:0,lastRechargeTech:null,boundTech:null,
+    cardBal:0,cardLevel:"未办卡",totalRecharge:0,lastTopic:"",lastService:0,endingsSeen:[],rechargeHistory:[],techMemory:{},ledger:[]};
   if(!m || typeof m!=="object") return d;
   const num=v=>{ v=+v; return isFinite(v)&&v>0 ? v : 0; };
   d.visits=Math.floor(num(m.visits)); d.cardBal=num(m.cardBal);
   d.totalRecharge=num(m.totalRecharge); d.lastRecharge=num(m.lastRecharge);
   d.lastTech=validTechId(m.lastTech); d.boundTech=validTechId(m.boundTech);
+  d.lastStory=STORIES[m.lastStory]?m.lastStory:null;
   d.lastRechargeTech=validTechId(m.lastRechargeTech);
   d.lastOutfit=m.lastOutfit?validOutfitId(m.lastOutfit):null;
   d.cardLevel=typeof m.cardLevel==="string"&&m.cardLevel?m.cardLevel:(d.cardBal>0?"普通会员":"未办卡");
   d.lastTopic=typeof m.lastTopic==="string"?m.lastTopic:"";
+  d.lastService=[92,95,98].includes(+m.lastService)?+m.lastService:0;
   d.endingsSeen=Array.isArray(m.endingsSeen)?m.endingsSeen.filter(x=>typeof x==="string"):[];
   d.rechargeHistory=Array.isArray(m.rechargeHistory)?m.rechargeHistory.filter(x=>x&&typeof x==="object").slice(-50).map(x=>({
     amount:num(x.amount),techId:validTechId(x.techId),at:+x.at||0,balanceAfter:num(x.balanceAfter),
     level:typeof x.level==="string"?x.level:""})):[];
+  if(Array.isArray(m.ledger)){
+    d.ledger=m.ledger.filter(x=>x&&typeof x==="object").slice(-60).map(x=>({
+      n:Math.max(1,Math.floor(num(x.n))||1),techId:validTechId(x.techId),
+      outfit:x.outfit?validOutfitId(x.outfit):"uniform",
+      service:[92,95,98].includes(+x.service)?+x.service:0,
+      serviceRefused:x.serviceRefused===true,
+      extraClocks:+x.extraClocks||0,recharged:num(x.recharged),spent:num(x.spent),
+      topic:typeof x.topic==="string"?x.topic:"",favor:+x.favor||0,
+      wife:typeof x.wife==="string"?x.wife:"",police:typeof x.police==="string"?x.police:"",
+      crisis:typeof x.crisis==="string"?x.crisis:"",rival:typeof x.rival==="string"?x.rival:"",
+      final:typeof x.final==="string"?x.final:"",event:typeof x.event==="string"?x.event:"",
+      switched:x.switched===true,sameTech:x.sameTech===true,promised:x.promised===true,
+      story:STORIES[x.story]?x.story:"",meetHow:typeof x.meetHow==="string"?x.meetHow:"",
+      endingId:typeof x.endingId==="string"?x.endingId:"",
+      endingTitle:typeof x.endingTitle==="string"?x.endingTitle:"",at:+x.at||0}));
+  }
   if(m.techMemory && typeof m.techMemory==="object"){
     for(const id in m.techMemory){ if(!validTechId(id)) continue; const v=m.techMemory[id]||{};
       d.techMemory[id]={visits:Math.floor(num(v.visits)),lastOutfit:v.lastOutfit?validOutfitId(v.lastOutfit):null,
         lastTopic:typeof v.lastTopic==="string"?v.lastTopic:"",lastFavor:+v.lastFavor||0,
-        totalRecharge:num(v.totalRecharge),lastRecharge:num(v.lastRecharge)}; }
+        totalRecharge:num(v.totalRecharge),lastRecharge:num(v.lastRecharge),
+        lastService:[92,95,98].includes(+v.lastService)?+v.lastService:0,serviceCount:Math.floor(num(v.serviceCount))}; }
   }
   return d;
 }
@@ -1502,11 +2163,18 @@ function sanitizeState(v){
   const d=newState();
   if(!v || typeof v!=="object") return d;
   d.tech=validTechId(v.tech); d.outfit=validOutfitId(v.outfit);
-  ["spent","favor","bold","risk","nerve","extraClocks","recharged","clockMin"].forEach(k=>{
+  ["spent","favor","bold","risk","nerve","extraClocks","recharged","clockMin","service","servicePrice","serviceCount","projectSpent","outfitSpent","extraSpent"].forEach(k=>{
     if(isFinite(+v[k])) d[k]=+v[k]; });
   if(typeof v.shorts==="string") d.shorts=v.shorts;
   if(typeof v.chapter==="string") d.chapter=v.chapter;
   if(typeof v.topic==="string") d.topic=v.topic;
+  if(typeof v.processOrder==="string") d.processOrder=v.processOrder;
+  if(isFinite(+v.visitNo)) d.visitNo=Math.min(99,Math.max(1,Math.floor(+v.visitNo)));
+  ["wifeResult","policeResult","crisisChoice","rivalChoice","finalChoice","eventChoice","meetHow"].forEach(k=>{
+    if(typeof v[k]==="string") d[k]=v[k]; });
+  if(STORIES[v.story]) d.story=v.story;
+  d.outfitChosen=v.outfitChosen===true;
+  if(![0,92,95,98].includes(d.service)) d.service=0;
   if(v.flags && typeof v.flags==="object") d.flags=clone(v.flags);
   if(Array.isArray(v.memes)) d.memes=v.memes.filter(x=>typeof x==="string");
   if(Array.isArray(v.echoes)) d.echoes=v.echoes.filter(x=>typeof x==="string");
@@ -1582,17 +2250,32 @@ function refreshTitleNote(){
   if(card) card.textContent=MEM.cardBal>0?MEM.cardLevel+" · ¥"+MEM.cardBal:"未办卡";
   const note=$("titleNote"); if(!note) return;
   const tail=storageOK
-    ? "会员卡、存档与设置保存在本机浏览器，刷新/关掉重开都保留 · 换设备或清缓存不保留"
-    : "本机存储不可用（可能被浏览器拦截），会员卡与存档只能保留在本页，刷新会清零";
-  if(MEM.lastTech){
-    $("btnStart").textContent="再 次 进 店";
-    note.textContent="老客户回来了 · 上次你点了"+techName(MEM.lastTech)+
+    ? "会员卡、五次账本、存档与设置保存在本机浏览器，刷新/关掉重开都保留 · 换设备或清缓存不保留"
+    : "本机存储不可用（可能被浏览器拦截），账本与存档只能保留在本页，刷新会清零";
+  const done=ledgerOf(MEM).length, next=done+1;
+  const startBtn=$("btnStart");
+  const oldPlayer=done===0&&(MEM.visits>0||MEM.lastTech);
+  if(startBtn) startBtn.textContent=oldPlayer?"续 节 开 篇 · 第一次（老会员）":
+    done===0?("开 始 · "+storyName(selectedStory)):
+    next<=5?("下 次 再 来 · 第"+CN_NUM[next]+"次"):("自 由 续 来 · 第"+next+"次");
+  if(oldPlayer){
+    note.textContent="老会员回来了 · 旧版记录已承接：会员卡余额、上次点了谁、专属技师都保留；"+
+      "五次账本从这次更新开始计次，这次算续节第一次，剧情会接上你上次的记录"+
+      (MEM.lastTech?" · 上次你点了"+techName(MEM.lastTech):"")+
+      (MEM.cardBal>0?" · "+MEM.cardLevel+"余额 ¥"+MEM.cardBal:"")+
+      (hasSave?" · 旧存档可继续":"")+" · "+tail;
+  }else if(MEM.lastTech||done>0){
+    note.textContent="五次续节 · 已到店 "+done+" 次，下一次是第"+next+"次"+
+      (done>=5?"（主线走完，自由续来）":"（主线进度 "+done+"/5）")+
+      (MEM.lastStory?" · 上次故事线「"+storyName(MEM.lastStory)+"」":"")+
+      (MEM.lastTech?" · 上次遇见"+techName(MEM.lastTech):"")+
       (MEM.lastOutfit?" · 穿着「"+outfitName(MEM.lastOutfit)+"」":"")+
       (MEM.cardBal>0?" · "+MEM.cardLevel+"余额 ¥"+MEM.cardBal:"")+
-      (MEM.endingsSeen.length?" · 已解锁结局 "+MEM.endingsSeen.length+"/7":"")+
-      (hasSave?" · 有存档可继续":"")+" · "+tail;
+      (MEM.lastService?" · 上次暗号 "+MEM.lastService+" 项目":"")+
+      (MEM.endingsSeen.length?" · 已解锁结局 "+MEM.endingsSeen.length+"/"+TOTAL_ENDINGS:"")+
+      (hasSave?" · 有存档可继续上次进度":"")+" · "+tail;
   }else{
-    note.textContent="全部角色均为成年人 · 暗示只靠黑话与误会 · "+tail;
+    note.textContent="全部角色均为成年人 · 选今晚为什么来，遇见谁看缘分 · 五次续节长线，每次剧情都换、都接上上次 · "+tail;
   }
 }
 /* 不在 pagehide 无条件回写：所有变更（选人/穿着/充卡/话题/结局/设置/存档）都已即时 persistAll，
@@ -1611,6 +2294,18 @@ function applyFx(fx){
   if(fx.risk) S.risk+=fx.risk;
   if(fx.nerve) S.nerve+=fx.nerve;
   if(fx.clock) S.extraClocks+=fx.clock;
+  if(fx.service){ S.service=fx.service; S.serviceCount++; }
+  if(fx.servicePrice) S.servicePrice+=fx.servicePrice;
+  if(fx.projectSpent) S.projectSpent+=fx.projectSpent;
+  if(fx.extraSpent) S.extraSpent+=fx.extraSpent;
+  if(fx.processOrder) S.processOrder=fx.processOrder;
+  ["wifeResult","policeResult","crisisChoice","rivalChoice","finalChoice","eventChoice"].forEach(k=>{
+    if(fx[k]) S[k]=fx[k]; });
+  if(fx.story&&STORIES[fx.story]) S.story=fx.story;
+  if(fx.meetHow) S.meetHow=fx.meetHow;
+  if(fx.outfit){ S.outfit=validOutfitId(fx.outfit); S.outfitChosen=true;
+    if(!replaying){ MEM.lastOutfit=S.outfit; if(S.tech) MEM.lastTech=S.tech; persistAll(); } }
+  if(fx.outfitSpent) S.outfitSpent+=fx.outfitSpent;
   if(fx.flag) S.flags[fx.flag]=true;
   if(fx.meme) addMeme(fx.meme);
   if(fx.echo) S.echoes.push(fx.echo);
@@ -1629,11 +2324,11 @@ function updateHud(){
 }
 /* ============ 节点构造器 ============ */
 const say=(who,text,o)=>Object.assign({t:"say",who,text},o||{});
-const narr=text=>say("narr",text);
-const me=text=>say("hero",text);
-const T=text=>say("tech",text);
+const narr=(text,o)=>say("narr",text,o);
+const me=(text,o)=>say("hero",text,o);
+const T=(text,o)=>say("tech",text,o);
 const ch=(no,title,sub)=>({t:"chapter",no,title,sub});
-const bg=m=>({t:"bg",mood:m});
+const bg=(m,img)=>({t:"bg",mood:m,img:img||null});
 const gen=fn=>({t:"gen",fn});
 const ifN=(cond,then,els)=>({t:"if",cond,then:then||[],els:els||[]});
 const choice=(prompt,options)=>({t:"choice",prompt,options});
@@ -1641,11 +2336,61 @@ const opt=(label,sub,fx,lines,tag)=>({label,sub,fx,lines:lines||[],tag});
 
 /* ============ 剧情：序章 + 第一、二章 ============ */
 function buildScript(){
+  const story=(S&&S.story)||selectedStory||"friend";
   const returning = !!MEM.lastTech;
   const lastT = returning ? TECHS.find(t=>t.id===MEM.lastTech) : null;
   const A=[];
+  if(story==="client"){
+    A.push(ch("第 一 次","应酬局 · 陪王总洗个脚","五次续节 · 第一次到店 · 装正经，收拾烂摊子"));
+    A.push(bg("dim"));
+    A.push(narr("晚上九点半，酒局散场。大客户王总搂着你的肩，舌头都大了。"));
+    A.push(say("client","小陆啊，今晚……必须安排第二场！洗脚，SPA，正规的，我请客！",{show:["client","hero"]}));
+    A.push(me("王总，咱合同还没签呢，第二场是不是……"));
+    A.push(say("client","合同好说！先洗脚，洗舒服了，什么都好说！"));
+    A.push(narr("你扶着王总走进霓虹招牌下，心里默念：装正经，装正经，今晚我只是陪客户。"));
+    A.push(choice("陪客户洗脚，你的心态是？",[
+      opt("装正经到底，我是来谈业务的","应酬派 · 表面稳如老狗",{nerve:2,meme:"应酬局 · 装正经",echo:"你装正经装得自己都信了，王总在旁边已经飘了。"},
+        [me("王总，咱就洗个脚，按个肩，聊聊合同。别的没有。"),
+         say("client","对对对，没有别的。小陆你这人，就是正经！")],"装正经"),
+      opt("客户开心最重要，我收尾","收尾派 · 烂摊子我收",{bold:1,meme:"应酬局 · 收拾烂摊子",echo:"你做好了收拾烂摊子的准备，王总果然没让你失望。"},
+        [me("行，王总您开心就好。发票我来开，车我来叫。"),
+         say("client","好！小陆，懂事！这合同，我签定了！")],"收尾"),
+      opt("先问发票能不能报","报销派 · 财务的凝视",{flag:"invoiceAsked",meme:"报销账单",echo:"你先问发票，王总愣了一下，说你比财务还财务。"},
+        [me("那个……王总，这发票抬头开什么？能报吗？"),
+         say("client","开会议费！小陆啊，你这脑子，不去干财务可惜了。")],"报销")
+    ]));
+    A.push(ch("第 一 章","贵宾您好，几位？","前台 · 王总先进包间 · 你收尾"));
+    A.push(bg(""));
+    A.push(say("front","贵宾晚上好，两位呀？",{show:["front","hero"]}));
+    A.push(say("client","两位！给我安排最好的！小陆，你也别客气，今晚我请！"));
+    A.push(narr("王总被领进包间，没一会儿，隔壁就传来他唱戏似的哼哼声。"));
+    A.push(say("manager","哥，您是陪客户的吧？放心，客户那边我盯着。您这边，招牌足浴记账上，发票开会议费，懂的都懂。",{show:["manager","hero"]}));
+    if(returning) A.push(say("front","哎哟哥，又来了？上次那位"+lastT.num+"号"+lastT.name+"还念叨您呢。今晚陪客户，还是老样子？",{show:["front","hero"]}));
+    A.push(gen(()=>{ applyFx({spent:198,projectSpent:198,meme:"计时开始",echo:"应酬局招牌足浴记账上，发票开会议费。"}); return []; }));
+  }else if(story==="solo"){
+    A.push(ch("第 一 次","一个人 · 颈椎报警","五次续节 · 第一次到店 · 真想按摩，慢热开场"));
+    A.push(bg("dim"));
+    A.push(narr("深夜十一点四十。加班到颈椎报警，你一个人走出写字楼，脖子转都转不动。"));
+    A.push(narr("手机里没有死党的起哄，没有客户的应酬。只有一条推送：肩颈理疗，今晚有空位。"));
+    A.push(me("就按个肩颈。按完回家睡觉。真的，就按个肩颈。"));
+    A.push(choice("一个人深夜去按摩，你图什么？",[
+      opt("图个清净，闭眼躺平","养生派 · 真按摩",{nerve:2,meme:"养生局 · 一个人",echo:"你图清净，颈椎图活命，一拍即合。"},
+        [narr("你推开玻璃门，暖气混着精油香。一个人来的好处是：不用装，不用演。")],"清净"),
+      opt("图有人陪聊，解解闷","陪聊派 · 慢热",{favor:1,meme:"养生局 · 陪聊",echo:"你嘴上说按摩，心里想的是有人陪聊。"},
+        [me("计时陪聊……聊工作聊人生，也挺好。一个人加班，太闷了。")],"陪聊"),
+      opt("图手法好，颈椎有救","务实派 · 颈椎优先",{nerve:1,meme:"养生局 · 颈椎",echo:"你的颈椎在尖叫，手法好比什么都重要。"},
+        [narr("你揉着脖子走进大厅，心里只有一个念头：手法好，手法好，手法好。")],"务实")
+    ]));
+    A.push(ch("第 一 章","贵宾您好，一位？","前台 · 肩颈重点 · 慢热开场"));
+    A.push(bg(""));
+    A.push(say("front","贵宾晚上好，一位呀？看您这脖子，僵得都不会转了。",{show:["front","hero"]}));
+    A.push(me("加班加的。肩颈重点，手法好就行，别的没要求。"));
+    A.push(say("front","哥您实在。招牌足浴带肩颈，记账上，计时开始她陪您慢慢聊，不赶时间。"));
+    if(returning) A.push(say("front","哎哟哥，又一个人来？上次那位"+lastT.num+"号"+lastT.name+"还问起您呢。",{show:["front","hero"]}));
+    A.push(gen(()=>{ applyFx({spent:198,projectSpent:198,meme:"计时开始",echo:"养生局招牌足浴记账上，肩颈重点。"}); return []; }));
+  }else{
   /* ---- 序章 ---- */
-  A.push(ch("序 章","死党说，这家正规","深夜十一点 · 你的腰先投降了"));
+  A.push(ch("第 一 次",returning?"重逢开篇 · 死党说这家正规":"初见 · 死党说这家正规","五次续节 · 第一次到店 · 深夜十一点，你的腰先投降了"));
   A.push(bg("dim"));
   A.push(narr("深夜十一点。加班到腰椎抗议，你扶着墙走出写字楼，手机震了。"));
   A.push(say("friend","哥！别回家躺尸了，我带你去个好地方。洗脚，SPA，正规的！",{show:["friend","hero"]}));
@@ -1662,7 +2407,7 @@ function buildScript(){
        say("friend","正经！营业执照挂墙上呢。就是技师长得……都挺精神的。"),
        me("精神？"),
        say("friend","精神！")],"装不懂"),
-    opt("团购券能用吗？","砍价精明派 · 先问价格",{meme:"团购券",echo:"你掏出团购券的那一刻，死党沉默了三秒。"},
+    opt("团购券能用吗？","砍价精明派 · 先问价格",{flag:"couponAsked",meme:"团购券",echo:"你掏出团购券的那一刻，死党沉默了三秒。"},
       [me("等下，我手机里有张团购券，足浴的，能用吗？"),
        say("friend","哥……你连这个都囤？"),
        me("过日子嘛。")],"精明派")
@@ -1679,64 +2424,52 @@ function buildScript(){
     A.push(say("front","哎哟，哥！又来了？",{show:["front","hero"]}));
     A.push(say("front","还是上次那位"+lastT.num+"号"+lastT.name+"吗？她上次还念叨你呢，说你"+(MEM.lastTopic||"聊得投缘")+"。"));
     if(MEM.lastRecharge>0) A.push(say("front","您上次给她充了"+MEM.lastRecharge+"，卡里还有余额，"+MEM.cardLevel+"，老贵宾了。"));
-    A.push(choice("前台笑盈盈地看着你",[
-      opt("还是她，"+lastT.num+"号","老客户的默契",{favor:2,flag:"sameTech",meme:"上次点了谁",echo:"你毫不犹豫，还是上次那位。她要是知道，嘴角得压不住。"},
-        [me("还是她吧。就她了。"),
-         say("front","好嘞！我就知道。哥您先坐，我这就喊她——她听见是您，肯定高兴。")],"老客户"),
-      opt("今天……换一位试试","新鲜感作祟",{bold:1,flag:"switched",meme:"上次点了谁",echo:"你说换一位的时候，前台的笑容意味深长。"},
-        [me("今天……换一位试试吧。"),
-         say("front","哦——换一位。行，哥您慢慢挑。就是她那边，我可不替您瞒着啊。"),
-         narr("你后背一凉。还没进包间，修罗场已经预热了。")],"换人"),
-      opt("排钟吧，随缘","躺平派 · 交给命运",{nerve:1,meme:"点钟排钟",echo:"你说随缘，前台给你排了个『缘分天注定』。"},
-        [me("排钟吧，轮到谁是谁，随缘。"),
-         say("front","随缘好啊。哥，缘分这东西，排着排着就排到了。")],"躺平派")
-    ]));
+    if(MEM.lastService) A.push(say("front","上次那个"+MEM.lastService+"项目……哥，今晚还照旧吗？",{show:["front","hero"]}));
+    A.push(gen(()=>{ applyFx({spent:198,projectSpent:198,meme:"计时开始",echo:"老客户照旧，招牌足浴记账上。"}); return []; }));
   }else{
     A.push(say("front","贵宾晚上好，几位呀？",{show:["front","hero"]}));
     A.push(say("friend","两位！我老客户，他第一次来，照顾着点。"));
     A.push(say("front","第一次来呀？那哥您可得好好体验。项目有足浴、SPA、采耳、头疗……"));
-    A.push(choice("选个项目吧",[
-      opt("招牌足浴 60分钟 ¥198","经典款 · 计时陪聊",{spent:198,meme:"计时开始",echo:"你选了最经典的足浴，经典永不过时。"},
+    const projectChoice=()=>choice("暗号先放一放——选个正经项目吧",[
+      opt("招牌足浴 60分钟 ¥198","经典款 · 计时陪聊",{spent:198,projectSpent:198,meme:"计时开始",echo:"你选了最经典的足浴，经典永不过时。"},
         [me("就招牌足浴吧，六十分钟。"),
          say("front","好眼光，招牌的。计时开始之后，技师全程陪您聊，包您不无聊。")],"经典"),
-      opt("精油SPA 90分钟 ¥328","进阶款 · 灯光会调暗",{spent:328,bold:1,meme:"计时开始",echo:"你选了SPA，死党在旁边竖了个大拇指。"},
+      opt("精油SPA 90分钟 ¥328","进阶款 · 灯光会调暗",{spent:328,projectSpent:328,bold:1,meme:"计时开始",echo:"你选了SPA，死党在旁边竖了个大拇指。"},
         [me("SPA吧，九十分钟。腰实在不行了。"),
          say("friend","哟，哥，一上来就整大活？"),
          say("front","SPA好，灯光调暗，精油一推，整个人都松了。")],"进阶"),
-      opt("我有团购券，能叠加吗？","精明派 · 薅羊毛的快乐",{spent:128,meme:"团购券",echo:"团购券一出，前台的笑容僵了0.5秒。"},
+      opt("团购券抵足浴，券后¥128","精明派 · 薅羊毛的快乐",{spent:128,projectSpent:128,meme:"团购券",echo:"团购券一出，前台的笑容僵了0.5秒。"},
+        [me("那个……我有团购券，足浴的，能用吗？"),
+         say("front","……能。哥您真会过日子。券后128，项目不打折，技师不打折。"),
+         say("friend","哥，我带你来潇洒，你带我来薅羊毛。")],"精明派")
+    ]);
+    A.push(choice("选个项目吧",[
+      opt("招牌足浴 60分钟 ¥198","经典款 · 计时陪聊",{spent:198,projectSpent:198,meme:"计时开始",echo:"你选了最经典的足浴，经典永不过时。"},
+        [me("就招牌足浴吧，六十分钟。"),
+         say("front","好眼光，招牌的。计时开始之后，技师全程陪您聊，包您不无聊。")],"经典"),
+      opt("精油SPA 90分钟 ¥328","进阶款 · 灯光会调暗",{spent:328,projectSpent:328,bold:1,meme:"计时开始",echo:"你选了SPA，死党在旁边竖了个大拇指。"},
+        [me("SPA吧，九十分钟。腰实在不行了。"),
+         say("friend","哟，哥，一上来就整大活？"),
+         say("front","SPA好，灯光调暗，精油一推，整个人都松了。")],"进阶"),
+      opt("「你们这儿有92、95吗？」","装懂试探 · 前台装不懂",{bold:2,flag:"askedFrontMenu",meme:"92还是95",echo:"你在前台就问了暗号，前台装不懂，死党差点笑喷。"},
+        [me("那个……你们这儿，有九二、九五吗？"),
+         say("front","九二九五？哥，我们项目表上只有足浴和SPA。您说的是……房号吗？"),
+         say("friend","哥！你从哪儿学的暗号？进门就问，你比我还懂！"),
+         narr("前台笑得滴水不漏。隐藏菜单这种事，看来得进包间，慢慢聊。"),
+         gen(()=>{ return [projectChoice()]; })],"装懂"),
+      opt("团购券抵足浴，券后¥128","精明派 · 薅羊毛的快乐",{spent:128,projectSpent:128,meme:"团购券",echo:"团购券一出，前台的笑容僵了0.5秒。"},
         [me("那个……我有团购券，足浴的，能用吗？"),
          say("front","……能。哥您真会过日子。券后128，项目不打折，技师不打折。"),
          say("friend","哥，我带你来潇洒，你带我来薅羊毛。")],"精明派")
     ]));
   }
-  A.push(say("manager","哎哟，这位哥一看就是贵客！我是经理老金。",{show:["manager","hero"]}));
-  A.push(say("manager","哥，点钟还是排钟？点钟能自己挑技师，排钟轮到谁是谁。"));
-  A.push(me("点钟……还能自己挑？"));
-  A.push(say("manager","那必须的。八位技师，个个有绝活。哥您慢慢挑，挑中谁，我喊谁。"));
-  A.push(say("friend","哥，挑的时候别光看脸啊——算了，你肯定光看脸。"));
+  }
+  /* ---- 遇见谁：剧情选择 + 缘分，不选技师 ---- */
+  A.push(encounterChoice(1,story));
   A.push({t:"pickTech"});
   A.push(gen(()=>{
-    const t=tech(); const L=[];
-    L.push(say("front",t.num+"号"+t.name+"，"+t.skill+"，点钟率"+t.rate+"。哥，好眼光。",{show:["front","hero"]}));
-    if(t.status==="上钟中"){
-      L.push(say("front","就是她刚上钟，得等十分钟。哥您等得起吗？好饭不怕晚，好技师不怕等。"));
-      L.push(me("等。……我这腰，等得起。"));
-      L.push(narr("十分钟里，你把大厅的价目表背了三遍。死党说你像在等相亲对象。"));
-    }
-    if(t.status==="休息中"){
-      L.push(say("front","她今天本来休息，听说有客人点她，刚从宿舍过来。哥，面子够大。"));
-      L.push(me("那多不好意思……"));
-      L.push(say("manager","不好意思就多加个钟，哈哈，开玩笑的。"));
-    }
-    const prevTechId=(scriptMem&&scriptMem.lastTech)||MEM.lastTech;
-    if(S.flags.switched && prevTechId && prevTechId!==t.id){
-      const lt=TECHS.find(x=>x.id===prevTechId);
-      L.push(narr("走廊那头，她正好路过，看了你一眼，什么也没说。"));
-      L.push(narr("那一眼，比说什么都响。"));
-    }
-    L.push(say("manager","哥，还有个事。我们店有主题服装定制，正规项目，氛围服务。"));
-    L.push(say("manager","您给"+t.name+"挑一套穿着，她换上再进包间。怎么样，挑一套？"));
-    return L;
+    return [say("manager","哥，还有个事。我们店有主题服装定制，正规项目，氛围服务。",{show:["manager","hero"]}),
+      outfitChoiceNode()];
   }));
   A.push({t:"pickOutfit"});
   A.push(gen(()=>{
@@ -1746,12 +2479,19 @@ function buildScript(){
     if(kind==="like") applyFx({favor:2});
     if(kind==="dislike") applyFx({favor:-1,bold:1});
     L.push(narr("经理拿着平板去了后台。你坐在沙发上，手心有点出汗。"));
-    L.push(say("friend","哥，你紧张啥？又不是你换衣服。"));
-    L.push(me("我这是……腰疼，出虚汗。"));
+    if(S.story==="friend"){
+      L.push(say("friend","哥，你紧张啥？又不是你换衣服。"));
+      L.push(me("我这是……腰疼，出虚汗。"));
+    }else if(S.story==="client"){
+      L.push(narr("隔壁王总的哼哼声一浪高过一浪。你深吸一口气，提醒自己：装正经。"));
+    }else{
+      L.push(narr("一个人来的好处是没人起哄。坏处是，心跳声自己听得清清楚楚。"));
+    }
     L.push(narr("几分钟后，走廊尽头传来脚步声。"));
     L.push(T(t.outfitReact[kind],{show:["tech","hero"]}));
-    L.push(choice("她站在你面前，你的反应是——",[
-      opt("「挺、挺好看的。」","纯情派 · 耳朵先红",{favor:1,echo:"你夸她好看，声音小得像蚊子，她听见了。"},
+    L.push(choice(t.name+"站在你面前，你的反应是——",[
+      opt(kind==="like"?"「这套太适合你了。」":kind==="dislike"?"「咳……委屈你了。」":"「挺、挺好看的。」",
+        kind==="like"?"夸到她心坎里":kind==="dislike"?"先道歉再夸":"纯情派 · 耳朵先红",{favor:1,echo:"你夸她好看，声音小得像蚊子，她听见了。"},
         [me("挺……挺好看的。"),
          T("……嗯。走吧，包间在里面。别愣着了，计时还没开始呢。")],"纯情"),
       opt("「这钱花得值。」","老油条 · 点评式夸奖",{bold:1,favor:1,echo:"你说钱花得值，她挑了挑眉，记下了你的风格。"},
@@ -1804,36 +2544,278 @@ function buildScript(){
     L.push(T(t.cold));
     L.push(narr("她把泡脚桶推过来，热气蒸腾。距离，忽然就近了。"));
     L.push(T(t.water));
-    L.push(choice("水温，你怎么说？",[
+    L.push(choice(t.name+"问水温，你怎么说？",[
       opt("「烫一点，男人不怕烫。」","嘴硬派 · 烫得龇牙咧嘴",{bold:1,meme:"泡脚水烫不烫",echo:"你说烫一点，脚一进去，表情管理当场下线。"},
         [me("烫一点。男人嘛，不怕烫。"),
          narr("脚一入水，你的五官瞬间集合。"),
          T("……哥，烫就说，别硬撑。脸都皱成包子了。"),
          me("不烫。一点都不烫。嘶——")],"嘴硬"),
-      opt("「适中就好，听你的。」","乖巧派 · 她说啥是啥",{favor:1,meme:"泡脚水烫不烫",echo:"你说听她的，她嘴角动了一下。"},
-        [me("适中就好，听你的。你是专业的。"),
-         T("嗯，这还差不多。躺好吧，计时——开始。")],"乖巧"),
+      opt("「42度，养生温度。」","养生派 · 精确到度",{nerve:1,favor:1,meme:"泡脚水烫不烫",echo:"你报出42度，她说你比她还专业。"},
+        [me("四十二度，养生温度。别烫也别凉。"),
+         T("哟，还报度数。行，哥你比我还专业。躺好吧，计时——开始。")],"养生"),
       opt("「你试过吗？你说烫我就烫。」","反撩派 · 把球踢回去",{bold:2,favor:1,risk:1,meme:"泡脚水烫不烫",echo:"你把球踢回去，她接住了，还回敬了一记。"},
         [me("你先试试？你说烫，我就烫。"),
          T("哟，哥还会反问了。……我试过了，正好。你的脚，交给我吧。")],"反撩")
     ]));
     L.push(narr("墙上的时钟咔哒一声。六十分钟，开始倒计时。"));
     L.push(T("计时开始。哥，我陪您聊会儿。",{meme:"计时开始，我陪您聊会儿"}));
-    L.push(T("灯光要调暗点吗？空调温度合适吗？"));
-    L.push(choice("灯光和空调，你怎么选？",[
-      opt("「灯调暗点，氛围好。」","暧昧派 · 灯下看美人",{bold:1,risk:1,echo:"你让灯调暗，她调暗了，还多看了你一眼。"},
-        [me("灯调暗点吧，氛围好。"),
-         T("……行。哥，你还挺懂氛围。")],"氛围"),
-      opt("「亮着吧，我怕黑。」","老实派 · 坦坦荡荡",{nerve:1,favor:1,echo:"你说怕黑，她笑出声，灯没调。"},
-        [me("亮着吧，我怕黑。"),
-         T("哈哈，哥你真逗。行，亮着，咱坦坦荡荡。")],"老实"),
-      opt("「你看着办，我都行。」","躺平派 · 交给她",{favor:1,echo:"你说都行，她调到最舒服的亮度。"},
-        [me("你看着办，我都行。"),
-         narr("她把灯调到刚刚好的亮度，不刺眼，也看得清彼此。")],"躺平")
+    L.push(T("灯光我调暗一格，空调二十六度。流程你定：先按脚，还是先松肩颈？"));
+    L.push(choice("服务顺序，你怎么排？"+t.name+"等你定流程",[
+      opt("先脚后肩，经典顺序","经典派 · 泡脚打底",{nerve:1,processOrder:"footFirst",echo:"你选了先脚后肩，她说经典顺序不会错。"},
+        [me("先脚后肩吧，经典顺序。"),
+         T("行，经典顺序。脚泡透了，肩才松得开。")],"经典"),
+      opt("先肩后脚，腰先救命","救命派 · 肩颈优先",{favor:1,processOrder:"shoulderFirst",echo:"你先救肩颈，她的手一上去，你就哼哼了。"},
+        [me("先肩吧，我这腰和肩，快散架了。"),
+         T("哟，疼成这样。行，肩颈优先，我给你松透了再说脚。")],"救命"),
+      opt("「你安排，我只管躺。」","信任派 · 交给专业",{favor:2,processOrder:"herCall",echo:"你把顺序交给她，她说就喜欢信任她的客人。"},
+        [me("你安排，我只管躺。"),
+         T("就喜欢信任我的客人。那我看着来，保证你舒服。")],"信任")
     ]));
     return L;
   }));
   return A;
+}
+
+/* ============ 隐藏菜单场景：试探 → 报价规矩 → 过程 → 打断 → 事后 ============ */
+/* 隐藏菜单随到店次数推进：第一次试探、第二次默契、第三次熟门熟路、
+   第四次危机夜打断、第五次抉择前、第六次起自由续来。提问文案逐次不同，
+   五次之间不原样重复；语气与打断来源也逐次变化。 */
+const MENU_PROMPTS={
+ ask:{2:"熟人局了，隐藏菜单你还装不懂吗？",3:"默契都养出来了，暗号还用得着问吗？",
+      4:"危机夜的包间里，暗号你还敢碰吗？",5:"抉择夜，暗号点还是不点，你说了算",6:"自由续来的夜里，老暗号还照旧吗？"},
+ level:{2:"第二次了，九二还是九五？她等你开口",3:"熟门熟路了，今晚点哪个暗号？",
+      4:"门外风声紧，暗号点哪个，快定",5:"最后一次在这间房，暗号你点哪个？",6:"老客户了，今晚照旧还是换个暗号？"},
+ levelX:{2:"暗号说破了，第二次你点哪个？",3:"话都说到这份上了，点哪个？",
+      4:"别磨蹭了，点哪个暗号？",5:"说破了就别装了，今晚点哪个？",6:"老规矩，点哪个你直说"},
+ confirm:{2:"第二次成交吗？价钱还是那个价钱",3:"熟客价摆在这儿，成交吗？",
+      4:"危机夜还敢成交吗？想好了再点头",5:"抉择夜的暗号，成交吗？",6:"照旧成交，还是今晚算了？"},
+ bargain:{2:"她让了一步，第二次你见好就收吗？",3:"熟客的面子给了，成交吗？",
+      4:"这种时候还砍价，她让了，你点不点？",5:"最后一次砍价了，成交吗？",6:"老客户砍价，她让了，成交吗？"},
+ only92:{2:"她还是只做九二，第二次你听她的吗？",3:"规矩没变，只做九二，你怎么选？",
+      4:"危机夜她更坚持规矩，只做九二，选吗？",5:"抉择夜，她的规矩还是只做九二",6:"老规矩只做九二，照旧吗？"},
+ process:{2:"第二次的暗号进行中，你想怎么继续？",3:"默契局进行中，接下来怎么走？",
+      4:"门外风声紧，暗号进行中，你怎么办？",5:"抉择夜的暗号进行中，你想怎么继续？",6:"自由续来的暗号进行中，怎么继续？"},
+ interrupt:{2:"死党的语音电话打进来了，这时候你怎么办？",3:"老婆的消息弹出来了，你怎么办？",
+      4:"门外临检的脚步停住了，你怎么办？",5:"她的手机震了，是调店的通知，你怎么办？",6:"隔壁李哥敲墙了，你怎么办？"},
+ none:{2:"第二次了，她还是把话说得很直，你怎么接？",3:"熟客了，她的规矩没变，你怎么接？",
+      4:"危机夜她更坦荡，你怎么接她的话？",5:"抉择夜，她把底牌亮给你，你怎么接？",6:"老客户了，她的规矩你早懂了，怎么接？"}};
+const menuPrompt=(kind)=>{ const n=VN(); if(n<=1) return null;
+  const base=(MENU_PROMPTS[kind]||{})[Math.min(6,n)]||"";
+  return n>6 ? base+"（第"+n+"次）" : base; };
+const MENU_TONES={2:"whisper",3:"breathy",4:"nervous",5:"lazy",6:"casual"};
+const menuTone=()=>MENU_TONES[Math.min(6,VN())]||"whisper";
+function refuseMenuNodes(){
+  const t=tech(), m=menuOf(t);
+  return [T(m.refuse,{show:["tech","hero"],tone:"warm"}),
+    narr(VN()<=1?"她愣了一下，随即笑了。有些拒绝，反而让距离更近了一点。"
+      :VN()===2?"她愣了一下，随即笑了。第二次拒绝，她看你的眼神更不一样了。"
+      :VN()===3?"她笑了。熟客的克制，比什么暗号都让她安心。"
+      :VN()===4?"危机夜里你还能管住自己，她长出一口气，肩膀都松了下来。"
+      :VN()===5?"抉择夜你拒绝了暗号。她看着你，像是重新认识了你一遍。"
+      :"老客户的克制，她早就习惯了，笑着给你续了茶。"),
+    gen(()=>{ applyFx({favor:2,nerve:1,flag:"menuRefused",echo:"你拒绝了隐藏菜单，她反而更信任你了。"}); return []; })];
+}
+function serviceTail(level){
+  const t=tech(), m=menuOf(t);
+  const after=[
+    bg("warm","assets/spa-bg.webp"),
+    narr(VN()<=1?"音乐还在放，灯光一点点调回来。她递过热毛巾，又倒了杯水，动作自然得像什么都没发生。"
+      :VN()===2?"音乐还在放，雨声敲着窗。她递过热毛巾，动作比第一次自然多了，像老夫老妻。"
+      :VN()===3?"灯光调回来，她先给你倒水，再整理自己的衣角。熟客之间，不用多说什么。"
+      :VN()===4?"门外的脚步声远了。灯光调回来，她后背全是汗，却先给你递了毛巾。"
+      :VN()===5?"音乐停了，灯光调回来。她看着你，很久没说话。有些话，事后比事前更难开口。"
+      :"灯光调回来，她递过毛巾，笑着说老客户就是省心。"),
+    T(m.after.replace(/九[二五八]项目/,({92:"九二",95:"九五",98:"九八"})[level]+"项目"),{show:["tech","hero"],shot:"mid",tone:"lazy"}),
+    me(level>=95?"……我这心跳，还没降下来呢。":"……呼。刚才那段，计时器都显得多余了。"),
+    narr("有些话不用说破。账单上只会写一行："+level+"项目。懂的都懂。")];
+  const interruptChoice=choice(menuPrompt("interrupt")||"手机忽然震了——这时候，你怎么办？",[
+    opt("不接，继续","心跳漏拍 · 风险拉满",{bold:2,risk:2,flag:"ignoredCall",echo:"你没接电话，她挑了挑眉，节奏没停。"},
+      [narr("你把手机翻扣在床头。震动停了，包间里只剩下音乐，和两个人的呼吸。"),
+       me("……不管它。继续。",{tone:"whisper"})].concat(after),"不接"),
+    opt("接起来，装正经","瞬间正经 · 她配合你演",{nerve:2,risk:-1,favor:1,flag:"actedProper",echo:"你接起电话装正经，她在旁边配合得天衣无缝。"},
+      [me("喂？我在洗脚呢，正规的，马上就完事了。"),
+       T(m.interrupt,{show:["tech","hero"],shot:"mid",tone:"serious"}),
+       narr("电话挂断。两个人对视一眼，差点笑出声。刚才的氛围，碎了一地，又有点好笑。")].concat(after),"装正经"),
+    opt("嘘——让她别出声","掩耳盗铃 · 刺激加倍",{bold:2,risk:3,flag:"hushedHer",echo:"你让她别出声，她憋着笑，肩膀直抖。"},
+      [me("嘘……别出声，我看看是谁。",{tone:"whisper"}),
+       narr("她立刻屏住呼吸，眼睛却弯成了月牙。手机震了三下，停了。她凑到你耳边，气声说——"),
+       T("哥，你这胆子，刚才可没这么小。",{show:["tech","hero"],shot:"close",tone:"whisper"})].concat(after),"别出声")
+  ]);
+  return [narr(VN()<=1?"就在这时，床头的手机震了起来。嗡——嗡——，在安静的包间里格外刺耳。"
+      :VN()===2?"就在这时，死党的语音电话打了进来，铃声在雨夜里格外响。她挑眉看着你。"
+      :VN()===3?"就在这时，老婆的消息弹了出来：定位怎么又在那家店？你的心跳漏了一拍。"
+      :VN()===4?"就在这时，门外临检的脚步声停住了，经理在走廊里咳嗽了一声——暗号警告。"
+      :VN()===5?"就在这时，她的手机震了，屏幕上是调店通知。她看了一眼，又看向你。"
+      :"就在这时，隔壁李哥敲了敲墙，唱戏似的哼哼又响了起来。"),
+    interruptChoice];
+}
+function serviceNodes(level,price){
+  const t=tech(), m=menuOf(t);
+  const shot=level>=95?"close":"mid";
+  const L=[];
+  L.push(gen(()=>{ applyFx({service:level,servicePrice:price,spent:price,flag:"service"+level,
+    meme:level+"项目 · 懂的都懂",echo:"你点了"+level+"项目，账单上只写暗号，懂的都懂。"});
+    S.clockMin+=(level===92?20:level===95?30:45); updateHud(); return []; }));
+  L.push(T(m.confirm,{show:["tech","hero"],shot:"mid",tone:"low"}));
+  L.push(bg("intimate","assets/cg-door.webp"));
+  L.push(narr(VN()<=1?"她起身调暗灯光，锁上门，把音乐调大了一格。门外走廊的脚步声，忽然变得很远。"
+    :VN()===2?"她起身调暗灯光，锁门的手比第一次稳。窗外雨声哗哗，包间里只剩下你们两个人。"
+    :VN()===3?"她调暗灯光，锁门，动作行云流水。熟客的默契，不用多说一句话。"
+    :VN()===4?"她调暗灯光，锁门时手有点抖。门外临检的风声，让这间房显得格外安静。"
+    :VN()===5?"她慢慢调暗灯光，锁上门。最后一次在这间房里，她的动作格外慢。"
+    :"她调暗灯光锁上门，老客户的流程，她闭着眼睛都不会错。"));
+  L.push(T(m.dim,{show:["tech","hero"],shot:"mid",tone:"whisper"}));
+  L.push(bg("intimate","assets/cg-room.webp"));
+  L.push(narr(VN()<=1?"距离一点点拉近。定制穿着的衣料擦过毯子，香气混着精油味，计时器的秒针咔哒咔哒，像在催，又像在等。"
+    :VN()===2?"距离拉近，她身上是雨夜的潮气混着精油香。第二次了，你的心跳还是不争气。"
+    :VN()===3?"她靠过来，呼吸都熟了。计时器的秒针咔哒咔哒，你们谁都没去看它。"
+    :VN()===4?"她靠得很近，声音压到最低。门外越是风声紧，房里越是安静得能听见心跳。"
+    :VN()===5?"她靠过来，额头几乎贴着你的额头。五次了，距离从来没有这么近过。"
+    :"她靠过来，老客户的距离，不用试探，直接默契。"));
+  L.push(T(m.close,{show:["tech","hero"],shot:shot,tone:"whisper"}));
+  L.push(me(level>=98?"九八……我这算不算，玩得太大了。":
+    level===95?"九五……我先说好，我有点紧张。":"九二……你、你轻点，我怕痒。",{tone:"nervous"}));
+  L.push(bg("intimate","assets/cg-close.webp"));
+  L.push(T(m.proc1,{show:["tech","hero"],shot:shot,tone:"breathy"}));
+  L.push(narr(VN()<=1?"隔壁包间传来李哥的哼哼声，断断续续。你们这边，却安静得只剩下呼吸和音乐。"
+    :VN()===2?"隔壁李哥的哼哼混着雨声，你们这边安静得只剩下呼吸。她憋着笑，肩膀直抖。"
+    :VN()===3?"隔壁的动静照旧，你们这边却像另一个世界。熟客局，连安静都是默契。"
+    :VN()===4?"隔壁忽然也安静了——临检的脚步经过走廊。你们屏住呼吸，她的手却没停。"
+    :VN()===5?"隔壁李哥还在唱戏，你们这边安静得像告别。她忽然轻轻叹了口气。"
+    :"隔壁李哥照旧投入，你们这边照旧安静。老客户的夜晚，就这么稳。"));
+  if(VN()>=2&&arcStage(t,VN())) L.push(T(arcVisit(t,arcStage(t,VN())).proc,{show:["tech","hero"],shot:"close",tone:menuTone()}));
+  L.push(T(m.proc2,{show:["tech","hero"],shot:"close",tone:"laugh"}));
+  if(level>=98){
+    L.push(narr("九八的节奏明显更慢，也更磨人。经理的脚步声在门外停了两秒，又走远了，你后背全是汗。"));
+    L.push(me("……刚才门外，是不是有人？",{tone:"whisper"}));
+    L.push(T("怕什么，门锁着呢。哥，你这胆子，还敢点九八。",{show:["tech","hero"],shot:"close",tone:"whisper"}));
+  }
+  const tail=serviceTail(level);
+  L.push(choice(menuPrompt("process")||(level+"项目进行中——你想怎么继续？"),[
+    opt("继续，别停","诚实派 · 节奏交给她",{favor:2,bold:1,echo:"你说了继续，她笑你诚实，节奏更稳了。"},
+      [me("继续……别停。",{tone:"whisper"}),
+       T(m.cont,{show:["tech","hero"],shot:"close",tone:"breathy"})].concat(tail),"继续"),
+    opt("调情：「你今晚真好看。」","嘴甜派 · 她吃这一套",{favor:2,bold:1,echo:"你夸她好看，她嘴上嫌弃，手上更温柔了。"},
+      [me("你今晚……真好看。"),
+       T(m.flirt,{show:["tech","hero"],shot:"close",tone:"laugh"})].concat(tail),"调情"),
+    opt("加钟，再来一轮","加钟派 · 计时器重置",{spent:t.price,extraSpent:t.price,clock:1,favor:2,flag:"serviceExtra",meme:"加钟再来",echo:"你中途加了钟，她眼睛弯成了月牙。"},
+      [me("加钟。再来一个钟，今晚不赶时间。"),
+       T(t.addClock,{show:["tech","hero"],shot:"mid",tone:"warm"}),
+       narr("前台在门外应了一声，计时器重新开始走。有些话，刚才没说完；有些事，现在才敢继续。")].concat(tail),"加钟"),
+    opt("喊停，装正经","喊停派 · 说停就停",{nerve:2,favor:1,flag:"serviceStopped",echo:"你中途喊停，她立刻停下，还给你倒了水。"},
+      [me("停、停一下。我……我还是正经按吧。"),
+       T(m.stop,{show:["tech","hero"],shot:"mid",tone:"warm"}),
+       bg("warm","assets/spa-bg.webp"),
+       narr("她立刻停下，调亮灯光，递过水杯。说停就停，这是规矩，也是体面。")],"喊停")
+  ]));
+  return L;
+}
+function confirmServiceChoice(level,price){
+  const t=tech(), m=menuOf(t);
+  const cut=(t.id==="t88"||t.id==="t11")?0:(level>=95?50:20);
+  const newPrice=price-cut;
+  return choice((menuPrompt("confirm")?menuPrompt("confirm")+"（"+level+"项目 ¥"+price+"）":level+"项目，¥"+price+"。成交吗？"),[
+    opt("成交，"+level+"项目¥"+price,"爽快派 · 暗号对上",{bold:1,favor:1,echo:"你爽快成交，她说你是个痛快人。"},
+      [me("成交。就这个价，开始吧。")].concat(serviceNodes(level,price)),"成交"),
+    opt("砍砍价：「"+level+"便宜点呗。」","砍价派 · 看她反应",{bold:1,echo:"你砍了价，她的反应比价钱还有意思。"},
+      [me("便宜点呗，老客户了。"),
+       T(m.bargain,{show:["tech","hero"],tone:"playful"}),
+       choice((menuPrompt("bargain")?menuPrompt("bargain")+"（¥"+newPrice+"）":(cut?("她让到 ¥"+newPrice+"，成交吗？"):"她不让价，成交吗？")),[
+         opt("成交，¥"+newPrice,"见好就收",{favor:1,echo:"砍价成交，她笑你会过日子。"},
+           [me("行，成交。")].concat(serviceNodes(level,newPrice)),"成交"),
+         opt("还是算了，不做"+level+"了","临门一脚退缩",{nerve:1,echo:"你临门退缩，她耸耸肩，说下次想好了再来。"},
+           refuseMenuNodes(),"算了")
+       ])],"砍价"),
+    opt("算了，"+level+"我不做了","克制派 · 见好就收",{nerve:2,echo:"你克制地算了，她反而高看你一眼。"},
+      [me("算了算了，我还是正经按吧。")].concat(refuseMenuNodes()),"克制")
+  ]);
+}
+function pickLevelChoice(explained){
+  const t=tech(), m=menuOf(t);
+  const opts=[];
+  if(m.p92) opts.push(opt("点92，¥"+m.p92,"暗号对上 · 懂的都懂",{bold:1,echo:"你点了92，她压低声音确认规矩。"},
+    [me("那就……九二吧。",{tone:"low"}),confirmServiceChoice(92,m.p92)],"92"));
+  if(m.p95) opts.push(opt("点95，¥"+m.p95,"进阶暗号 · 心跳加速",{bold:2,risk:1,echo:"你点了95，她挑眉，说你胆子不小。"},
+    [me("九五。我……想试试九五。",{tone:"low"}),confirmServiceChoice(95,m.p95)],"95"));
+  if(!m.p95 && m.p92) opts.push(opt("点95，行不行？","试探底线 · 她有规矩",{bold:2,echo:"你试探95，她明确划了线。"},
+    [me("九五……行不行？价钱好商量。"),
+     T(revealLine(t,m,"ask"),{show:["tech","hero"],tone:"low"}),
+     choice(menuPrompt("only92")||"她只做92，你怎么选？",[
+       opt("92也行，听你的","尊重规矩",{favor:2,echo:"你尊重她的规矩，她明显放松下来。"},
+         [me("行，九二就九二，听你的。"),confirmServiceChoice(92,m.p92)],"尊重"),
+       opt("那算了，正经按","克制派",{nerve:1,echo:"你算了，她说你是个有数的人。"},
+         refuseMenuNodes(),"算了")
+     ])],"试探"));
+  if(m.p98 && !explained) opts.push(opt("点98，¥"+m.p98,"彩蛋暗号 · 胆大包天",{bold:3,risk:2,flag:"asked98",echo:"你点了98，她挑眉，说你果然胆大。"},
+    [me("九八。我想试试九八。",{tone:"low"}),confirmServiceChoice(98,m.p98)],"98"));
+  else if(!explained) opts.push(opt("装不懂：「92、95是啥意思？」","装不懂 · 逼她说直白",{favor:1,echo:"你装不懂，她被你逼得耳根发红。"},
+    [me("九二、九五……是啥意思啊？我听不懂。"),
+     T(revealLine(t,m,"explain"),{show:["tech","hero"],tone:"low"}),
+     narr("她说完，自己先笑了。有些暗号，说破了，就不叫暗号了。"),
+     gen(()=>{ return [pickLevelChoice(true)]; })],"装不懂"));
+  opts.push(opt("拒绝：「我正经人。」","正经派 · 管住自己",{nerve:2,echo:"你拒绝了隐藏菜单，她反而更信任你。"},
+    [me("我正经人，就洗个脚。")].concat(refuseMenuNodes()),"拒绝"));
+  return choice(menuPrompt(explained?"levelX":"level")||(explained?"暗号说破了，点哪个？":"92，还是95？隐藏菜单摆在面前"),opts.slice(0,4));
+}
+function buildMenuScene(){
+  const t=tech(), m=menuOf(t), L=[];
+  const trust=S.favor+(MEM.boundTech===t.id?3:0)+((scriptMem&&scriptMem.lastTech===t.id)?2:0)
+    +((scriptMem&&scriptMem.totalRecharge>=1000)?2:0)+visitsWith(t.id)*4+(VN()>=2?3:0)
+    +(S.story==="solo"&&VN()<=1?-4:S.story==="client"?1:S.story==="friend"||S.story==="birthday"?1:0);
+  const sheHints=m.menu!=="none" && (trust>=11 || S.bold>=5 || (scriptMem&&scriptMem.lastService>0));
+  L.push(narr(VN()<=1?"时钟走过一半，包间里的气氛，忽然变得有点不一样。她停下手，看着你，欲言又止。"
+    :VN()===2?"时钟走过一半，雨声渐小。她停下手，看着你，欲言又止——第二次了，有些话不用试探。"
+    :VN()===3?"时钟走过一半，她停下手，似笑非笑。熟客之间，暗号就是一句眼神的事。"
+    :VN()===4?"时钟走过一半，门外风声正紧。她停下手，压低声音，欲言又止。"
+    :VN()===5?"时钟走过一半，她停下手，看着你。抉择夜，有些话再不说就来不及了。"
+    :"时钟走过一半，她停下手，老客户的默契在空气里发酵。"));
+  if(m.menu==="none"){
+    L.push(T(m.hint,{show:["tech","hero"],tone:"warm"}));
+    if(VN()>=2&&arcStage(t,VN())) L.push(T(arcVisit(t,arcStage(t,VN())).proc,{show:["tech","hero"],shot:"mid",tone:menuTone()}));
+    L.push(choice(menuPrompt("none")||(t.name+"把话说得很直，你怎么接？"),[
+      opt("「行，咱就正经聊。」","尊重派 · 她松了口气",{favor:3,nerve:1,flag:"menuRefused",echo:"你尊重她的规矩，她陪你聊了很久。"},
+        [me("行，咱就正经按，正经聊。"),
+         T(m.refuse,{show:["tech","hero"],tone:"warm"}),
+         narr("她明显放松下来，话也多了。有些信任，就是这么来的。")],"尊重"),
+      opt("「真没有？加钱也不行？」","死缠烂打 · 她会冷脸",{bold:2,favor:-3,risk:1,flag:"pushedMenu",echo:"你死缠烂打，她的笑容消失了。"},
+        [me("真没有？加钱也不行？"),
+         T(t.refuse,{show:["tech","hero"],tone:"cold"}),
+         narr("包间里的温度，降了好几度。剩下的时间，她只按脚，不说话。")],"死缠"),
+      opt("「为啥不做？讲讲你的故事。」","走心派 · 听她说",{favor:2,echo:"你问起她的故事，她沉默两秒，才开口。"},
+        [me("为啥不做？……讲讲你的故事呗。"),
+         T(t.chat[2],{show:["tech","hero"],tone:"warm"}),
+         narr("她讲得很慢。你听得很认真。有些故事，比隐藏菜单值钱。")],"走心")
+    ]));
+    return L;
+  }
+  if(sheHints){
+    L.push(T(m.hint,{show:["tech","hero"],tone:"casual"}));
+    L.push(pickLevelChoice());
+    return L;
+  }
+  L.push(narr("她没开口。隐藏菜单这种事，要么她暗示，要么你装懂主动问——问错了，可是要尴尬的。"));
+  L.push(choice(menuPrompt("ask")||("隐藏菜单，你问不问？"+t.name+"的态度是「"+m.attitude+"」"),[
+    opt("装懂：「你们这儿有92、95吗？」","装懂派 · 主动出击",{bold:2,risk:1,flag:"askedMenu",echo:"你装懂主动问，她愣了一下，笑了。"},
+      [me("那个……你们这儿，有九二、九五吗？",{tone:"low"}),
+       T(revealLine(t,m,"ask"),{show:["tech","hero"],tone:"low"}),
+       gen(()=>{ return [pickLevelChoice(true)]; })],"装懂"),
+    opt("试探：「隔壁说的92是啥？」","试探派 · 借隔壁打掩护",{bold:1,echo:"你借隔壁试探，她心领神会。"},
+      [me("刚才隔壁喊的九二……是啥项目啊？"),
+       T(revealLine(t,m,"ask"),{show:["tech","hero"],tone:"low"}),
+       gen(()=>{ return [pickLevelChoice(true)]; })],"试探"),
+    opt("装懂问98：「98有吗？」","彩蛋试探 · 胆大包天",{bold:3,risk:2,flag:"asked98",echo:"你问了98，她的反应出乎意料。"},
+      [me("九八……你们这儿有吗？",{tone:"low"})].concat(m.p98?[
+        T(revealLine(t,m,"ask"),{show:["tech","hero"],tone:"low"}),
+        narr("九八，她居然真有。价钱摆在那儿，胆子也得跟上。"),
+        confirmServiceChoice(98,m.p98)]:[
+        T(t.refuse,{show:["tech","hero"],tone:"laugh"}),
+        narr("九八她不做。笑完，她压低声音，把真正的菜单递了过来。"),
+        gen(()=>{ return [pickLevelChoice(true)]; })]),"98"),
+    opt("不问，正经按","正经派 · 管住好奇心",{nerve:2,favor:1,flag:"menuRefused",echo:"你没问隐藏菜单，她反而主动聊起了天。"},
+      [me("……没事，你继续按吧。"),
+       T(m.refuse,{show:["tech","hero"],tone:"warm"})],"不问")
+  ]));
+  return L;
 }
 
 /* ============ 剧情：第三至七章 ============ */
@@ -1845,7 +2827,7 @@ function buildScript2(){
     const t=tech(); const L=[];
     L.push(narr("她坐在小凳上，手法不紧不慢。"+t.hands));
     L.push(T(t.chat[0],{show:["tech","hero"]}));
-    L.push(choice("聊什么？计时可不等人",[
+    L.push(choice("聊什么？"+t.name+"等你开口，计时可不等人",[
       opt("聊工作：「最近项目压得喘不过气。」","成年人的疲惫",{favor:1,topic:"上次聊了工作烦心事",echo:"你聊起工作，她听得很认真，还记住了细节。"},
         [me("最近项目压得喘不过气，天天加班，腰就是这么废的。"),
          T(t.chat[1]),
@@ -1866,35 +2848,39 @@ function buildScript2(){
     ]));
     L.push(narr("聊着聊着，气氛松了下来。她忽然凑近了些，声音压低。"));
     L.push(T(t.push));
-    L.push(choice("推项目了，你接不接？",[
-      opt("「加！听你的。」","爽快派 · 钱包在哭",{spent:128,favor:2,meme:"推项目",echo:"你爽快加了项目，她眼睛亮了一下。"},
-        [me("加。听你的，你说加啥就加啥。"),
+    L.push(choice(t.name+"推她的绝活「"+t.skill+"」，你接不接？",[
+      opt("「加，就加你的"+t.skill.split(" · ")[0]+"。」","爽快派 · 冲她的绝活",{spent:128,extraSpent:128,favor:2,meme:"推项目",echo:"你加了她的绝活项目，她眼睛亮了一下。"},
+        [me("加。就加你最拿手的那个。"),
          T("哟，爽快。哥你这样的客人，我最喜欢——我是说，最省心。")],"爽快"),
-      opt("「先说清总价，别最后吓我。」","精明派 · 问清总价",{nerve:1,meme:"推项目",echo:"你问清总价，她笑着报了个数，一分不多。"},
-        [me("先说清总价啊，别结账的时候吓我一跳。"),
-         T("放心，明码标价。加完一共这个数，童叟无欺。哥你还挺会过日子。")],"精明"),
-      opt("「不加，我就出差两三天。」","经典拒绝话术",{meme:"我就出差两三天",echo:"你祭出『出差两三天』，她当场笑出声。"},
-        [me("不加了，我就出差两三天，马上就走。"),
+      opt("「先按完这个，再决定。」","拖延派 · 她记着这句话",{nerve:1,flag:"delayedPush",meme:"推项目",echo:"你说先按完再决定，她说这话她可记下了。"},
+        [me("先按完这个，再决定加不加。"),
+         T("行，这话我记下了。待会儿我可要问你的，哥。")],"拖延"),
+      opt("「不加，今晚就这一个钟。」","克制派 · 把话说死",{nerve:1,meme:"推项目",echo:"你把话说死，她耸耸肩，说那就把这一个钟按透。"},
+        [me("不加了，今晚就这一个钟。"),
          T(t.refuse),
-         T("哥，这话我一周听八遍。你是本地人吧？口音都出卖你了。")],"拒绝")
+         T("行，那我就把这一个钟给你按透，不亏你。")],"克制")
     ]));
-    L.push(T("哥，喝点什么？菊花茶、柠檬水，还是……我给你倒杯热水，养生。"));
-    L.push(choice("喝点什么？",[
-      opt("「菊花茶吧，降降火。」","养生派 · 火气有点大",{nerve:1,echo:"你点了菊花茶，她说降降火也好。"},
-        [me("菊花茶吧，降降火。"),
+    const mDrink=menuOf(t).drink;
+    L.push(T("哥，喝点什么？我这儿有"+mDrink+"，我自己也喝这个。"));
+    L.push(choice("喝点什么？她推荐"+mDrink,[
+      opt("「就"+mDrink+"，降降火。」","养生派 · 火气有点大",{nerve:1,echo:"你点了她推荐的茶，她说降降火也好。"},
+        [me("就这个吧，降降火。"),
          T("嗯，降降火。哥你这火，是熬夜熬的，还是……别的？")],"养生"),
-      opt("「你喝什么，我喝什么。」","跟随派 · 同款快乐",{favor:1,bold:1,echo:"你跟她喝同款，她给你倒了满满一杯。"},
+      opt("「你喝什么，我喝什么。」","同款派 · 跟她一个杯子味",{favor:1,bold:1,echo:"你跟她喝同款，她给你倒了满满一杯。"},
         [me("你喝什么，我喝什么。"),
-         T("哟，跟我同款啊。行，柠檬水，酸酸甜甜的，像今晚。")],"同款")
+         T("哟，跟我同款啊。行，满上，酸酸甜甜的，像今晚。")],"同款"),
+      opt("「先给你倒一杯，你也累了。」","关心派 · 她愣了一下",{favor:2,flag:"caredDrink",echo:"你先给她倒水，她愣了一下，说很少有客人这样。"},
+        [me("先给你倒一杯吧，你按了这么久，也累了。"),
+         T("……哥，很少有客人先想着我。谢谢啊，这杯我干了。")],"关心")
     ]));
     L.push(narr("手法渐入佳境。你舒服得直哼哼，又赶紧收住，怕显得没见过世面。"));
-    L.push(choice("夸她一句？",[
-      opt("「你手法真好，全店第一吧？」","直球夸奖",{favor:2,meme:"点名夸奖",echo:"你夸她全店第一，她嘴上谦虚，手上更卖力了。"},
-        [me("你手法真好。全店第一吧？"),
-         T(t.praise)],"夸奖"),
-      opt("「下次来，我还点你。」","锁客的双向奔赴",{favor:2,flag:"promised",meme:"下次还点你",echo:"你说下次还点她，她说这话她可记下了。"},
-        [me("下次来，我还点你。就你了。"),
-         T("这话我可记下了。哥，说话算话，下次不来，我可要念叨你。")],"承诺"),
+    L.push(choice("夸"+t.name+"一句？",[
+      opt("「你这"+t.skill.split(" · ")[0]+"，全店第一吧？」","夸绝活 · 夸到点子上",{favor:2,flag:"praisedSkill",meme:"点名夸奖",echo:"你夸她的绝活，她嘴上谦虚，手上更卖力了。"},
+        [me("你这手法，全店第一吧？"),
+         T(t.praise)],"夸绝活"),
+      opt("「你手酸不酸？歇会儿吧。」","关心派 · 她很少被问",{favor:2,flag:"caredHands",echo:"你问她手酸不酸，她说这话比小费还暖。"},
+        [me("你手酸不酸？要不歇会儿，我不赶时间。"),
+         T("……哥，你这话，比小费还让我开心。没事，我手有劲儿着呢。")],"关心"),
       opt("沉默是金，继续哼哼","用哼哼表达一切",{nerve:1,echo:"你用哼哼代替了千言万语，她都听懂了。"},
         [narr("你闭着眼，哼哼了两声。"),
          T("嗯，听懂了。舒服就多哼两声，不收费。")],"沉默")
@@ -1911,7 +2897,7 @@ function buildScript2(){
     L.push(me("……你说。"));
     L.push(T("你，起飞不起飞？",{meme:"起飞不起飞"}));
     L.push(narr("包间里安静了两秒。你的大脑飞速运转：起飞？什么起飞？是我想的那个起飞吗？"));
-    L.push(choice("「起飞不起飞」——你怎么接？",[
+    L.push(choice("「起飞不起飞」——"+t.name+"似笑非笑，你怎么接？",[
       opt("「起飞！必须起飞！」","装懂派 · 先答应再说",{bold:3,risk:2,flag:"flyPretend",meme:"起飞降落",echo:"你不懂装懂喊了起飞，她笑得直不起腰。"},
         [me("起飞！必须起飞！"),
          T("……哥，你知道起飞是啥吗，你就起飞。"),
@@ -1951,20 +2937,24 @@ function buildScript2(){
       t22:"时间在你这儿，流速不一样。跟别人聊是熬钟，跟你聊……像翻一本好书，舍不得合上。",
       t11:"说真的，给你拉伸我最有成就感。别的客人哼哼唧唧，你咬牙坚持。哥，你不一样。"};
     L.push(T(BOND[t.id]));
-    L.push(choice("这句『你和别的客人不一样』，你信吗？",[
+    L.push(choice(t.name+"这句『你和别的客人不一样』，你信吗？",[
       opt("「我信。你也是，不一样的技师。」","双向奔赴 · 情感绑定完成",{favor:3,meme:"你和别的客人不一样",echo:"你信了她的话，她也信了你的。绑定完成。"},
         [me("我信。你也是，不一样的技师。"),
          T("……哥，你这句，比加钟还让我高兴。")],"信了"),
       opt("「这话你对每个客人都说吧？」","清醒派 · 拆穿话术",{bold:2,favor:1,meme:"你和别的客人不一样",echo:"你拆穿话术，她笑着承认一半，又留了一半。"},
         [me("这话……你对每个客人都说吧？"),
          T("一半一半吧。话术是话术，但今晚这句，是真的。你爱信不信。")],"清醒"),
-      opt("装不懂：「哪不一样？我脚大？」","装不懂 · 逼她说直白",{favor:2,meme:"你和别的客人不一样",echo:"你装不懂问哪不一样，她被你逼得耳根发红。"},
-        [me("哪不一样？我脚比较大？"),
-         T("……哥，你故意的吧。非要我说直白？我说不出口，你自己品。")],"装不懂")
+      opt("反问：「你对我，不也不一样？」","反将一军 · 她耳根发红",{favor:2,bold:1,meme:"你和别的客人不一样",echo:"你反问她，她被将了一军，耳根发红。"},
+        [me("你对我，不也不一样？刚才那话，可不像对客人说的。"),
+         T("……哥，你学坏了。非要我说直白？我说不出口，你自己品。")],"反问")
     ]));
     L.push(T("哥，你这人……挺有意思的。"));
     L.push(me("有意思？那是夸我还是损我？"));
     L.push(T("你猜。猜对了……也不告诉你。"));
+    L.push(ch("插 章","92，还是95","隐藏菜单 · 懂的都懂"));
+    L.push(bg("intimate"));
+    L.push(gen(()=>buildMenuScene()));
+    L.push(bg("warm","assets/spa-bg.webp"));
     return L;
   }));
   /* ---- 第五章 隔壁 + 老婆查岗 ---- */
@@ -1974,28 +2964,30 @@ function buildScript2(){
     L.push(narr("正聊得热乎，隔壁包间忽然传来动静——"));
     L.push(say("neighbor","（隔壁）哎哟哟哟——轻点轻点！啊——舒服！",{show:["tech","hero"]}));
     L.push(narr("你和她对视一眼。空气凝固了。"));
-    L.push(choice("隔壁这动静，你怎么评价？",[
+    L.push(choice("隔壁这动静，"+t.name+"憋着笑，你怎么评价？",[
       opt("「隔壁……挺投入啊。」","心照不宣",{bold:1,meme:"隔壁包间",echo:"你说隔壁挺投入，她憋着笑点头。"},
         [me("隔壁……挺投入啊。"),
          T("那是李哥，老客户了，每次按脚都跟唱戏似的。你习惯就好。")],"调侃"),
       opt("「你们这墙，隔音不行啊。」","转移话题",{nerve:1,meme:"隔壁包间",echo:"你吐槽隔音，她说隔音好就没这乐子了。"},
         [me("你们这墙，隔音不行啊。"),
          T("隔音太好，哪来这乐子。哥，你听听，多热闹。")],"吐槽"),
-      opt("默默把被子拉高","假装什么都没听见",{nerve:-1,meme:"隔壁包间",echo:"你拉高被子，她笑你像个受惊的鹌鹑。"},
-        [narr("你默默把毯子拉到下巴。"),
-         T("哥，你这反应，跟受惊的鹌鹑似的。放心，咱这是正规店。")],"装傻")
+      opt("敲敲墙：「李哥，小点声！」","隔墙互动 · 隔壁回敲",{bold:1,favor:1,meme:"隔壁包间",echo:"你敲墙喊话，隔壁回敲三下，她笑得直不起腰。"},
+        [narr("你抬手敲了敲墙：李哥，小点声，隔壁还有人呢！"),
+         say("neighbor","（隔壁）哎哟，对不住对不住！你继续，你继续！"),
+         T("哈哈哈，哥你还跟隔壁互动上了。李哥这人，就怕别人不理他。")],"敲墙")
     ]));
     L.push(narr("就在这时，你的手机震了。屏幕上两个字：老婆。"));
     L.push(narr("视频电话。"));
     L.push(T("……接啊。看我干嘛，我又不会出声。",{show:["tech","hero"]}));
+    if(S.service) L.push(narr("你下意识摸了摸口袋里的服务单——上面写着"+S.service+"项目。这一刻，它比定位还烫手。"));
     L.push(choice("老婆查岗！视频电话，你接不接？",[
-      opt("坦然接：「老婆，我在洗脚，正规的。」","坦白派 · 镜头扫一圈",{nerve:2,favor:1,meme:"老婆查岗",echo:"你坦然接了视频，还扫了一圈包间，老婆说回来带点水果。"},
+      opt("坦然接：「老婆，我在洗脚，正规的。」","坦白派 · 镜头扫一圈",{nerve:2,favor:1,wifeResult:"坦白接视频",meme:"老婆查岗",echo:"你坦然接了视频，还扫了一圈包间，老婆说回来带点水果。"},
         [me("老婆，我在洗脚呢，正规店，你看——"),
          narr("你把镜头扫了一圈：泡脚桶、价目表、墙上的营业执照。"),
          say("wife","（电话里）……行吧。腰好点没？回来路上带点水果。"),
          me("好嘞！"),
          T("哥，你这家庭地位……还挺稳。坦坦荡荡的，难怪你耳朵红得理直气壮。")],"坦白"),
-      opt("挂掉，回消息：「在加班。」","撒谎派 · 心跳如鼓",{bold:2,risk:3,flag:"liedWife",meme:"老婆查岗定位",echo:"你撒谎说在加班，手机定位却诚实得可怕。"},
+      opt("挂掉，回消息：「在加班。」","撒谎派 · 心跳如鼓",{bold:2,risk:3,flag:"liedWife",wifeResult:"撒谎被定位",meme:"老婆查岗定位",echo:"你撒谎说在加班，手机定位却诚实得可怕。"},
         [narr("你手忙脚乱挂掉视频，回了条消息：在加班，开会呢。"),
          T("哥……你撒谎的时候，手都在抖。"),
          me("别说话，让我缓缓。"),
@@ -2003,7 +2995,7 @@ function buildScript2(){
          say("wife","（消息）在足浴店加班？你们公司福利挺好啊。"),
          me("……完了。"),
          T("哥，我先声明，我什么都没干。你的家庭会议，我可不参加。")],"撒谎"),
-      opt("接，但让她别出声","掩耳盗铃派",{bold:1,risk:2,flag:"hidTech",meme:"老婆查岗",echo:"你让她别出声，她憋笑憋得肩膀直抖。"},
+      opt("接，但让她别出声","掩耳盗铃派",{bold:1,risk:2,flag:"hidTech",wifeResult:"让她别出声",meme:"老婆查岗",echo:"你让她别出声，她憋笑憋得肩膀直抖。"},
         [me("嘘——你别出声，我接个电话。"),
          T("……行。我不出声。我就看着你演。"),
          me("喂，老婆，我在外面应酬呢，马上回。"),
@@ -2028,15 +3020,25 @@ function buildScript2(){
     L.push(me("我……我这是正规洗脚啊！"));
     L.push(T("哥，冷静。咱这是正规店，营业执照挂墙上呢。你越慌，越像有事。"));
     L.push(choice("警察查岗！你怎么办？",[
-      opt("坦然开门：「同志，我洗脚呢。」","坦荡派 · 身正不怕影子斜",{nerve:3,meme:"警察查岗",echo:"你坦然开门，警察看了一眼泡脚桶，点了点头。"},
-        [narr("你深吸一口气，拉开门。"),
+      opt(S.service?("指着单子：「同志，"+S.service+"项目，正规的。」"):"坦然开门：「同志，我洗脚呢。」",
+        S.service?"暗号解释 · 价目表救场":"坦荡派 · 身正不怕影子斜",
+        {nerve:3,policeResult:"坦然开门",meme:"警察查岗",echo:S.service?"你指着单子解释暗号，警察半信半疑，她在旁边憋笑。":"你坦然开门，警察看了一眼泡脚桶，点了点头。"},
+        S.service?[
+         narr("你深吸一口气，拉开门，手里捏着服务单。"),
+         me(S.service===92?"同志，我洗脚呢。这是单子，九二……啊不，项目都写着呢，正规的。":"同志，我洗脚呢。正规项目，这是价目表。"),
+         say("police","嗯？这单子上写的项目，怎么就一个数字？"),
+         T("同志，这是我们店的套餐编号，价目表墙上挂着呢，您看。"),
+         say("police","……行，例行检查消防。你们这编号，够简洁的。"),
+         narr("门关上，你后背全是汗。她憋着笑，肩膀直抖。"),
+         T("哥，刚才你那一下，演技可以啊。")]:[
+         narr("你深吸一口气，拉开门。"),
          me("同志，我洗脚呢。正规项目，这是价目表。"),
          say("police","嗯，例行检查，看看消防通道。……你这短裤挺别致。"),
          me("店里的，统一的，蓝色是灵魂。"),
          say("police","行，打扰了。注意安全，早点回家。"),
          narr("门关上，你长出一口气，腿有点软。"),
          T("哥，刚才你开门那一下，还挺帅的。")],"坦荡"),
-      opt("躲进衣柜！","做贼心虚派 · 衣柜里全是短裤",{risk:3,flag:"hidCloset",meme:"警察查岗",echo:"你躲进衣柜，里面挂满了蓝色小短裤。"},
+      opt("躲进衣柜！","做贼心虚派 · 衣柜里全是短裤",{risk:3,flag:"hidCloset",policeResult:"躲进衣柜",meme:"警察查岗",echo:"你躲进衣柜，里面挂满了蓝色小短裤。"},
         [narr("你一个箭步冲进衣柜，关上门。里面挂满了蓝色小短裤，你与它们融为一体。"),
          T("哥？！你躲什么啊！咱是正规的！"),
          say("police","（门外）开门，例行检查。"),
@@ -2046,7 +3048,7 @@ function buildScript2(){
          say("police","……你躲衣柜里干什么？"),
          me("我……我试衣服。对，试短裤。蓝色，灵魂。"),
          narr("警察沉默了三秒，在本子上记了一笔。你觉得那一笔，写的是『此人有病』。")],"心虚"),
-      opt("让她先出去，你装睡","装睡派 · 呼噜声太假",{bold:1,risk:2,meme:"警察查岗",echo:"你装睡打呼噜，警察说这呼噜打得挺有节奏。"},
+      opt("让她先出去，你装睡","装睡派 · 呼噜声太假",{bold:1,risk:2,policeResult:"装睡蒙混",meme:"警察查岗",echo:"你装睡打呼噜，警察说这呼噜打得挺有节奏。"},
         [me("你先出去，我装睡。"),
          T("哥，你这智商……行，你睡。"),
          narr("你闭眼，发出均匀的呼噜声。门开了。"),
@@ -2068,11 +3070,62 @@ function buildScript2(){
       opt("「正规洗脚，别瞎说。」","正经派 · 守口如瓶",{nerve:1,echo:"你守口如瓶，死党说你被拿捏了。"},
         [narr("你回：正规洗脚，别瞎说。"),
          narr("死党回：完了，你被拿捏了。别只找同一技师啊哥！"),
-         T("他说啥？……不用告诉我，我猜得到。")],"正经")
+         T("他说啥？……不用告诉我，我猜得到。")],"正经"),
+      opt("「充卡有坑没？先给我透个底。」","打探派 · 死党的经验之谈",{nerve:1,flag:"askedCardTrap",echo:"你问死党充卡坑，他回了一串血泪史。"},
+        [narr("你回：充卡有坑没？经理待会儿肯定推我。"),
+         narr("死党回：坑就是充完总想来。哥，量力而行，别上头。"),
+         T("跟死党取经呢？放心，我不坑你。坑你的，是你自己。")],"打探")
     ]));
     L.push(T("哥，今晚这一个钟，信息量够你回味一年的。"));
     L.push(me("可不是嘛。老婆查岗，警察查岗，就差我妈查岗了。"));
     L.push(narr("话音刚落，时钟咔哒一声——六十分钟，到了。"));
+    return L;
+  }));
+  /* ---- 故事线专属事件：视频 / 发票 / 颈椎 ---- */
+  A.push(gen(()=>{
+    const t=tech(); const L=[];
+    if(S.story==="friend"||S.story==="birthday"){
+      L.push(narr("手机震了，大炮发来一段视频——刚才你在大厅的样子，被他偷拍了。"));
+      L.push(say("friend","哥，你看你这表情，哈哈哈哈！我发群里了啊！",{show:["friend","hero"]}));
+      L.push(choice("大炮偷拍的视频要发群里，你怎么办？",[
+        opt("「删了！我请你下个钟。」","赎视频派 · ¥198",{spent:198,extraSpent:198,risk:-1,meme:"死党录视频",echo:"你花一个钟赎回视频，大炮说这买卖划算。"},
+          [me("删了删了！我请你下个钟，行了吧？"),
+           say("friend","成交！哥，你这视频，值一个钟，哈哈哈！")],"赎回"),
+        opt("「发吧，我坦坦荡荡。」","坦荡派 · 群里起哄",{nerve:2,bold:1,meme:"死党录视频",echo:"你坦坦荡荡，群里起哄起了一整晚。"},
+          [me("发吧。洗个脚而已，我坦坦荡荡。"),
+           narr("视频发进群里，起哄声刷了满屏。你看着，居然笑了。")],"坦荡"),
+        opt("抢手机删视频","动手派 · 包间大闹",{bold:2,risk:1,meme:"死党录视频",echo:"你冲去抢手机，她在旁边笑得直不起腰。"},
+          [narr("你一个箭步冲向隔壁包间，大炮举着手机满屋子跑。她在旁边笑得直不起腰。"),
+           me("大炮！你给我站住！")],"动手")
+      ]));
+    }else if(S.story==="client"){
+      L.push(narr("经理递过发票，压低声音：「哥，抬头开会议费，金额您看……」"));
+      L.push(say("manager","王总那间加上您这间，一共这个数。开多少，您一句话。",{show:["manager","hero"]}));
+      L.push(choice("报销发票开多少？财务的凝视在远方",[
+        opt("实开实报，一分不多","老实派 · 财务放心",{nerve:2,meme:"报销账单",echo:"你实开实报，经理说哥您是真老实。"},
+          [me("实开实报，一分不多。会议费就会议费，咱不虚开。"),
+           say("manager","哥，您这觉悟，财务见了都得夸。")],"老实"),
+        opt("多开一点，补贴家用","灰色派 · 风险自担",{bold:2,risk:3,flag:"invoiceGrey",meme:"报销账单",echo:"你多开了发票，心跳比查岗时还快。"},
+          [me("多开……一点吧。补贴家用，你懂的。"),
+           narr("经理心领神会。发票递过来，你手有点抖。这钱，拿着烫手。")],"灰色"),
+        opt("自费，不报了","清白派 · 花钱买安心",{nerve:1,spent:198,extraSpent:198,meme:"报销账单",echo:"你自费不报，花钱买安心，腰杆都直了。"},
+          [me("我这间自费，不报了。王总那间正常开。"),
+           say("manager","哥，讲究。陪客户还自费的，您是头一个。")],"清白")
+      ]));
+    }else{
+      L.push(narr("她按到你的颈椎，咔哒一声，整个人都松了。"));
+      L.push(T(t.chat[0],{show:["tech","hero"]}));
+      L.push(choice("颈椎松了，她问你平时怎么保养，你怎么答？",[
+        opt("「没保养，全靠加班硬撑。」","实话派 · 她心疼了",{favor:2,echo:"你说全靠硬撑，她手法放得更轻了。"},
+          [me("没保养，全靠硬撑。加班到半夜，哪有时间。"),
+           narr("她没说话，手法放得更轻了。有些心疼，不用说出口。")],"实话"),
+        opt("「以后常来，你给我保养。」","预约派 · 慢热升温",{favor:2,flag:"promised",echo:"你说以后常来，她笑着说一言为定。"},
+          [me("以后常来吧，你给我保养。颈椎交给你了。"),
+           narr("她笑着点头，说一言为定。慢热的局，温度一点点上来。")],"预约"),
+        opt("闭眼不说话，享受安静","安静派 · 无声默契",{nerve:2,favor:1,echo:"你闭眼享受安静，她把灯调暗了一格。"},
+          [narr("你闭上眼睛，什么都不说。她把灯调暗一格，包间里只剩下水声。")],"安静")
+      ]));
+    }
     return L;
   }));
   /* ---- 第七章 加钟充卡 ---- */
@@ -2081,9 +3134,11 @@ function buildScript2(){
     const t=tech(); const L=[];
     L.push(narr("她停下手，擦了擦，抬头看你。包间里安静下来。情感按分钟计费，余额不足了。"));
     L.push(narr("你忽然想起死党的话：团购第一钟便宜，加钟可是原价。钱包和心，开始打架。"));
-    L.push(T(t.addClock,{show:["tech","hero"],meme:"加钟吗，哥"}));
-    L.push(choice("加钟吗，哥？",[
-      opt("「加！再来一个钟。」","爽快加钟 · 聊天继续",{spent:t.price,clock:1,favor:2,meme:"加钟",echo:"你加了钟，她眼睛弯成了月牙。"},
+    L.push(T(S.flags.serviceExtra?"哥。还加吗？":t.addClock,{show:["tech","hero"],meme:"加钟吗，哥"})); /* 中途已加过钟则不原样重复加钟话术 */
+    if(S.service && !S.flags.serviceStopped) L.push(narr("刚才那段"+S.service+"项目的余温还没散。加不加钟，此刻不只是钱的问题。"));
+    if(S.flags.delayedPush) L.push(T("对了哥，你说先按完再决定加不加。……现在按完了，你决定吧。",{show:["tech","hero"]}));
+    L.push(choice("加钟吗，哥？——"+t.name+"在等你一句话",[
+      opt("「加！再来一个钟。」","爽快加钟 · 聊天继续",{spent:t.price,extraSpent:t.price,clock:1,favor:2,meme:"加钟",echo:"你加了钟，她眼睛弯成了月牙。"},
         [me("加。再来一个钟。"),
          T("哟，爽快。那咱继续——刚才聊到哪了？"),
          narr("时钟重新开始走。有些话，刚才没说完；有些话，现在才敢说。")],"加钟"),
@@ -2104,21 +3159,24 @@ function buildScript2(){
           [T(t2.lie), me("真的假的？"), T("你猜。猜对了，下次告诉你。")]));
         L2.push(narr("时钟又一次走到尽头。她看着你，没说话。"));
         L2.push(T("哥。还加吗？"));
-        L2.push(choice("还加吗？",[
-          opt("「再加一个！今晚聊透。」","加钟狂魔 · 聊到天亮",{spent:t2.price,clock:1,favor:2,meme:"加钟加到天亮",echo:"你连加两个钟，经理在门口探头探脑。"},
+        L2.push(choice("还加吗？"+t2.name+"没说话，就看着你",[
+          opt("「再加一个！今晚聊透。」","加钟狂魔 · 聊到天亮",{spent:t2.price,extraSpent:t2.price,clock:1,favor:2,meme:"加钟加到天亮",echo:"你连加两个钟，经理在门口探头探脑。"},
             [me("再加一个。今晚，聊透。"),
              T("哥，你这是要把我包圆了啊。行，陪你聊透。"),
              narr("经理在门口探了探头，又默默缩了回去。")],"狂魔"),
           opt("「不加了，再加天亮了。」","理智回归",{nerve:1,echo:"你理智地停下，她说天亮了记得想她。"},
             [me("不加了，再加天都亮了。"),
-             T("行。天亮了……记得想我。开玩笑的，回去好好睡觉。")],"理智")
+             T("行。天亮了……记得想我。开玩笑的，回去好好睡觉。")],"理智"),
+          opt("「加半个钟，聊完这句。」","半钟派 · 意犹未尽",{spent:Math.round(t2.price/2),extraSpent:Math.round(t2.price/2),clock:0.5,favor:1,echo:"你加了半个钟，她说半个钟也要聊透。"},
+            [me("加半个钟吧，把刚才那句聊完。"),
+             T("半个钟？行，半个钟也要聊透。哥，你这人，意犹未尽写脸上了。")],"半钟")
         ]));
       }
       return L2;
     }));
     L.push(narr("下钟了。她递过服务单，上面有三个选项：非常满意、满意、一般。"));
     L.push(T("哥，签个单，点评一下。非常满意加十块提成，满意加五块，一般……不加。"));
-    L.push(choice("服务单点评，你打哪个钩？",[
+    L.push(choice(t.name+"递过服务单，你打哪个钩？",[
       opt("非常满意 ✓","提成+10 · 她值得",{favor:2,meme:"服务单点评",echo:"你勾了非常满意，她把单子小心收好。"},
         [narr("你大笔一挥，勾了『非常满意』，还画了个笑脸。"),
          T("……谢谢哥。这单子，我留着。")],"满意"),
@@ -2136,17 +3194,19 @@ function buildScript2(){
     L.push(say("manager","放心啊哥，办卡全凭自愿。我们店的客人，都是自愿办卡的——对吧，哥？"));
     L.push(me("……你这『自愿』，说得我有点慌。"));
     L.push(T(t.card));
-    L.push(choice("充卡吗？这是今晚最大的抉择",[
-      opt("充3000送1000，绑她名下","大手笔 · 专属绑定",{flag:"bigCard",meme:"充卡续卡",echo:"你充了三千绑她名下，她愣了好几秒。"},
-        [gen(()=>{ recharge(3000,t); return [
-          me("充三千。绑她名下。"),
+    const mCard=menuOf(t).card, mSmall=menuOf(t).small;
+    if(S.service) L.push(narr("经理的目光在服务单上停了停，笑得更深了。那行"+S.service+"项目，他看懂了，你也看懂了。"));
+    L.push(choice("充卡吗？绑"+t.name+"名下，这是今晚最大的抉择",[
+      opt("充"+mCard+"送"+Math.round(mCard/3)+"，绑她名下","大手笔 · 专属绑定",{flag:"bigCard",meme:"充卡续卡",echo:"你大手笔充卡绑她名下，她愣了好几秒。"},
+        [gen(()=>{ recharge(mCard,t); return [
+          me("充吧。绑她名下，以后来就点她。"),
           narr("刷卡声响起。她愣了好几秒，才小声说——"),
-          T("哥……你认真的？三千呢。"),
+          T("哥……你认真的？这可不是小数目。"),
           me("认真的。以后来，就点你。"),
           say("manager","哎哟！贵宾卡！哥您以后就是我们店的头号贵宾！")];})],"大手笔"),
-      opt("充1000送200，小充怡情","理性消费 · 留个念想",{meme:"充卡续卡",echo:"你小充一千，她说够了，心意到了。"},
-        [gen(()=>{ recharge(1000,t); return [
-          me("充一千吧，小充怡情。"),
+      opt("充"+mSmall+"送"+Math.round(mSmall/3)+"，小充怡情","理性消费 · 留个念想",{meme:"充卡续卡",echo:"你小充了一笔，她说够了，心意到了。"},
+        [gen(()=>{ recharge(mSmall,t); return [
+          me("小充一笔吧，怡情。"),
           T("够了够了，心意到了。哥，下次来记得点我，卡里的钱别便宜了别人。")];})],"小充"),
       opt("「不充，我就出差两三天。」","经典话术 · 二连",{meme:"我就出差两三天",echo:"你第二次祭出出差话术，经理和她一起笑了。"},
         [me("不充了，我就出差两三天，马上走。"),
@@ -2173,13 +3233,18 @@ function buildScript2(){
               T("哥，你这是把我们店当家了。……也行，我给你留着位置。")];})],"续卡"),
           opt("先扣卡里的，不续了","理性派",{echo:"你说先扣卡里的，她点点头说听你的。"},
             [me("先扣卡里的吧，不续了。"),
-             T("行，听你的。卡里有钱，下次还得来啊。")],"理性")
+             T("行，听你的。卡里有钱，下次还得来啊。")],"理性"),
+          opt("续个小额，意思一下","小额续卡 · 留个念想",{meme:"充卡续卡",echo:"你小额续卡，她说心意比金额重要。"},
+            [gen(()=>{ recharge(500,t3); return [
+              me("续个小额吧，意思一下。"),
+              T("心意比金额重要。哥，下次来，我还给你留着位置。")];})],"小额")
         ]));
       }
       L3.push(narr("结完账，你换回自己的衣服。蓝色小短裤叠好放回柜子，像告别一位战友。"));
       L3.push(T("哥，走了？……路上慢点。",{show:["tech","hero"]}));
-      L3.push(choice("告别的话，你说哪句？",[
-        opt("「下次还点你。」","承诺 · 她记下了",{favor:2,flag:"promised",meme:"下次还点你",echo:"你说下次还点她，她说一言为定。"},
+      L3.push(choice(t3.name+"送你到门口，告别的话你说哪句？",[
+        opt(S.service?("「下次……还点"+S.service+"？」"):"「下次还点你。」",
+          S.service?"暗号告别 · 她听懂了":"承诺 · 她记下了",{favor:2,flag:"promised",meme:"下次还点你",echo:"你说下次还点她，她说一言为定。"},
           [me("下次来，还点你。"),
            T("一言为定。哥，我等你。")],"承诺"),
         opt("「今晚……挺开心的。」","真心话",{favor:2,echo:"你说今晚挺开心的，她说她也是。"},
@@ -2200,6 +3265,471 @@ function buildScript2(){
   A.push({t:"ending"});
   return A;
 }
+/* ============ 五次续节：第2~5次 + 第6次起自由续来 ============
+   每一次独立章节卡、新事件、不重复提问；前台与技师回调账本（上次点了谁、
+   穿着、暗号、话题、余额、查岗结果）；换人有吃醋修罗场，专一有关系深化。 */
+const CN_NUM=["零","一","二","三","四","五","六","七","八","九","十"];
+const ROTATION=[
+ {title:"自由续来 · 店庆抽奖",sub:"老客户专场 · 转盘转起来",
+  open:"哥！店庆周，老客户抽奖，您这次数，保底都有奖。还是老样子吗？",
+  prompt:"店庆抽奖夜，前台等你定今晚的钟",
+  event:"转盘停在『免单一次』上，全场欢呼。经理说老客户就是有福气。",
+  ePrompt:"抽中免单了，今晚这钟你怎么安排？"},
+ {title:"自由续来 · 团建夜",sub:"隔壁包间全是同事 · 低调",
+  open:"哥，今晚隔壁是团建的，热闹得很。您低调点，还是老样子吗？",
+  prompt:"团建夜人多眼杂，前台压低声音问你",
+  event:"隔壁团建的同事在走廊喊你的名字，你后背一凉，赶紧把门带上。",
+  ePrompt:"同事就在隔壁，你今晚还敢放松吗？"},
+ {title:"自由续来 · 她休假回来",sub:"小别胜新婚 · 手法没生疏",
+  open:"哥，她休假回来了，刚到店就问您来没来。还是她吗？",
+  prompt:"她休假回来的第一晚，前台笑着问你",
+  event:"她带了老家的特产，分给全店，最后一份留给了你。",
+  ePrompt:"她把最后一份特产留给你，你怎么接？"},
+ {title:"自由续来 · 新技师入职",sub:"新人报到 · 老客户把关",
+  open:"哥，店里来了新人，经理想请老客户把把关。您是照旧，还是试试新人？",
+  prompt:"新人入职夜，前台把选择权交给你",
+  event:"新人在走廊里紧张地背服务流程，看见你，脸一下子红了。",
+  ePrompt:"新人紧张得手抖，你今晚怎么安排？"}];
+const rotationOf=n=>ROTATION[(Math.max(6,n)-6)%ROTATION.length];
+
+/* 店外日常段：像电视剧分集，先公司/家里/群聊，再进店，人物自然进出 */
+function outsideSegment(n,rot){
+  const L=[];
+  if(n===2){
+    L.push(narr("店外 · 一周后的雨夜。死党群聊里，大炮发来消息。"));
+    L.push(say("friend","哥，上次那家怎么样？今晚下雨，最适合洗脚了，去不去？",{show:["friend","hero"]}));
+    L.push(choice("群聊里大炮起哄，今晚去不去？",[
+      opt("「去。她还欠我一个生日蛋糕呢。」","回头客 · 记得她生日",{favor:1,echo:"你记得她的生日，群里一片起哄。"},
+        [me("去。她生日快到了，我记着呢。"),
+         say("friend","哟！连生日都记住了？哥，你这是陷进去了啊！")],"记得"),
+      opt("「腰疼，去按按。」","养生借口 · 群里没人信",{nerve:1,echo:"你拿腰疼当借口，群里发来一排狗头。"},
+        [me("腰疼，去按按，正规养生。"),
+         narr("群里刷出一排狗头表情。没人信，但没人拆穿。")],"借口"),
+      opt("不回群聊，默默出门","行动派 · 雨夜赴约",{bold:1,echo:"你不回群聊，撑伞出门，雨夜赴约。"},
+        [narr("你没回消息，撑起伞走进雨里。有些赴约，不用跟任何人汇报。")],"赴约")
+    ]));
+  }else if(n===3){
+    L.push(narr("店外 · 周五晚上。两条消息同时弹出来：大炮生日包场，王总约你谈续约。"));
+    L.push(say("friend","哥！我生日，今晚包场，你必须来！礼物不用带，人到就行！",{show:["friend","hero"]}));
+    L.push(say("client","小陆，续约的事，今晚老地方边洗脚边聊？我请客。",{show:["client","hero"]}));
+    L.push(choice("第三次到店，今晚你跟谁去？",[
+      opt("跟大炮去，生日包场","死党生日局 · 群像修罗场",{story:"birthday",bold:1,meme:"生日包场",echo:"你选了大炮生日包场，群像修罗场预定。"},
+        [me("大炮生日，我必须去。王总那边，改天我请。"),
+         say("friend","这就对了！今晚包场，哥你就是主角之一！")],"生日"),
+      opt("陪王总去，谈续约","应酬局 · 续约要紧",{story:"client",nerve:1,meme:"应酬局 · 续约",echo:"你选了陪王总谈续约，装正经模式开启。"},
+        [me("王总，今晚老地方，我陪您。续约的事，边洗脚边聊。"),
+         say("client","好！小陆，懂事！上次那位手法不错，还点她！")],"应酬"),
+      opt("谁都不跟，一个人去","养生局 · 躲清净",{story:"solo",nerve:2,meme:"养生局 · 躲清净",echo:"你谁都没跟，一个人去躲清净，颈椎表示感谢。"},
+        [narr("你给两边都回了消息，关掉手机，一个人走进夜色。今晚，只想清净。")],"清净")
+    ]));
+  }else if(n===4){
+    L.push(narr("店外 · 危机夜前夕。公司群里在传整改消息，家里老婆在问你几点回。"));
+    L.push(say("wife","（消息）今晚还加班？定位发我看看。",{show:["hero"]}));
+    L.push(choice("出门前，老婆的消息你怎么回？",[
+      opt("坦白：「去洗脚，正规的，十一点回。」","坦白派 · 定位共享",{nerve:2,wifeResult:"出门坦白",echo:"你出门前坦白，老婆回了个白眼加水果清单。"},
+        [me("去洗脚，正规店，十一点回。定位开着呢。"),
+         narr("老婆回了个白眼表情，又发来水果清单。危机解除一半。")],"坦白"),
+      opt("含糊：「应酬，晚点回。」","含糊派 · 风险拉满",{bold:1,risk:2,flag:"liedWife",wifeResult:"出门含糊",echo:"你含糊其辞，定位却诚实得可怕。"},
+        [me("应酬呢，晚点回，别等我。"),
+         narr("消息发出去，你看着共享定位，心里有点虚。")],"含糊"),
+      opt("先陪家里吃饭，再出门","顾家派 · 先安内",{nerve:1,favor:1,echo:"你先陪家里吃饭再出门，腰杆都直了。"},
+        [narr("你陪家里吃完饭，洗了碗，才拿起外套。腰杆直了，心也不虚了。")],"顾家")
+    ]));
+  }else if(n===5){
+    L.push(narr("店外 · 抉择夜。她的消息弹出来，只有短短一句。"));
+    L.push(narr("「哥，今晚你来吗？我有话跟你说。」你盯着屏幕，看了很久。"));
+    L.push(choice("她的消息，你怎么回？",[
+      opt("「来。等我。」","赴约派 · 五次的答案",{favor:2,echo:"你回了来，她秒回一个好字。"},
+        [me("来。等我。"),
+         narr("她秒回一个『好』。就一个字，你看了三遍。")],"赴约"),
+      opt("「今晚可能晚，你别等。」","克制派 · 欲擒故纵",{nerve:1,echo:"你说别等，她回说不等你等谁。"},
+        [me("今晚可能晚，你别等我了。"),
+         narr("她回：不等你，我等谁。你握着手机，半天没说话。")],"克制"),
+      opt("不回，直接去","行动派 · 当面说",{bold:1,favor:1,echo:"你不回消息，直接出门，有些话当面说。"},
+        [narr("你没回消息，拿起外套出门。有些话，打字说不清，当面说。")],"行动")
+    ]));
+  }else{
+    L.push(narr("店外 · 又一个深夜。"+(rot?rot.sub:"老客户的夜晚")+"。你熟门熟路，往那条街走去。"));
+    L.push(choice("第"+n+"次出门前，你的心情是？",[
+      opt("轻车熟路，老客户的从容","从容派",{nerve:1,echo:"你轻车熟路，老客户的从容写在脸上。"},
+        [narr("你哼着小曲走进夜色。这条路，你闭着眼睛都能走。")],"从容"),
+      opt("有点期待，今晚有新故事","期待派",{favor:1,echo:"你有点期待，今晚注定有新故事。"},
+        [narr("你加快脚步。今晚的店里，一定又有新故事。")],"期待"),
+      opt("只想躺平，什么都不想","躺平派",{nerve:2,echo:"你只想躺平，蓝色小短裤在召唤你。"},
+        [narr("你只想躺平。蓝色小短裤，泡脚桶，计时陪聊，就这些。")],"躺平")
+    ]));
+  }
+  return L;
+}
+function buildVisitScript(n){
+  const A=[]; const meta=visitMeta(n); const rot=n>=6?rotationOf(n):null;
+  const prev=lastVisitEntry(); const prevTech=prev&&prev.techId?TECHS.find(t=>t.id===prev.techId):null;
+  const lastT=(scriptMem&&scriptMem.lastTech)?TECHS.find(t=>t.id===scriptMem.lastTech):prevTech;
+  const cn=n<=10?CN_NUM[n]:String(n);
+  const title=rot?rot.title:meta.title;
+  A.push(ch(n<=9?("第 "+cn+" 次"):"自由续来",title,
+    n===2?"回头客 · 她记得你的喜好 · 雨夜生日":
+    n===3?"熟客 · 她给你预了钟 · 有人抢钟":
+    n===4?"危机夜 · 警察临检 · 她可能调店":
+    n===5?"抉择夜 · 五次账本结算 · 她等你一句话":
+    rot.sub));
+  A.push(bg(n===4?"alert":n===5?"intimate":"warm"));
+  outsideSegment(n,rot).forEach(x=>A.push(x));
+  /* ---- 入店：前台回调账本 ---- */
+  const OPEN={
+   2:[narr("一周后的雨夜。你推开玻璃门，暖气混着精油香，还是那个味道。"),
+      say("front","哥！又来了？外面雨大，快进来擦擦。",{show:["front","hero"]}),
+      say("front","还是上次那位吗？她刚才还问起你呢，说你上次聊得投缘。")],
+   3:[narr("第三次推开这扇门，你已经不用看价目表了。"),
+      say("front","哥，来了？靠窗那间给你留好了，她亲自交代的。",{show:["front","hero"]}),
+      say("front","熟客就是不一样，预钟都给你安排上了。还是她吗？")],
+   4:[narr("第四次到店，店里气氛有点不对。经理在走廊里来回走，前台笑得有点勉强。"),
+      say("front","哥，今晚……风声有点紧，例行检查可能要来。您还照旧吗？",{show:["front","hero"]}),
+      say("manager","哥放心，正规店，查也是查消防。就是今晚，低调点。",{show:["manager","hero"]})],
+   5:[narr("第五次。推开门的时候，你忽然有点感慨——从第一次的蓝色小短裤，到现在。"),
+      say("front","哥，第五次了。她在靠窗那间等你呢，说今晚有话跟你说。",{show:["front","hero"]}),
+      say("manager","哥，今晚基础项目免单。老客户，五次了，这是店里的心意。",{show:["manager","hero"]})]};
+  (OPEN[Math.min(5,n)]||[narr("又是一个深夜。你熟门熟路推开玻璃门，前台已经笑着迎上来了。"),
+      say("front",rot.open,{show:["front","hero"]})]).forEach(x=>A.push(x));
+  if(prev&&prev.service) A.push(say("front","上次那个暗号项目，她可记着呢。今晚……还照旧吗？",{show:["front","hero"]}));
+  else if(prev&&prev.serviceRefused) A.push(say("front","上次您可是正经养生局，她还夸您来着。今晚照旧？",{show:["front","hero"]}));
+  if(scriptMem&&scriptMem.cardBal>0) A.push(say("front","您卡里还有余额，老贵宾了，今晚直接扣卡就行。",{show:["front","hero"]}));
+  const cbSub=lastT?("上次："+lastT.num+"号"+lastT.name+(prev&&prev.topic?" · "+prev.topic:"")+
+    (prev&&prev.service?" · "+prev.service+"项目":"")+(scriptMem&&scriptMem.cardBal>0?" · 卡里 ¥"+scriptMem.cardBal:"")):"";
+  A.push(encounterChoice(n,S.story));
+  A.push(gen(()=>{ /* 基础项目记账：抉择夜免单 */
+    if(n===5){ applyFx({meme:"抉择夜免单",echo:"抉择夜基础项目免单，经理说这是五次的心意。"}); }
+    else applyFx({spent:198,projectSpent:198,meme:"计时开始 · 第"+n+"次",echo:"第"+n+"次到店，招牌足浴记账上，计时开始。"});
+    return []; }));
+  A.push({t:"pickTech"});
+  A.push(gen(()=>{
+    const t=tech(); const L=[]; const known=visitsWith(t.id)>0;
+    if(!known) L.push(narr("新面孔，新关系。她的喜好、暗号、话题，都得从头培养。"));
+    if(S.flags.switched&&lastT&&lastT.id!==t.id){
+      L.push(narr("走廊那头，上次那位正好路过。她停下脚步，看了你一眼，又看了看你身边的新面孔。"));
+      L.push(say(lastT.id,lastT.jealous,{show:[lastT.id,"hero"]}));
+      L.push(me("那个……我就是换个手法试试，你别多想。"));
+      L.push(narr("她没说话，转身走了。那背影，比说什么都响。修罗场，实锤了。"));
+      applyFx({risk:1,echo:"换人被上次那位撞见，她的吃醋写在背影里。"});
+    }
+    L.push(say("manager",n===5?"哥，抉择夜得有仪式感，穿着这块，她等你一句话。"
+      :"哥，穿着这块照旧，她问你喜欢什么风格。",{show:["manager","hero"]}));
+    L.push(outfitChoiceNode());
+    return L;
+  }));
+  A.push({t:"pickOutfit"});
+  A.push(gen(()=>{
+    const t=tech(), o=outfit(); const L=[];
+    const kind=t.like.includes(o.id)?"like":(t.dislike.includes(o.id)?"dislike":"mid");
+    if(o.id!=="uniform") addMeme("穿着定制 · "+o.name);
+    if(kind==="like") applyFx({favor:2});
+    if(kind==="dislike") applyFx({favor:-1,bold:1});
+    const sameOutfit=prev&&prev.outfit===o.id&&prev.techId===t.id;
+    L.push(narr(sameOutfit?"还是上次那套。她换好出来，你忽然觉得时间过得真快。"
+      :"几分钟后，走廊尽头传来脚步声。"));
+    L.push(T(t.outfitReact[kind],{show:["tech","hero"]}));
+    const REACT={2:"第二次见她穿这套，你怎么夸？",3:"熟客的眼光，她等你点评",
+      4:"危机夜里她还穿给你看，你怎么说？",5:"抉择夜的穿着，你的第一句话是？",6:"老客户的穿着定制，你怎么点评？"};
+    L.push(choice(REACT[Math.min(6,n)],[
+      opt("「还是这套最适合你。」","夸到心坎里",{favor:2,echo:"你夸她适合这套，她嘴角压不住。"},
+        [me("还是这套最适合你。真的。"),
+         narr("她低头整理了一下衣角，耳根有点红。")],"夸她"),
+      opt("「眼光这块，我没输过。」","老油条自夸",{bold:1,favor:1,echo:"你自夸眼光，她挑眉说你脸皮厚了。"},
+        [me("眼光这块，我就没输过。"),
+         narr("她挑了挑眉，笑着摇头，带你往包间走。")],"自夸"),
+      opt("看愣了，半天没说话","用沉默表达一切",{favor:1,nerve:-1,echo:"你看愣了，她笑你没出息。"},
+        [narr("你张了张嘴，半天没说出话来。"),
+         me("……走吧，计时呢。")],"看愣")
+    ]));
+    return L;
+  }));
+  /* ---- 包间重逢 + 回调上次话题 ---- */
+  A.push(bg("warm"));
+  A.push(gen(()=>{
+    const t=tech(); const L=[]; const known=visitsWith(t.id)>0; const arc=arcVisit(t,n);
+    L.push(narr(n===2?"包间还是那间，蓝色小短裤叠得整整齐齐。你换好躺下，敲门声响起——咚、咚、咚。"
+      :n===3?"靠窗的包间，香薰点好了，茶温着。预钟的待遇，就是不一样。"
+      :n===4?"包间门一关，外面的风声就远了。她进来时，先回头看了一眼走廊。"
+      :n===5?"靠窗的包间，月亮挂在窗外。她进来，带上门，动作比平时慢。"
+      :"包间还是那间，蓝色小短裤还是那个蓝。你躺下，整个人都松了。"));
+    if(known) L.push(T(arcVisit(t,arcStage(t,n)).greet,{show:["tech","hero"],tone:n===5?"warm":"casual"}));
+    else{ L.push(T(t.cold,{show:["tech","hero"]}));
+      L.push(narr("她还不认识你。你的喜好、你的暗号，都得从头来过——这就是换人的代价。")); }
+    L.push(narr("泡脚桶推过来，热气蒸腾。墙上的时钟咔哒一声，六十分钟，开始倒计时。"));
+    const TOPIC_PROMPT={2:"她记得你上次聊的事，今晚接着聊吗？",3:"熟客的聊天局，今晚从哪儿聊起？",
+      4:"危机夜的包间里，聊点什么压压惊？",5:"抉择夜的聊天，从哪一句开始？",6:"老客户的聊天局，今晚聊什么？"};
+    L.push(choice(TOPIC_PROMPT[Math.min(6,n)],[
+      opt(prev&&prev.topic?("接着上次聊："+prev.topic):"接着上次的话题聊","回调上次 · 她记得细节",
+        {favor:2,topic:"第"+n+"次接着聊了上次的话题",echo:"你接着上次的话题聊，她说你记性真好，其实是她记性好。"},
+        [me("上次聊到一半的事，后来怎么样了？"),
+         narr("她眼睛一亮。你随口一提的事，她居然记得清清楚楚。")],"回调"),
+      opt("聊聊最近的新鲜事","新话题 · 新故事",
+        {favor:1,topic:"第"+n+"次聊了最近的新鲜事",echo:"你聊起最近的新鲜事，她听得津津有味。"},
+        [me("跟你说个最近的事，你肯定没听过。"),
+         narr("她凑近了些，手法没停，耳朵却竖了起来。")],"新话题"),
+      opt("不聊了，闭眼享受","躺平派 · 安静也是默契",
+        {nerve:2,topic:"第"+n+"次安安静静享受了一钟",echo:"你闭眼享受，她把灯调暗了一格，安静也是默契。"},
+        [narr("你闭上眼睛，什么都不说。她把灯调暗了一格，手法放得更轻了。")],"躺平")
+    ]));
+    return L;
+  }));
+  /* ---- 个人事件 ---- */
+  const MID={2:["雨夜生日","蛋糕没有，心意管够"],3:["抢钟的人","预钟留好了，有人想抢"],
+    4:["危机夜","临检风声 · 她可能调店"],5:["抉择","她等你一句话"],
+    6:rot?[rot.title.split(" · ")[1]||"自由续来",rot.sub]:["自由续来","老客户的夜晚"]};
+  A.push(ch("插 章",MID[Math.min(6,n)][0],MID[Math.min(6,n)][1]));
+  A.push(gen(()=>{
+    const t=tech(); const L=[]; const known=visitsWith(t.id)>0; const arc=arcVisit(t,n);
+    if(known&&arcStage(t,n)===Math.min(5,n)) L.push(T(arc.event,{show:["tech","hero"],tone:n===4?"nervous":"warm"}));
+    else L.push(T(t.chat[1],{show:["tech","hero"]}));
+    if(n===2&&["t88","t99","t55","t33"].includes(t.id)){
+      L.push(choice("她的生日，你怎么表示？",[
+        opt("叫个蛋糕送到包间","仪式感拉满 · ¥88",{spent:88,extraSpent:88,favor:3,eventChoice:"生日蛋糕",meme:"雨夜生日",echo:"你叫了蛋糕，她吹蜡烛时眼睛亮晶晶的。"},
+          [me("等着，我叫个蛋糕。生日怎么能没蛋糕。"),
+           narr("蛋糕送到包间，她吹蜡烛许愿，许了很久。问她许了什么，她说不告诉你。")],"蛋糕"),
+        opt("充卡当生日礼物","实在派 · 业绩就是礼物",{favor:2,eventChoice:"充卡当礼物",meme:"雨夜生日",echo:"你说充卡当礼物，她说这礼物最实在。"},
+          [me("生日礼物……待会儿充卡，算你的业绩。"),
+           narr("她愣了一下，随即笑了，说这礼物比蛋糕还实在。")],"实在"),
+        opt("唱首生日歌，跑调版","心意派 · 跑调也是心意",{favor:2,bold:1,eventChoice:"跑调生日歌",meme:"雨夜生日",echo:"你跑调唱生日歌，她笑得直不起腰。"},
+          [me("祝你生日快乐，祝你生日快乐——"),
+           narr("你跑调跑到姥姥家，她笑得手法都停了。这一晚，值了。")],"心意")
+      ]));
+    }else if(n===2){
+      L.push(choice("她今晚有点特别，你怎么表示？",[
+        opt("认真听她说完，给她打气","走心派",{favor:3,eventChoice:"认真打气",meme:"雨夜特别",echo:"你认真听她说完，她眼睛亮晶晶的。"},
+          [me("你说，我听着。你肯定行，我信你。"),
+           narr("她愣了一下，随即笑了。被认真对待的感觉，她很久没有过了。")],"走心"),
+        opt("充卡支持她","实在派 · 业绩就是支持",{favor:2,eventChoice:"充卡支持",meme:"雨夜特别",echo:"你说充卡支持，她说这支持最实在。"},
+          [me("待会儿充卡，算支持你了。"),
+           narr("她笑着摇头，说心意到了，钱不钱的另说。")],"实在"),
+        opt("请她喝杯热饮，慢慢聊","温暖派",{favor:2,eventChoice:"热饮慢聊",meme:"雨夜特别",echo:"你请她喝热饮，雨夜的包间暖了起来。"},
+          [me("先喝点热的，慢慢说，不赶时间。"),
+           narr("热气蒸腾，雨声敲窗。她捧着杯子，话匣子打开了。")],"温暖")
+      ]));
+    }else if(n===3){
+      L.push(narr("正聊着，走廊里传来争执声——有个老客户，非要抢她的钟。"));
+      L.push(say("neighbor","（走廊）我包了她一个月的钟，凭什么先给别人？",{show:["tech","hero"]}));
+      L.push(choice("有人抢钟，经理在门口探头，你怎么办？",[
+        opt("让钟：「我等下一钟。」","大度派 · 她反而更在意你",{nerve:2,favor:2,rivalChoice:"让钟",meme:"抢钟的人",echo:"你大度让钟，她回头看了你好几眼。"},
+          [me("没事，我等下一钟。别为难她。"),
+           narr("她愣住了。抢钟的人也愣住了。经理赶紧打圆场，你这一让，让出了风度。")],"大度"),
+        opt("加钱抢钟：「今晚她是我的。」","霸气派 · ¥200",{spent:200,extraSpent:200,bold:2,favor:2,rivalChoice:"加钱抢钟",meme:"抢钟的人",echo:"你加钱抢钟，她在旁边憋着笑，眼睛弯成月牙。"},
+          [me("今晚她的钟，我包了。加钱，刷卡。"),
+           narr("走廊安静了。她憋着笑，肩膀直抖。霸气这块，你今晚拿捏了。")],"霸气"),
+        opt("让她自己选","尊重派 · 把选择权给她",{favor:3,rivalChoice:"让她选",meme:"抢钟的人",echo:"你让她自己选，她毫不犹豫选了你。"},
+          [me("别吵了。让她自己选，她选谁是谁。"),
+           narr("所有人都看向她。她想都没想，站到了你这边。抢钟的人灰溜溜走了。")],"尊重")
+      ]));
+    }else if(n===4){
+      L.push(choice("她可能调店/被裁，你的态度是？",[
+        opt("「我护你，经理那边我去说。」","护她派 · 站出来",{favor:3,bold:1,crisisChoice:"护她",meme:"危机夜",echo:"你说护她，她看着你，眼眶有点红。"},
+          [me("别怕。经理那边我去说，老客户的话，他得听。"),
+           narr("她看着你，很久没说话。危机夜里这句话，比什么都重。")],"护她"),
+        opt("装不认识：「我就是来洗脚的。」","自保派 · 她眼神暗了",{nerve:1,favor:-3,crisisChoice:"装不认识",meme:"危机夜",echo:"你装不认识，她的眼神暗了下去。"},
+          [me("我……我就是来洗脚的，店里的事，我不好掺和。"),
+           narr("她点点头，笑容淡了。包间里的温度，降了好几度。")],"自保"),
+        opt("砸钱续卡保她业绩","实在派 · 续卡 ¥2000",{favor:2,crisisChoice:"砸钱保业绩",meme:"危机夜",echo:"你砸钱续卡保她业绩，经理的态度立刻变了。"},
+          [gen(()=>{ recharge(2000,t); return [
+            me("续卡，两千，绑她名下。她业绩第一，谁敢动她？"),
+            say("manager","哎哟哥！您放心，她是我们店的宝贝，谁走她都不能走！",{show:["manager","hero"]})]; })],"砸钱")
+      ]));
+    }else if(n===5){
+      L.push(T(known&&arcStage(t,n)===5?arc.deep:t.truth,{show:["tech","hero"],tone:"warm"}));
+      L.push(narr("包间里安静下来。五次了，有些话，今晚必须说清楚。"));
+    }else{
+      L.push(narr(rot.event));
+      L.push(choice(rot.ePrompt,[
+        opt("坦然享受，老客户的底气","底气派",{nerve:2,favor:1,eventChoice:"坦然享受",echo:"你坦然享受，老客户的底气就是不一样。"},
+          [me("没事，老客户了，坦坦荡荡。"),
+           narr("她笑着点头，老客户的默契，不用多说。")],"底气"),
+        opt("低调点，把门锁好","低调派",{bold:1,eventChoice:"低调锁门",echo:"你低调锁门，她憋着笑说你做贼心虚。"},
+          [me("门锁好，低调点。"),
+           narr("她憋着笑把门锁好，说你这做贼心虚的样子，一点没变。")],"低调"),
+        opt("加个钟，今晚聊透","加钟派 · 聊透",{spent:t.price,extraSpent:t.price,clock:1,favor:2,eventChoice:"加钟聊透",meme:"自由续来",echo:"你加钟聊透，老客户的夜晚就是这么稳。"},
+          [me("加个钟，今晚聊透。"),
+           narr("时钟重新开始走。老客户的夜晚，不赶时间。")],"加钟")
+      ]));
+    }
+    return L;
+  }));
+  /* ---- 隐藏菜单（逐次推进） ---- */
+  A.push(bg("intimate"));
+  A.push(gen(()=>buildMenuScene()));
+  A.push(bg("warm","assets/spa-bg.webp"));
+  /* ---- 外部事件 ---- */
+  A.push(gen(()=>{
+    const t=tech(); const L=[]; const arc=arcVisit(t,n);
+    if(n===2){
+      L.push(narr("忽然，整层楼的灯灭了——停电了。走廊里一阵骚动，包间里只剩下窗外的雨声。"));
+      L.push(choice("停电三分钟，黑漆漆的包间里，你怎么办？",[
+        opt("握住她的手：「别怕。」","心跳漏拍",{bold:2,favor:3,eventChoice:"停电握手",meme:"停电三分钟",echo:"停电时你握住她的手，她没抽回去。"},
+          [me("别怕，我在呢。"),
+           narr("黑暗里，你握住她的手。她没抽回去。三分钟，像过了很久。")],"握手"),
+        opt("开手机手电，照亮包间","实用派",{nerve:2,favor:1,eventChoice:"手机手电",meme:"停电三分钟",echo:"你开手电照亮包间，她说你靠谱。"},
+          [narr("你打开手机手电，光束里，她正看着你笑。"),
+           me("别慌，马上来电。")],"实用"),
+        opt("喊经理：「怎么回事！」","老客户派头",{bold:1,eventChoice:"喊经理",meme:"停电三分钟",echo:"你喊经理，经理在走廊里连连道歉。"},
+          [me("经理！怎么回事，停电了？"),
+           say("manager","哥对不住！马上来电，马上！今晚给您打折！",{show:["manager","hero"]})],"派头")
+      ]));
+      L.push(narr("灯亮了。两个人对视一眼，都有点不好意思。刚才那三分钟，谁都没提。"));
+    }else if(n===3){
+      L.push(narr("手机震了。老婆发来消息，附带一张照片——你衬衫领口的香水味，她闻出来了。"));
+      L.push(say("wife","（消息）你身上怎么有香水味？又去洗脚了？",{show:["tech","hero"]}));
+      L.push(choice("老婆怀疑升级，这条消息你怎么回？",[
+        opt("坦白：「洗脚去了，正规的，定位发你。」","坦白派",{nerve:2,favor:1,wifeResult:"坦白定位",meme:"老婆怀疑",echo:"你坦白发定位，老婆回了个白眼表情。"},
+          [me("洗脚去了，正规店，定位发你。腰疼，你知道的。"),
+           narr("老婆回了个白眼表情，又补一句：回来带水果。危机解除。")],"坦白"),
+        opt("撒谎：「应酬，客户喷的。」","撒谎派 · 风险拉满",{bold:2,risk:3,flag:"liedWife",wifeResult:"撒谎应酬",meme:"老婆怀疑",echo:"你撒谎应酬，她在旁边摇头叹气。"},
+          [me("应酬呢，客户喷的香水，熏死我了。"),
+           narr("她在旁边摇头，小声说你撒谎的时候耳朵会红。你赶紧捂住耳朵。")],"撒谎"),
+        opt("让她帮忙圆：「就说我是来理疗的。」","拉她下水",{bold:1,risk:2,flag:"hidTech",wifeResult:"拉她圆谎",meme:"老婆怀疑",echo:"你拉她圆谎，她配合得天衣无缝。"},
+          [me("帮个忙，就说我是来做理疗的，正规的。"),
+           narr("她清清嗓子，用最正经的声音说：贵宾，理疗这边请。你差点笑出声。")],"圆谎")
+      ]));
+    }else if(n===4){
+      L.push(bg("alert"));
+      L.push(narr("走廊里忽然一阵骚动。咚、咚、咚——这次的敲门声，不是服务员的节奏。"));
+      L.push(say("police","（门外）您好，警察，例行检查，请开门配合一下。",{show:["tech","hero"]}));
+      L.push(narr("你低头看看自己：蓝色小短裤，泡脚桶，包间，技师。第四次了，还是这个场面。"));
+      L.push(choice("危机夜临检真敲门了，你怎么办？",[
+        opt("坦然开门，念价目表","坦荡派 · 熟门熟路",{nerve:3,favor:2,policeResult:"坦然念价目表",meme:"危机夜临检",echo:"你坦然开门念价目表，警察都笑了。"},
+          [narr("你深吸一口气，拉开门，价目表背得滚瓜烂熟。"),
+           me("同志，招牌足浴六十分钟，精油开背，采耳头疗，都在墙上挂着呢。"),
+           say("police","……你这业务，比我还熟。行，例行检查消防，打扰了。"),
+           narr("门关上，她长出一口气，靠在墙上笑。")],"坦荡"),
+        opt("躲进衣柜，老地方","做贼心虚 · 梅开二度",{risk:3,flag:"hidCloset",policeResult:"躲进衣柜",meme:"危机夜临检",echo:"你又躲进衣柜，她无奈开门。"},
+          [narr("你一个箭步冲进衣柜。里面还是那排蓝色小短裤，老朋友了。"),
+           say("police","衣柜里……又有人？"),
+           me("同志，我试短裤。蓝色，灵魂。"),
+           narr("警察沉默三秒，在本子上记了一笔。你觉得他写的是『又是他』。")],"衣柜"),
+        opt("装睡，她来应付","默契派 · 交给她",{bold:1,favor:2,policeResult:"装睡她应付",meme:"危机夜临检",echo:"你装睡，她应付得天衣无缝。"},
+          [me("我装睡，你来应付。"),
+           narr("你闭眼打呼噜，她开门，声音稳得像播音员。"),
+           say("police","这位客人睡着了？……行，消防没问题，你们继续。"),
+           narr("门关上，你睁开眼，她抱着胳膊看你，似笑非笑。")],"默契")
+      ]));
+      L.push(bg("warm"));
+      L.push(narr("临检过去，整层楼恢复了灯红酒绿。经理在走廊里擦汗，说今晚这关，算是过了。"));
+    }else if(n===5){
+      const cumRecharge=(scriptMem?scriptMem.totalRecharge:0);
+      const sameCount=visitsWith(t.id);
+      L.push(narr("她看着你，等你的答案。五次的账本——充卡、暗号、加钟、查岗——都在这一刻结算。"));
+      L.push(choice("抉择夜，她等你一句话：你到底把我当什么？",[
+        opt("「入股你的店，我当合伙人。」","合伙人路线"+(cumRecharge>=1500||sameCount>=3?" · 你够格了":" · 她可能婉拒"),
+          {bold:2,favor:3,finalChoice:"partner",meme:"抉择夜",echo:"你说入股她的店，她愣了好几秒。"},
+          [me("你的店，我入股。我当合伙人，不当客人了。"),
+           narr("她愣了好几秒，眼眶慢慢红了。五次了，这句话她等了很久。")],"合伙人"),
+        opt("「以后只点你，专属老客户。」","专属路线 · 不离不弃",
+          {favor:3,finalChoice:"exclusive",meme:"抉择夜",echo:"你说只点她，她笑着说一言为定。"},
+          [me("以后我只点你。专属老客户，不换了。"),
+           narr("她笑了，说一言为定。预钟、靠窗包间、你的茶，都给你留着。")],"专属"),
+        opt("「祝福你，我收心养生了。」","收心路线 · 放她走",
+          {nerve:3,favor:1,finalChoice:"retire",meme:"抉择夜",echo:"你祝福她收心养生，她沉默了很久。"},
+          [me("祝福你。以后……我收心养生了，少来。"),
+           narr("她沉默了很久，最后笑着点头。有些告别，是成全。")],"收心"),
+        opt("「把话说开，我有家庭。」","坦白路线 · 家庭会议预警",
+          {nerve:2,risk:2,finalChoice:"family",meme:"抉择夜",echo:"你把话说开，她说她早就知道了。"},
+          [me("把话说开吧。我有家庭，有些事，我得对得起家里。"),
+           narr("她点点头，说她早就知道了。你的坦白，她反而敬重。")],"坦白")
+      ]));
+    }else{
+      L.push(narr("手机震了，死党发来消息：「哥，又去了？第几次了都？」"));
+      L.push(choice("死党问你第几次了，你怎么回？（第"+n+"次）",[
+        opt("「老客户了，懂的都懂。」","暗号对上",{bold:1,echo:"你回暗号，死党秒回一排666。"},
+          [narr("你回：老客户了，懂的都懂。死党秒回一排666。")],"暗号"),
+        opt("「养生，纯养生。」","正经派",{nerve:1,echo:"你说纯养生，死党说你被拿捏了。"},
+          [narr("你回：养生，纯养生。死党回：完了，你被拿捏了。")],"正经"),
+        opt("不回，享受当下","沉浸派",{favor:1,echo:"你不回消息，她说这才对。"},
+          [narr("你把手机翻扣在床头。她笑着点头，这才对。")],"沉浸")
+      ]));
+    }
+    return L;
+  }));
+  /* ---- 加钟 ---- */
+  A.push(gen(()=>{
+    const t=tech(); const L=[]; const known=visitsWith(t.id)>0; const arc=arcVisit(t,n);
+    L.push(narr("时钟走到尽头。她停下手，擦了擦，抬头看你。"));
+    L.push(T(t.addClock,{show:["tech","hero"],meme:"加钟吗，哥"}));
+    const ADD_PROMPT={2:"第二次的加钟，她等你一句话",3:"熟客的加钟，还用问吗？",
+      4:"危机夜刚过，加钟压压惊吗？",5:"抉择夜的加钟，今晚不赶时间？",6:"老客户的加钟，照旧吗？"};
+    L.push(choice(ADD_PROMPT[Math.min(6,n)],[
+      opt("「加，再来一个钟。」","爽快加钟 · 聊深一点",{spent:t.price,extraSpent:t.price,clock:1,favor:2,meme:"加钟",echo:"你加了钟，她眼睛弯成了月牙。"},
+        [me("加。再来一个钟。"),
+         narr("时钟重新开始走。有些话，第一个钟不敢说，第二个钟才敢。"),
+         gen(()=>{ const t2=tech(); return visitsWith(t2.id)>0
+           ? [T(arcVisit(t2,arcStage(t2,n)).deep,{show:["tech","hero"],tone:"warm"})]
+           : [T(t2.truth,{show:["tech","hero"],tone:"warm"})]; })],"加钟"),
+      opt("「不加了，家里等着呢。」","克制派 · 见好就收",{nerve:2,echo:"你克制不加钟，她说你这样的男人少见。"},
+        [me("不加了，家里还等着呢。"),
+         narr("她点点头，帮你把外套拿过来。克制的男人，她反而更惦记。")],"克制"),
+      opt("「加半个钟，聊完这句。」","半钟派 · 意犹未尽",{spent:Math.round(t.price/2),extraSpent:Math.round(t.price/2),clock:0.5,favor:1,echo:"你加半个钟，她说半个钟也要聊透。"},
+        [me("加半个钟吧，把刚才那句聊完。"),
+         narr("她笑着摇头，说半个钟也要聊透，你这人意犹未尽写脸上了。")],"半钟")
+    ]));
+    return L;
+  }));
+  /* ---- 充卡 / 续卡 ---- */
+  A.push(gen(()=>{
+    const t=tech(); const L=[]; const m=menuOf(t);
+    L.push(narr("结账台前，经理老金笑得像朵花，手里捏着会员卡。"));
+    L.push(say("manager",n===3?"哥，卡里余额不多了，续一个？熟客续卡，送得多。"
+      :n===5?"哥，抉择夜了，这卡……您看还续吗？"
+      :"哥，今晚体验怎么样？卡的事，咱聊聊？",{show:["manager","tech","hero"]}));
+    L.push(T(t.card,{show:["tech","hero"]}));
+    if(MEM.boundTech&&MEM.boundTech!==t.id){
+      const bt=TECHS.find(x=>x.id===MEM.boundTech);
+      L.push(narr("你的专属卡还绑在"+bt.num+"号"+bt.name+"名下。给新欢充卡，旧爱那边……"));
+    }
+    const CARD_PROMPT={2:"第二次充卡，绑她名下吗？",3:"余额见底了，续卡抉择来了",
+      4:"危机夜的续卡，是保她还是保钱包？",5:"抉择夜的卡，续还是不续？",6:"老客户续卡，照旧吗？"};
+    L.push(choice(CARD_PROMPT[Math.min(6,n)],[
+      opt("充"+m.card+"送"+Math.round(m.card/3)+"，绑她名下","大手笔 · 专属绑定",{flag:"bigCard",meme:"充卡续卡",echo:"你大手笔充卡绑她名下，她愣了好几秒。"},
+        [gen(()=>{ recharge(m.card,t); return [
+          me("充吧。绑她名下，以后来就点她。"),
+          say("manager","哎哟！贵宾卡！哥您以后就是我们店的头号贵宾！",{show:["manager","hero"]})]; })],"大手笔"),
+      opt("充"+m.small+"送"+Math.round(m.small/3)+"，小充怡情","理性消费 · 留个念想",{meme:"充卡续卡",echo:"你小充一笔，她说够了，心意到了。"},
+        [gen(()=>{ recharge(m.small,t); return [
+          me("小充一笔吧，怡情。"),
+          narr("她笑着说够了，心意比金额重要。下次来记得点她。")]; })],"小充"),
+      opt("「不充了，卡里还有。」","理性派 · 先扣余额",{nerve:1,echo:"你说先扣余额，经理笑着说听您的。"},
+        [me("不充了，卡里还有，先扣卡里的。"),
+         say("manager","行，听您的。卡里有钱，下次还得来啊哥。",{show:["manager","hero"]})],"理性"),
+      opt("「充卡可以，绑别人行吗？」","作死试探 · 修罗场",{bold:3,risk:2,flag:"cardOther",meme:"给别人充卡",echo:"你说绑别人，她的笑容瞬间消失。"},
+        [me("充卡可以……绑别人行吗？"),
+         narr("空气凝固了。她的笑容消失得干干净净。"),
+         T(t.jealous,{show:["tech","hero"]}),
+         me("开玩笑的！绑她，绑她！")],"作死")
+    ]));
+    return L;
+  }));
+  /* ---- 告别钩子 ---- */
+  A.push(gen(()=>{
+    const t=tech(); const L=[]; const known=visitsWith(t.id)>0; const arc=arcVisit(t,n);
+    L.push(narr("结完账，你换回自己的衣服。蓝色小短裤叠好放回柜子，像告别一位老战友。"));
+    if(known) L.push(T(arcVisit(t,arcStage(t,n)).hook,{show:["tech","hero"],tone:"warm"}));
+    else L.push(T(t.refuse,{show:["tech","hero"],tone:"warm"}));
+    const BYE_PROMPT={2:"第二次告别，你说哪句？",3:"熟客的告别，不用客套，你说哪句？",
+      4:"危机夜的告别，她等你一句话",5:"抉择夜的告别，最后一句话是？",6:"老客户的告别，照旧还是新词？"};
+    L.push(choice(BYE_PROMPT[Math.min(6,n)],[
+      opt("「下次还点你，一言为定。」","承诺 · 她记下了",{favor:2,flag:"promised",meme:"下次还点你",echo:"你承诺下次还点她，她说一言为定。"},
+        [me("下次还点你。一言为定。"),
+         narr("她伸出小拇指，跟你拉了个钩。幼稚，但管用。")],"承诺"),
+      opt("「今晚，挺开心的。」","真心话",{favor:2,echo:"你说今晚开心，她说她也是。"},
+        [me("今晚……挺开心的。真的。"),
+         narr("她笑了，说她也是。夜风一吹，你清醒了大半。")],"真心"),
+      opt("挥挥手，潇洒转身","潇洒派 · 背影杀",{bold:1,echo:"你潇洒转身，她在后面笑。"},
+        [narr("你挥挥手，潇洒转身。这次没撞玻璃门，有进步。"),
+         narr("她在后面笑出声，说哥你慢点。")],"潇洒")
+    ]));
+    L.push(say("friend",n===5?"哥，五次了。怎么样，这家店，正规吧？":"哥，怎么样？正规吧？",{show:["friend","hero"]}));
+    L.push(me(n===5?"正规。太正规了。正规得……我把故事都听完了。":"正规。太正规了。正规得我有点想再来。"));
+    return L;
+  }));
+  A.push({t:"ending"});
+  return A;
+}
+
 function recharge(amount,t){
   S.recharged+=amount; S.spent+=amount;
   if(replaying) return; /* 读档重放只恢复本局金额，会员卡以存档快照为准，不重复入账 */
@@ -2209,14 +3739,68 @@ function recharge(amount,t){
   MEM.cardLevel = MEM.totalRecharge>=5000?"钻石贵宾":MEM.totalRecharge>=3000?"黄金贵宾":MEM.totalRecharge>=1000?"白银贵宾":"普通会员";
   MEM.rechargeHistory.push({amount:amount,techId:t.id,at:Date.now(),balanceAfter:MEM.cardBal,level:MEM.cardLevel});
   if(MEM.rechargeHistory.length>50) MEM.rechargeHistory=MEM.rechargeHistory.slice(-50);
-  const tm=MEM.techMemory[t.id]||(MEM.techMemory[t.id]={visits:0,lastOutfit:null,lastTopic:"",lastFavor:0,totalRecharge:0,lastRecharge:0});
+  const tm=MEM.techMemory[t.id]||(MEM.techMemory[t.id]={visits:0,lastOutfit:null,lastTopic:"",lastFavor:0,totalRecharge:0,lastRecharge:0,lastService:0,serviceCount:0});
   tm.totalRecharge+=amount; tm.lastRecharge=amount; tm.lastOutfit=S.outfit;
   persistAll(true); refreshTitleNote();
   toast("充卡成功 ¥"+amount+" · "+MEM.cardLevel+" · 余额 ¥"+MEM.cardBal+"（本机已保留）");
   updateHud();
 }
 /* ============ 结局 ============ */
+/* 第五次抉择夜大结局：由五次累计账本决定，不是单次选择 */
+const TOTAL_ENDINGS=14;
+function grandEnding(){
+  const t=tech(); const led=ledgerOf(scriptMem||MEM);
+  const same=led.filter(x=>x.techId===t.id).length;
+  const cumFavor=led.reduce((a,x)=>a+(x.favor||0),0)+S.favor;
+  const cumService=led.filter(x=>x.service>0).length+(S.service?1:0);
+  const wifeLied=led.filter(x=>/撒谎/.test(x.wife||"")).length+(S.flags.liedWife?1:0);
+  const pretended=led.some(x=>x.crisis==="装不认识")||S.crisisChoice==="装不认识";
+  const cumRecharge=(scriptMem?scriptMem.totalRecharge:0);
+  const fc=S.finalChoice||"exclusive";
+  if(fc==="partner"&&!pretended&&(cumRecharge>=1500||same>=3||cumFavor>=55))
+    return {id:"g_partner",no:"大结局 · 合伙人",title:"她开店，你入股",
+      desc:["合同签字的那天，她把笔递给你，手有点抖。五次到店，充卡、加钟、暗号、查岗，最后都变成了股份。",
+        "新店开业，招牌上是她的名字，股东栏里有你的。她说：「哥，这回不计时了，我陪你聊会儿，免费的。」",
+        "死党来捧场，问你什么感觉。你说：「正规。太正规了，正规到我成了老板。」",
+        "蓝色小短裤被她裱起来挂在店里，旁边写着：故事开始的地方。"]};
+  if(fc==="family"||(wifeLied>=2&&fc!=="partner"))
+    return {id:"g_family",no:"大结局 · 被抓包",title:"家庭会议 · 终局",
+      desc:["你到家的时候，老婆坐在沙发上，手机屏幕亮着，五次的定位钉成了一串星星。",
+        "「洗脚？五次？」她问。你把价目表、服务单、会员卡一股脑掏出来自证清白，证据确凿：你确实只是洗了个脚。",
+        "她哼了一声：「下次洗脚，带我一起去。那个技师，我倒要看看手法多好。」",
+        "从此你的洗脚之旅变成了夫妻养生局。她见到你们，还得喊一声姐。五次的故事，在家庭会议上落幕。"]};
+  if(fc==="retire"&&same>=2)
+    return {id:"g_leave",no:"大结局 · 告别",title:"她离开这座城市",
+      desc:["她走的那天，你去送了。行李不多，一个箱子，一袋老家特产，还有五次的故事。",
+        t.name+"笑着说：「哥，谢谢你这五次。以后想我了，就想想那间靠窗的包间。」",
+        "你站在站台上，腰不疼了，心里空落落的。有些相遇，就是用来告别的。",
+        "死党问你后悔吗。你说不后悔。五次，够回味一辈子了。"]};
+  if(fc==="retire")
+    return {id:"g_retire",no:"大结局 · 收心",title:"养生收心",
+      desc:["第五次走出店门，夜风一吹，你清醒了大半。腰不疼了，肩松了，心也收回来了。",
+        "你把会员卡留给了死党，说以后养生局，你只去正规推拿，带老婆一起。",
+        t.name+"在门口挥手：「哥，保重。以后路过，进来喝杯茶，不计时。」",
+        "成年人的快乐，有时候就是这么简单：五次故事，一个体面的收尾。"]};
+  if((fc==="exclusive"||fc==="partner")&&(same>=3||MEM.boundTech===t.id))
+    return {id:"g_exclusive",no:"大结局 · 专属",title:"专属老客户",
+      desc:["五次了，靠窗的包间成了你的专座，茶永远温着，预钟永远留着。",
+        t.name+"说：「哥，你是我这儿唯一的专属。别人抢钟，我都不答应。」",
+        "前台见你就笑：「老客户来了，还是她，靠窗那间。」整条街都知道，你是她的专属。",
+        "计时器还在走，但有些关系，早就不用计时了。"]};
+  if(cumService>=2&&cumFavor>=45)
+    return {id:"g_code",no:"大结局 · 暗号",title:"懂的都懂 · 默契终局",
+      desc:["五次的账单摞在一起，每一行都只写着暗号。懂的人一看就懂，不懂的人只看到数字。",
+        t.name+"送你到门口，压低声音：「哥，以后不用问暗号了。你一进门，我就知道。」",
+        "死党问你五次都干了啥，你回了四个字：懂的都懂。他秒回一排问号。",
+        "有些快乐写在价目表上，有些，只写在两个人的默契里。五次，默契拉满。"]};
+  return {id:"g_retire",no:"大结局 · 收心",title:"养生收心",
+    desc:["五次走完，你洗了脚，按了肩，聊了天，坦坦荡荡走出店门。",
+      "腰不疼了，肩松了，心里也敞亮了。死党问你感觉怎么样，你说：「正规，真正规。」",
+      t.name+"在门口挥手：「哥，以后常来啊！」你笑着点头。",
+      "成年人的快乐，有时候就是这么简单：五次到店，一个钟，一句『加钟吗，哥』。"]};
+}
 function computeEnding(){
+  if(VN()===5) return grandEnding();
   const t=tech();
   if(S.flags.liedWife) return {id:"wife",no:"结局 · 被抓包",title:"家庭会议",
     desc:["你到家的时候，老婆坐在沙发上，手机屏幕亮着，定位钉在足浴店上。",
@@ -2228,17 +3812,22 @@ function computeEnding(){
       t.name+"笑得直不起腰：「哥，你躲什么啊，咱是正规店！」",
       "这件事成了店里的传说。每次你来，前台都问：「哥，今天还躲衣柜吗？」",
       "你发誓：下次查岗，你坦然开门。身正不怕影子斜，影子怕衣柜。"]};
-  if(S.recharged>=3000 && S.favor>=8) return {id:"shop",no:"结局 · 再遇",title:"她开店了",
+  if(S.service>=95 && S.favor>=14 && !S.flags.liedWife && !S.flags.hidCloset) return {id:"code",no:"结局 · 暗号",title:"懂的都懂",
+    desc:["结账的时候，服务单上只写了一行："+S.service+"项目。前台看了一眼，什么都没问，笑着把卡递回来。",
+      t.name+"送你到门口，压低声音：「哥，下次来，不用问暗号了。你一进门，我就知道。」",
+      "夜风一吹，你清醒了大半。有些快乐写在价目表上，有些，只写在两个人的默契里。",
+      "死党发来消息问怎么样，你回了四个字：懂的都懂。他秒回一排问号。"]};
+  if(S.flags.bigCard && S.favor>=24) return {id:"shop",no:"结局 · 再遇",title:"她开店了",
     desc:["半年后，你路过那条街，发现足浴店旁边新开了一家小店，招牌上写着她的名字。",
       "玻璃门推开，"+t.name+"站在里面，笑着看你：「哥，你来了。还是老样子？」",
       "她说，你那晚充的卡，是她攒够启动资金的最后一笔。她一直记着。",
       "「这回不计时了。」她说，「我陪你聊会儿，免费的。」"]};
-  if(S.recharged>=3000) return {id:"card",no:"结局 · 大冤种",title:"充卡大冤种",
-    desc:["你充了三千，绑了她的名下，成了黄金贵宾。",
+  if(S.flags.bigCard) return {id:"card",no:"结局 · 大冤种",title:"充卡大冤种",
+    desc:["你大手笔充了卡，绑了她的名下，成了贵宾中的贵宾。",
       "然后你发现——卡里的钱，只能在这家店用。而你，出差两三天是假的，忙是真的。",
       "每次路过，你都想：下次一定去。每次下次，你都在加班。",
-      "但每次想起那晚，她笑着问『加钟吗，哥』，你又觉得，这三千，花得不冤。"]};
-  if(S.extraClocks>=2 && S.favor>=6) return {id:"chat",no:"结局 · 加钟聊人生",title:"聊到天亮",
+      "但每次想起那晚，她笑着问『加钟吗，哥』，你又觉得，这笔钱，花得不冤。"]};
+  if(S.extraClocks>=2 && S.favor>=16) return {id:"chat",no:"结局 · 加钟聊人生",title:"聊到天亮",
     desc:["你连加了两个钟，聊工作，聊人生，聊她为什么做这行，聊你为什么总加班。",
       "天蒙蒙亮的时候，她说：「哥，你是我见过最能聊的客人。」",
       "你走出店门，腰不疼了，心也不堵了。有些话，只能跟陌生人说；说完，就不陌生了。",
@@ -2261,17 +3850,20 @@ let choiceLog=[], stepCount=0, replayTarget=null, saves=[null,null,null], pickMo
 const actorEls={};
 function actorId(who){ return who==="tech" ? S.tech : who; }
 function charOf(who){
+  if(TECHS.some(x=>x.id===who)){ const t=TECHS.find(x=>x.id===who);
+    return {name:t.num+"号 · "+t.name,img:"assets/"+t.id+".webp",voiceLabel:TECH_VOICE[t.id].label}; }
   if(who==="tech"){ const t=S&&S.tech?tech():null;
     if(!t) return CHARS.narr;
     return {name:t.num+"号 · "+t.name,img:"assets/"+t.id+".webp",voiceLabel:TECH_VOICE[t.id].label}; }
   return CHARS[who]||CHARS.narr;
 }
 let actorShowKey="";
-function renderActors(show,speaker){
+function renderActors(show,speaker,shot){
   const wrap=$("actors");
+  document.getElementById("stage").dataset.shot=shot||"";
   if(show){
     /* 同一组立绘不重建 DOM：避免图片反复解码闪烁与强制重排 */
-    const key=show.join(",")+"|"+(S?S.tech:"")+"|"+(S?S.outfit:"");
+    const key=show.join(",")+"|"+(S?S.tech:"")+"|"+(S?S.outfit:"")+"|"+(shot||"");
     if(key!==actorShowKey){
       actorShowKey=key;
       wrap.innerHTML=""; for(const k in actorEls) delete actorEls[k];
@@ -2282,10 +3874,11 @@ function renderActors(show,speaker){
         const pos=visible.length===1?"center":
           visible.length===2?(i===0?"left":"right"):
           (i===0?"left trio":i===visible.length-1?"right trio":"mid trio");
-        d.className="actor "+pos;
         const isTech = who==="tech";
-        const badge = isTech && outfit().badge ? outfit().badge : "";
-        d.innerHTML='<span class="badge'+(badge?" show":"")+'">'+badge+'</span><img src="'+c.img+'" alt="'+c.name+'" decoding="async"'+
+        d.className="actor "+pos+((isTech&&shot)?" shot-"+shot:"");
+        const badge = who==="tech" ? ((outfit().badge||outfit().name)+(S&&S.service&&!S.flags.serviceStopped?" · "+S.service+"项目":"")) : "";
+        const imgSrc=(who==="tech"&&shot)?("assets/cg-"+S.tech+"-"+shot+".webp"):c.img;
+        d.innerHTML='<span class="badge'+(badge?" show":"")+'">'+badge+'</span><img src="'+imgSrc+'" alt="'+c.name+'" decoding="async"'+
           (isTech?' style="filter:'+outfit().filter+'"':"")+'>';
         wrap.appendChild(d); actorEls[who]=d;
       });
@@ -2320,7 +3913,7 @@ const voiceElemCache=new Map();      /* 兜底路径的预加载元素 */
 window.__voiceLog = window.__voiceLog || [];
 window.__voiceTiming = window.__voiceTiming || [];
 window.__audioState = {unlocked:false, speaking:false, loading:false, tts:true, bgm:true, ducked:false,
-  mode:"webaudio", voiceCount:1162, missing:0, lastSrc:null, cached:0, lastDelayMs:null, fetchBroken:voiceFetchBroken};
+  mode:"webaudio", voiceCount:2103, missing:0, lastSrc:null, cached:0, lastDelayMs:null, fetchBroken:voiceFetchBroken};
 window.__voiceStats=function(){
   const t=window.__voiceTiming, c=t.filter(x=>x.cached), u=t.filter(x=>!x.cached);
   const avg=a=>a.length?Math.round(a.reduce((s,x)=>s+x.delayMs,0)/a.length):null;
@@ -2336,6 +3929,7 @@ function voiceHash(str){
 }
 function voiceSpeakerId(who,techId){
   if(techId) return techId;
+  if(TECHS.some(x=>x.id===who)) return who;
   if(who==="tech") return (S&&S.tech)||"t88";
   return who;
 }
@@ -2362,13 +3956,22 @@ function ensureAudioCtx(){
   }catch(e){ return null; }
   return audioCtx;
 }
+/* 语气调制：台词的 tone 不只是标注——气声放慢压低、压低声音、慵懒拖长、
+   紧张加快、笑意轻快、查岗瞬间正经，逐句作用到播放速率与音量上 */
+const TONE_RATE={whisper:{rate:.92,gain:.72},breathy:{rate:.94,gain:.82},low:{rate:.95,gain:.88},
+  lazy:{rate:.93,gain:.9},warm:{rate:.98,gain:.96},casual:{rate:1.02,gain:1},playful:{rate:1.06,gain:1},
+  laugh:{rate:1.05,gain:1},nervous:{rate:1.09,gain:.95},cold:{rate:.96,gain:.9},serious:{rate:1,gain:1}};
+let currentTone=null;
+const toneOf=()=>TONE_RATE[currentTone]||{rate:1,gain:1};
 function applyVoiceVolume(){
-  if(voiceGain) voiceGain.gain.value=Math.min(1,SET.volume);
-  if(voiceAudio) voiceAudio.volume=Math.min(1,SET.volume);
+  const v=Math.min(1,SET.volume*toneOf().gain);
+  if(voiceGain) voiceGain.gain.value=v;
+  if(voiceAudio) voiceAudio.volume=v;
 }
 function applyVoiceRate(){
-  if(voiceSource) try{ voiceSource.playbackRate.value=SET.voiceRate; }catch(e){}
-  if(voiceAudio) voiceAudio.playbackRate=SET.voiceRate;
+  const r=SET.voiceRate*toneOf().rate;
+  if(voiceSource) try{ voiceSource.playbackRate.value=r; }catch(e){}
+  if(voiceAudio) voiceAudio.playbackRate=r;
 }
 function voiceConcurrency(){
   const c=navigator.connection;
@@ -2585,7 +4188,8 @@ function prefetchOpening(basePriority){
   if(c&&c.saveData) return;
   try{
     const out=[];
-    collectVoiceLines(buildScript(),out,0);
+    const vn=ledgerOf(MEM).length+1;
+    collectVoiceLines(vn<=1?buildScript():buildVisitScript(vn),out,0);
     const slow=c&&((c.downlink&&c.downlink<1)||/3g/.test(c.effectiveType||""));
     prefetchCollected(out.slice(0,slow?8:18),basePriority||4);
   }catch(e){}
@@ -2667,7 +4271,7 @@ function startBufferVoice(buf,src,token){
   if(ctx.state==="suspended"&&!document.hidden) ctx.resume();
   const source=ctx.createBufferSource();
   source.buffer=buf;
-  source.playbackRate.value=SET.voiceRate;
+  source.playbackRate.value=SET.voiceRate*toneOf().rate;
   source.connect(voiceGain);
   voiceSource=source; voicePlayingSrc=src;
   source.onended=()=>{
@@ -2693,9 +4297,9 @@ function playElementVoice(src,token,opts,tReq,id,text){
   try{ voiceAudio.pause(); }catch(e){}
   if(voiceAudio.getAttribute("src")!==src) voiceAudio.src=src;
   else if(voiceAudio.currentTime>0.05){ try{ voiceAudio.currentTime=0; }catch(e){} }
-  voiceAudio.playbackRate=SET.voiceRate;
-  if("preservesPitch" in voiceAudio) voiceAudio.preservesPitch=true;
-  voiceAudio.volume=Math.min(1,SET.volume);
+  voiceAudio.playbackRate=SET.voiceRate*toneOf().rate;
+  if("preservesPitch" in voiceAudio) voiceAudio.preservesPitch=!currentTone;
+  voiceAudio.volume=Math.min(1,SET.volume*toneOf().gain);
   voiceAudio.onended=()=>finishSpeech(token);
   voiceAudio.onerror=()=>{
     if(token!==speechToken) return;
@@ -2719,6 +4323,7 @@ function speakLine(who,text,opts){
   opts=opts||{};
   if(!SET.tts&&!opts.force) return false;
   const id=voiceSpeakerId(who,opts.techId);
+  currentTone=opts.tone||null;
   const src=voiceSrc(who,text,opts.techId);
   const token=++speechToken;
   speechKind=opts.kind||"line";
@@ -2801,7 +4406,7 @@ function showSay(node,instant,silent){
   if(!silent){
     $("speaker").textContent=c.name;
     $("speaker").classList.toggle("narr",node.who==="narr");
-    renderActors(node.show,node.who);
+    renderActors(node.show,node.who,node.shot);
   }
   if(node.meme) addMeme(node.meme);
   backlog.push({name:c.name,text:stripTags(node.text)});
@@ -2824,7 +4429,8 @@ function showSay(node,instant,silent){
     const t0=performance.now(); let shown=0;
     const stepFn=now=>{
       if(!typing||sess!==typeSession) return;
-      const n=Math.min(plain.length,Math.floor((now-t0)/SET.speed)+1);
+      const toneMul=(node.tone==='whisper'||node.tone==='breathy')?1.45:(node.tone==='lazy'||node.tone==='low')?1.25:(node.tone==='nervous'?0.8:1);
+      const n=Math.min(plain.length,Math.floor((now-t0)/(SET.speed*toneMul))+1);
       if(n!==shown){ shown=n; el.textContent=plain.slice(0,n); }
       if(n>=plain.length){ typing=false; typeRaf=null; el.innerHTML=fullText; maybeAuto(); return; }
       typeRaf=requestAnimationFrame(stepFn);
@@ -2840,7 +4446,7 @@ function showSay(node,instant,silent){
     if(!SET.tts||SET.speed<=0||voiceReady){
       /* 配音已缓存：文字与声音同一帧出 */
       startTyping();
-      if(!speakTTS(node.who,node.text,{getTextAt:()=>textShownAt})&&!typing) maybeAuto();
+      if(!speakTTS(node.who,node.text,{getTextAt:()=>textShownAt,tone:node.tone})&&!typing) maybeAuto();
     }else{
       /* 配音未就绪：文字最多等声音 160ms，等到则音画同出；
          等不到文字先出、对话框显示「配音加载中」，声音一到立即播 */
@@ -2848,14 +4454,14 @@ function showSay(node,instant,silent){
       if(!silent) el.textContent="";
       const hold=setTimeout(startTyping,160);
       const ok=speakTTS(node.who,node.text,{
-        getTextAt:()=>textShownAt,
+        getTextAt:()=>textShownAt,tone:node.tone,
         onReady:()=>{ clearTimeout(hold); startTyping(); }
       });
       if(!ok){ clearTimeout(hold); typing=false; startTyping(); if(!typing) maybeAuto(); }
     }
   }
   if(!silent){
-    const clock=S.tech ? ("计时中 · "+tech().num+"号"+tech().name+" · "+outfit().name) : "";
+    const clock=S.tech ? ("计时中 · "+tech().num+"号"+tech().name+" · "+outfit().name+(S.service?" · "+S.service+"项目":"")) : "";
     if($("clock").textContent!==clock) $("clock").textContent=clock;
   }
 }
@@ -2875,10 +4481,21 @@ function maybeAuto(){
       } },Math.min(SET.autoDelay,900));
   }
 }
+function applyBg(node){
+  const b=$("bg");
+  const next=node.img?("url("+node.img+")"):"";
+  if(b.style.backgroundImage!==next&&next){
+    b.classList.add("swap");
+    setTimeout(()=>{ b.className=(node.mood||"")+" cg"; b.style.backgroundImage=next; },160);
+    return;
+  }
+  b.className=(node.mood||"")+(node.img?" cg":"");
+  b.style.backgroundImage=next;
+}
 function process(){
   while(queue.length){
     const node=queue.shift();
-    if(node.t==="bg"){ $("bg").className=node.mood||""; continue; }
+    if(node.t==="bg"){ applyBg(node); continue; }
     if(node.t==="gen"){ queue=node.fn().concat(queue); continue; }
     if(node.t==="if"){ queue=(node.cond()?node.then:node.els).concat(queue); continue; }
     if(node.t==="chapter"){
@@ -2890,8 +4507,12 @@ function process(){
     }
     if(node.t==="say"){ stepCount++; showSay(node,false); return; }
     if(node.t==="choice"){ showChoice(node); return; }
-    if(node.t==="pickTech"){ openPick("game"); return; }
-    if(node.t==="pickOutfit"){ openOutfit(); return; }
+    if(node.t==="pickTech"){
+      if(!S.tech) assignEncounter(S.meetHow||"queue");
+      continue; }
+    if(node.t==="pickOutfit"){
+      if(!S.outfitChosen){ S.outfit="uniform"; S.outfitChosen=true; }
+      continue; }
     if(node.t==="ending"){ showEnding(); return; }
   }
 }
@@ -2909,8 +4530,14 @@ $("chapter").addEventListener("click",()=>{
   if(performance.now()<shieldUntil) return;
   if(waiting==="chapter"){ clearAuto(); $("chapter").classList.remove("show"); waiting=false; shieldClicks(240); process(); }
 });
+const cgPreloaded=new Set();
+function preloadCg(src){ if(cgPreloaded.has(src)) return; cgPreloaded.add(src); const im=new Image(); im.decoding="async"; im.src=src; }
 function showChoice(node){
   cancelSpeech();
+  if(/92|95|隐藏菜单|项目进行中/.test(node.prompt||"")&&S&&S.tech){
+    ["assets/cg-door.webp","assets/cg-room.webp","assets/cg-close.webp",
+     "assets/cg-"+S.tech+"-mid.webp","assets/cg-"+S.tech+"-close.webp"].forEach(preloadCg);
+  }
   prefetchBranchLines(node);
   schedulePrefetch();
   if(replayTarget!==null){
@@ -2964,7 +4591,7 @@ $("btnFF").onclick=()=>{
     const node=queue[0];
     if(node.t==="choice"||node.t==="pickTech"||node.t==="pickOutfit"||node.t==="ending") break;
     queue.shift();
-    if(node.t==="bg"){ $("bg").className=node.mood||""; }
+    if(node.t==="bg"){ applyBg(node); }
     else if(node.t==="gen"){ queue=node.fn().concat(queue); }
     else if(node.t==="if"){ queue=(node.cond()?node.then:node.els).concat(queue); }
     else if(node.t==="chapter"){ S.chapter=node.no.replace(/ /g,""); stepCount++; updateHud(); }
@@ -2974,7 +4601,7 @@ $("btnFF").onclick=()=>{
   if(lastSay){ /* 只渲染快进落点这一句的立绘/说话人 */
     $("speaker").textContent=charOf(lastSay.who).name;
     $("speaker").classList.toggle("narr",lastSay.who==="narr");
-    renderActors(lastSay.show,lastSay.who);
+    renderActors(lastSay.show,lastSay.who,lastSay.shot);
     $("text").innerHTML=fullText;
   }
   waiting=false; shieldClicks(200); schedulePrefetch(); process();
@@ -3018,9 +4645,7 @@ function selectPickTech(t,card){
 }
 function openPick(mode){
   pickMode=mode; selTech=null; pickShowId=null; clearAuto();
-  $("pickLead").textContent = mode==="roster"
-    ? "八位技师，个个有绝活。点卡片打开她的详情大卡，听招牌句、看手法——正式上钟时再选也不迟。"
-    : (MEM.lastTech ? "前台把平板推过来：「哥，还是上次那位，还是换换口味？点卡片先看详情，选好了在卡里确认。」" : "前台把平板推到你面前：「哥，今天当班的都在这儿了，点钟还是排钟？点卡片先看详情，选好了在卡里确认。」");
+  $("pickLead").textContent = "八位技师，个个有绝活。图鉴只看详情、关系与回忆——今晚遇见谁，由故事和缘分决定，不能点选上钟。";
   const grid=$("techGrid"); grid.innerHTML="";
   TECHS.forEach(t=>{
     const stCls=t.status==="上钟中"?"busy":t.status==="休息中"?"rest":"";
@@ -3037,33 +4662,20 @@ function openPick(mode){
       '<div class="quote">'+t.quote+"</div></div>";
     b.onmouseenter=()=>{ updatePickShow(t); preloadLine("tech",t.quote,2,t.id); };
     b.addEventListener("pointerdown",()=>preloadLine("tech",t.quote,2,t.id),{passive:true});
-    b.onclick=()=>{ updatePickShow(t); openDetail(t.id, mode==="roster"?"roster":"pick"); };
+    b.onclick=()=>{ updatePickShow(t); openDetail(t.id,"roster"); };
     grid.appendChild(b);
   });
   updatePickShow(TECHS.find(t=>t.id===MEM.lastTech)||TECHS[0]);
-  $("pickInfo").textContent="点卡片打开详情大卡，看好了在卡里选她。";
-  if(mode!=="roster" && pendingPickId){
-    const pt=TECHS.find(t=>t.id===pendingPickId); pendingPickId=null;
-    if(pt){ const card=grid.querySelector('[data-tech="'+pt.id+'"]');
-      selectPickTech(pt,card); updatePickShow(pt);
-      $("pickInfo").innerHTML="<b>"+pt.num+"号 "+pt.name+"</b> · 你在首页就相中她了<br>"+pt.hands; }
-  }
-  $("btnPickOk").disabled = mode!=="roster";
-  $("btnPickOk").textContent = mode==="roster" ? "关 闭" : "就 她 了";
+  $("pickInfo").textContent="点卡片打开详情大卡，看关系与回忆。遇见谁，进店后看缘分。";
+  $("btnPickOk").disabled=false;
+  $("btnPickOk").textContent="关 闭 图 鉴";
   $("ovPick").classList.add("show");
   $("ovPick").scrollTop=0;
   prefetchQuotes(4);
 }
 let pickConfirming=false;
 $("btnPickOk").onclick=()=>{
-  if(pickConfirming) return;
-  if(pickMode==="roster"){ cancelSpeech(); $("ovPick").classList.remove("show"); shieldClicks(200); return; }
-  if(!selTech) return;
-  pickConfirming=true; setTimeout(()=>pickConfirming=false,600); shieldClicks(300);
-  S.tech=selTech; MEM.lastTech=selTech; persistAll(); refreshTitleNote();
-  addMeme("点钟 · "+tech().num+"号"+tech().name);
-  S.echoes.push("你点了"+tech().num+"号"+tech().name+"（"+tech().type+"），"+(tech().status==="空闲"?"她正好空闲。":"她"+tech().status+"，你还是选了她。"));
-  $("ovPick").classList.remove("show"); updateHud(); process();
+  cancelSpeech(); $("ovPick").classList.remove("show"); shieldClicks(200);
 };
 function openOutfit(){
   selOutfit="uniform"; clearAuto();
@@ -3103,7 +4715,7 @@ $("btnOutfitOk").onclick=()=>{
   outfitConfirming=true; setTimeout(()=>outfitConfirming=false,600); shieldClicks(300);
   S.outfit=selOutfit; MEM.lastOutfit=selOutfit; if(S.tech) MEM.lastTech=S.tech;
   persistAll(); refreshTitleNote();
-  if(outfit().price) S.spent+=outfit().price;
+  if(outfit().price){ S.spent+=outfit().price; S.outfitSpent+=outfit().price; }
   S.echoes.push("你给她定制了「"+outfit().name+"」，她"+(tech().like.includes(selOutfit)?"明显喜欢，眼睛都亮了。":tech().dislike.includes(selOutfit)?"嘴上吐槽，还是穿上了。":"欣然接受。"));
   $("ovOutfit").classList.remove("show"); updateHud(); process();
 };
@@ -3147,9 +4759,12 @@ $("btnMenu").onclick=()=>{
     '<div class="rowline"><span>当前章节</span><b>'+(S?S.chapter:"-")+"</b></div>"+
     '<div class="rowline"><span>本局点钟</span><b>'+(t?t.num+"号 "+t.name+" · "+outfit().name:"还没选")+"</b></div>"+
     '<div class="rowline"><span>本局已消费</span><b>¥'+(S?S.spent:0)+"</b></div>"+
+    (S&&S.service?'<div class="rowline"><span>隐藏菜单</span><b>'+S.service+"项目 · ¥"+S.servicePrice+"</b></div>":"")+
     '<div class="rowline"><span>会员卡</span><b>'+(MEM.cardBal>0?MEM.cardLevel+" · 余额 ¥"+MEM.cardBal:"未办卡")+"</b></div>"+
     '<div class="rowline"><span>专属技师</span><b>'+(MEM.boundTech?techName(MEM.boundTech):"无")+"</b></div>"+
     '<div class="rowline"><span>上次点钟</span><b>'+(MEM.lastTech?techName(MEM.lastTech)+(MEM.lastOutfit?" · "+outfitName(MEM.lastOutfit):""):"无")+"</b></div>"+
+    '<div class="rowline"><span>五次续节</span><b>已到店 '+ledgerOf(MEM).length+' 次 · 下一次第'+(ledgerOf(MEM).length+1)+'次'+(S&&S.visitNo?'（本局第'+S.visitNo+'次）':'')+'</b></div>'+
+    (ledgerOf(MEM).length?ledgerOf(MEM).slice(-5).map(x=>'<div class="rowline"><span>账本 · 第'+x.n+'次</span><b>'+(x.techId?techName(x.techId):"—")+' · '+(x.service?x.service+"项目":x.serviceRefused?"拒绝暗号":"正经养生")+(x.recharged?" · 充卡¥"+x.recharged:"")+'</b></div>').join(""):"")+
     '<div class="rowline"><span>最近充卡</span><b>'+(MEM.rechargeHistory.length?(function(h){return "¥"+h.amount+" · 绑"+techName(h.techId);})(MEM.rechargeHistory[MEM.rechargeHistory.length-1]):"无")+"</b></div>"+
     '<div class="rowline"><span>已收录梗</span><b>'+(S?S.memes.length:0)+" 个</b></div></div>"+
     '<div class="btn-row"><button class="big-btn" id="mSave">存 档</button><button class="ghost-btn" id="mLoad">读 档</button>'+
@@ -3215,7 +4830,7 @@ function loadSave(rawSv){
     if(node.t==="pickTech" && !sv.state.tech){ blocked=true; break; }
     if(node.t==="pickOutfit" && !sv.state.tech){ blocked=true; break; }
     queue.shift();
-    if(node.t==="bg"){ $("bg").className=node.mood||""; }
+    if(node.t==="bg"){ applyBg(node); }
     else if(node.t==="gen"){ queue=node.fn().concat(queue); }
     else if(node.t==="if"){ queue=(node.cond()?node.then:node.els).concat(queue); }
     else if(node.t==="chapter"){ S.chapter=node.no.replace(/ /g,""); stepCount++; lastNode=node; }
@@ -3243,11 +4858,11 @@ function loadSave(rawSv){
     const c=charOf(sv.currentLine.who);
     $("speaker").textContent=c.name;
     $("speaker").classList.toggle("narr",sv.currentLine.who==="narr");
-    renderActors(lastNode.show,sv.currentLine.who);
+    renderActors(lastNode.show,sv.currentLine.who,lastNode.shot);
     fullText=sv.currentLine.text; stopTyping(false);
     $("text").innerHTML=fullText;
     currentLine=clone(sv.currentLine);
-    $("clock").textContent=S.tech?("计时中 · "+techName(S.tech)+" · "+outfitName(S.outfit)):"";
+    $("clock").textContent=S.tech?("计时中 · "+techName(S.tech)+" · "+outfitName(S.outfit)+(S.service?" · "+S.service+"项目":"")):"";
     waiting=true;
   }else{
     waiting=false; process();
@@ -3294,45 +4909,90 @@ function setBgmVolume(){
 }
 /* ============ 结算 / 流程 ============ */
 let endingShown=false;
+/* 结算入账：把本次到店写进五次账本（持久化，刷新重开保留） */
+function recordVisit(e){
+  const replacing=Array.isArray(MEM.ledger)&&MEM.ledger.length&&
+    MEM.ledger[MEM.ledger.length-1].n===VN();
+  if(!replacing) MEM.visits++;
+  MEM.lastTech=S.tech; MEM.lastOutfit=S.outfit; MEM.lastStory=S.story||MEM.lastStory;
+  if(S.recharged>0){ MEM.lastRecharge=S.recharged; MEM.lastRechargeTech=S.tech; }
+  if(S.topic) MEM.lastTopic=S.topic;
+  if(S.service) MEM.lastService=S.service;
+  const tm=MEM.techMemory[S.tech]||(MEM.techMemory[S.tech]={visits:0,lastOutfit:null,lastTopic:"",lastFavor:0,totalRecharge:0,lastRecharge:0,lastService:0,serviceCount:0});
+  if(!replacing) tm.visits++;
+  tm.lastOutfit=S.outfit; tm.lastFavor=S.favor;
+  if(S.service){ tm.lastService=S.service; tm.serviceCount=(tm.serviceCount||0)+1; }
+  if(S.topic) tm.lastTopic=S.topic;
+  if(!Array.isArray(MEM.ledger)) MEM.ledger=[];
+  const entry={n:VN(),techId:S.tech,outfit:S.outfit,service:S.service||0,
+    serviceRefused:!!S.flags.menuRefused&&!S.service,extraClocks:S.extraClocks,
+    recharged:S.recharged,spent:S.spent,topic:S.topic||"",favor:S.favor,
+    wife:S.wifeResult||"",police:S.policeResult||"",crisis:S.crisisChoice||"",
+    rival:S.rivalChoice||"",final:S.finalChoice||"",event:S.eventChoice||"",
+    switched:!!S.flags.switched,sameTech:!!S.flags.sameTech,promised:!!S.flags.promised,
+    story:S.story||"friend",meetHow:S.meetHow||"",
+    endingId:e.id,endingTitle:e.title,at:Date.now()};
+  /* 读档重打同一次到店：覆盖账本最后一行，不重复计次 */
+  if(MEM.ledger.length&&MEM.ledger[MEM.ledger.length-1].n===entry.n)
+    MEM.ledger[MEM.ledger.length-1]=entry;
+  else MEM.ledger.push(entry);
+  if(MEM.ledger.length>60) MEM.ledger=MEM.ledger.slice(-60);
+  if(!MEM.endingsSeen.includes(e.id)) MEM.endingsSeen.push(e.id);
+  persistAll(true); refreshTitleNote();
+}
+function ledgerHTML(){
+  const led=MEM.ledger||[];
+  if(!led.length) return "";
+  return '<div class="panel" style="margin-top:14px;text-align:left"><h3>五次账本（已到店 '+led.length+' 次）</h3>'+
+    led.map(x=>'<div class="rowline"><span>第'+x.n+'次 · '+(x.story?storyName(x.story)+" · ":"")+(x.techId?techName(x.techId):"—")+
+      (x.switched?" · 换人":"")+'</span><b>'+
+      (x.service?x.service+"项目":x.serviceRefused?"拒绝暗号":"正经养生")+
+      (x.extraClocks?" · 加钟"+x.extraClocks:"")+(x.recharged?" · 充卡¥"+x.recharged:"")+
+      (x.wife?" · 老婆:"+x.wife:"")+(x.police?" · 警察:"+x.police:"")+
+      (x.crisis?" · 危机:"+x.crisis:"")+(x.final?" · 抉择:"+x.final:"")+
+      '</b></div>').join("")+"</div>";
+}
 function showEnding(){
   if(endingShown) return; endingShown=true;
   clearAuto(); stopTyping(false);
   $("choices").classList.remove("show"); $("chapter").classList.remove("show");
-  const e=computeEnding(), t=tech();
-  MEM.visits++; MEM.lastTech=S.tech; MEM.lastOutfit=S.outfit;
-  if(S.recharged>0){ MEM.lastRecharge=S.recharged; MEM.lastRechargeTech=S.tech; }
-  if(S.topic) MEM.lastTopic=S.topic;
-  const tm=MEM.techMemory[S.tech]||(MEM.techMemory[S.tech]={visits:0,lastOutfit:null,lastTopic:"",lastFavor:0,totalRecharge:0,lastRecharge:0});
-  tm.visits++; tm.lastOutfit=S.outfit; tm.lastFavor=S.favor;
-  if(S.topic) tm.lastTopic=S.topic;
-  if(!MEM.endingsSeen.includes(e.id)) MEM.endingsSeen.push(e.id);
-  persistAll(true); refreshTitleNote();
+  const e=computeEnding(), t=tech(); const n=VN();
+  recordVisit(e);
   $("hud").classList.remove("show"); $("dlg").classList.remove("show");
-  const rel = S.favor>=10?"她看你的眼神，已经不像看客人了":S.favor>=7?"关系升温，她记得你的每个细节":
-    S.favor>=4?"相处融洽，下次来她会先打招呼":"礼貌而克制，养生局的体面";
-  const grade=(S.favor>=10||(S.recharged>=3000&&S.favor>=7))?"S":S.favor>=7?"A":S.favor>=4?"B":"C";
+  const stage=relationStage(t.id,MEM);
+  const rel = stage+" · "+(S.favor>=22?"她看你的眼神，已经不像看客人了":S.favor>=16?"关系升温，她记得你的每个细节":
+    S.favor>=10?"相处融洽，下次来她会先打招呼":"礼貌而克制，养生局的体面");
+  const grade=(S.favor>=24||(S.flags.bigCard&&S.favor>=20)||(S.service>=95&&S.favor>=20))?"S":S.favor>=16?"A":S.favor>=10?"B":"C";
+  const nextLabel=n<5?("下 次 再 来 · 第"+CN_NUM[n+1]+"次"):n===5?"自 由 续 来 · 第六次":"再 来 一 次 · 第"+(n+1)+"次";
   $("endingCard").innerHTML=
     '<div class="result-head"><div class="result-grade"><div class="g">'+grade+'</div>'+
-    '<div class="g-lab">本局评级 · RESULT</div></div>'+
+    '<div class="g-lab">第'+n+'次评级 · RESULT</div></div>'+
     '<img class="result-portrait" src="assets/'+t.id+'.webp" alt="'+t.num+'号'+t.name+'" decoding="async">'+
-    '<div class="result-titles"><div class="e-no">'+e.no+" · 已解锁结局 "+MEM.endingsSeen.length+" / 7</div>"+
+    '<div class="result-titles"><div class="e-no">第'+n+'次结算 · '+e.no+" · 已解锁结局 "+MEM.endingsSeen.length+" / "+TOTAL_ENDINGS+'</div>'+
     "<h2>"+e.title+"</h2></div></div>"+
     '<div class="e-desc">'+e.desc.map(p=>"<p>"+p+"</p>").join("")+"</div>"+
-    '<div class="panel" style="text-align:left"><h3>本局账单</h3>'+
-    '<div class="rowline"><span>本次点钟</span><b>'+t.num+"号 "+t.name+"（"+t.type+"）</b></div>"+
-    '<div class="rowline"><span>定制穿着</span><b>'+outfit().name+"</b></div>"+
+    '<div class="panel" style="text-align:left"><h3>第'+n+'次账单</h3>'+
+    '<div class="rowline"><span>今晚故事线</span><b>'+storyName(S.story)+(S.meetHow?" · "+(MEET_LABEL[S.meetHow]||""):"")+"</b></div>"+
+    '<div class="rowline"><span>本次遇见</span><b>'+t.num+"号 "+t.name+"（"+t.type+"）</b></div>"+
+    '<div class="rowline"><span>定制穿着</span><b>'+outfit().name+(S.outfitSpent?" · ¥"+S.outfitSpent:"")+"</b></div>"+
+    (S.projectSpent?'<div class="rowline"><span>基础项目</span><b>¥'+S.projectSpent+"</b></div>":"")+
+    (S.service?'<div class="rowline"><span>'+S.service+'项目</span><b>¥'+S.servicePrice+" · 懂的都懂</b></div>":
+      S.flags.menuRefused?'<div class="rowline"><span>隐藏菜单</span><b>拒绝了 · 正经养生</b></div>':"")+
+    (S.extraSpent?'<div class="rowline"><span>加项 / 加钟</span><b>¥'+S.extraSpent+"</b></div>":"")+
     '<div class="rowline"><span>加钟次数</span><b>'+S.extraClocks+" 次</b></div>"+
     '<div class="rowline"><span>本局消费</span><b>¥'+S.spent+"</b></div>"+
     '<div class="rowline"><span>充卡 / 续卡</span><b>'+(S.recharged?"¥"+S.recharged:"未充")+"</b></div>"+
     '<div class="rowline"><span>会员卡</span><b>'+(MEM.cardBal>0?MEM.cardLevel+" · 余额 ¥"+MEM.cardBal:"未办卡")+"</b></div>"+
-    '<div class="rowline"><span>专属关系</span><b>'+rel+"</b></div></div>"+
+    '<div class="rowline"><span>关系阶段</span><b>'+rel+"</b></div></div>"+
+    ledgerHTML()+
     '<div class="panel" style="margin-top:14px"><h3>本局梗清单（'+S.memes.length+"）</h3>"+
     '<div class="meme-chips">'+S.memes.map(m=>"<span>"+m+"</span>").join("")+"</div></div>"+
     '<div class="panel" style="margin-top:14px"><h3>选择回响</h3><ul class="echo">'+
     S.echoes.map(x=>"<li>"+x+"</li>").join("")+"</ul></div>"+
-    '<div class="btn-row"><button class="big-btn" id="btnAgain">再 来 一 局 · 回 店</button>'+
+    '<div class="panel" style="margin-top:14px;text-align:left"><h3>下次钩子</h3><p>'+visitMeta(n).hook+"</p></div>"+
+    '<div class="btn-row"><button class="big-btn" id="btnAgain">'+nextLabel+'</button>'+
     '<button class="ghost-btn" id="btnHome2">回 首 页</button></div>'+
-    '<p style="color:var(--dim);font-size:12.5px;margin-top:14px">再来一局时，前台会记得你上次点了谁、充了多少——她也会。会员卡与存档保存在本机，刷新/关掉重开都保留；换设备或清缓存不保留。</p>';
+    '<p style="color:var(--dim);font-size:12.5px;margin-top:14px">点「'+nextLabel+'」直接续节：前台和她都记得账本里的一切——上次点了谁、穿着、暗号、话题、余额、查岗结果。账本保存在本机，刷新/关掉重开都保留；换设备或清缓存不保留。</p>';
   $("ovEnding").classList.add("show"); $("ovEnding").scrollTop=0;
   speakLine("narr","结局。"+e.title+"。",{kind:"preview"});
   $("btnAgain").onclick=()=>{ $("ovEnding").classList.remove("show"); shieldClicks(300); startGame(false); };
@@ -3343,13 +5003,15 @@ function startGame(fromLoad){
   endingShown=false; ffMode=false;
   scriptMem=clone(MEM);
   S=newState(); backlog=[]; choiceLog=[]; stepCount=0; waiting=false;
+  S.visitNo=ledgerOf(scriptMem).length+1;
+  S.story=S.visitNo<=1?(selectedStory||"friend"):(scriptMem.lastStory||"friend");
   selTech=null; selOutfit="uniform"; currentLine=null; clearActors();
-  queue=buildScript().concat(buildScript2());
+  queue=S.visitNo<=1?buildScript().concat(buildScript2()):buildVisitScript(S.visitNo);
   $("title").classList.add("hide");
   ["ovPanel","ovPick","ovOutfit","ovEnding","ovDetail"].forEach(id=>$(id).classList.remove("show"));
   $("choices").classList.remove("show"); $("chapter").classList.remove("show");
   $("hud").classList.add("show"); $("dlg").classList.add("show");
-  $("bg").className="dim"; hudCache=""; updateHud();
+  $("bg").className="dim"; $("bg").style.backgroundImage=""; $("stage").dataset.shot=""; hudCache=""; updateHud();
   schedulePrefetch();
   if(!fromLoad){ shieldClicks(300); process(); }
 }
@@ -3359,9 +5021,9 @@ function goTitle(){
   $("hud").classList.remove("show"); $("dlg").classList.remove("show");
   $("choices").classList.remove("show"); $("chapter").classList.remove("show");
   ["ovPanel","ovPick","ovOutfit","ovEnding","ovDetail"].forEach(id=>$(id).classList.remove("show"));
-  clearActors(); $("bg").className="";
+  clearActors(); $("bg").className=""; $("bg").style.backgroundImage=""; $("stage").dataset.shot="";
   $("title").classList.remove("hide");
-  buildVoicePreview();
+  buildStoryPanel();
   refreshTitleNote();
   prefetchQuotes(6);
   prefetchOpening(6);
@@ -3377,8 +5039,10 @@ $("btnHow").onclick=()=>{
   openPanel("玩 法 与 设 置","",
     '<div class="panel"><h3>怎么玩</h3>'+
     "<p>你扮演深夜去足浴SPA的成年客户。点按推进对话，在抉择处做选择——装懂、装不懂、反试探、坦白、撒谎，都会把剧情推向不同方向。</p>"+
-    "<p>你可以<b>选技师</b>（8位，性格话术手法全不同）、<b>定制她的穿着</b>、<b>加钟</b>、<b>充卡/续卡</b>绑定专属技师。再来一局时，前台和她都记得你上次点了谁、充了多少。</p>"+
-    "<p>共 7 种结局：正经养生、加钟聊人生、充卡大冤种、被抓包、查岗虚惊、她开店再遇、起飞社死。梗收录在结算的『本局梗清单』里。</p>"+
+    "<p>首页不选技师，选<b>今晚为什么来</b>：死党带路局、应酬陪客户局、深夜加班养生局。进店后由剧情决定遇见谁——听前台推荐、排钟随缘、死党替你点、走错包间、她主动敲门、预钟等你，遇见有随机也有账本权重：上次那位和专属更易出现，换人她会吃醋，有些人一局遇不到。人物图鉴只看详情与关系，不能点选上钟。穿着也剧情化：她问你喜欢什么风格、店里主题夜、充卡解锁晚礼服，她的反应因人不同。</p>"+
+    "<p><b>五次续节长线</b>：第1次初见→第2次回头客（雨夜生日，她记得你的喜好）→第3次熟客（预钟、有人抢钟、老婆怀疑升级）→第4次危机夜（警察临检、店里整改、她可能调店）→第5次抉择夜大结局（入股开店/她离开城市/专属老客户/家庭会议/养生收心/默契终局，由五次累计账本决定）。五次后自由续来，每次轮换新事件。每次结算后点『下次再来』直接续节，前台和她都记得账本：点了谁、穿着、92/95/98或拒绝、加钟、充卡续卡、聊过的话题、查岗结果、关系阶段。换人有吃醋修罗场，专一解锁专属剧情。共 14 种结局，梗收录在结算的『本局梗清单』里。旧版存档与会员卡兼容：账本从这次更新后开始计次，老余额保留。</p>"+
+    "<p><b>隐藏菜单 92 / 95 / 98</b>：行业暗号，懂的都懂。关系、信任、充卡到一定程度她会暗示，你也可以装懂主动问。每位技师态度不同——有人明码标价、有人只做92、有人坚决不做只陪聊、有人撒娇加价。点单后有完整过程：确认规矩、调暗灯光、距离拉近、中途抉择、查岗打断、事后对话，账单只写『92项目 / 95项目』。全员成年自愿，可随时喊停。</p>"+
+    "<p><b>模拟测评团队</b>（模拟非真人）：养生正经、装懂老油条、精明砍价、纯情、作死、躺平、全收集、回头客八位模拟玩家多路线实玩审计了全部选择点，重复选项已逐处改成因人因情境不同、真分叉。报告摘要见结算与更新说明。</p>"+
     "<p><b>全程真人感配音默认开</b>：每句台词都是预生成音频，苏曼御姐低沉、林小满清纯软糯、唐果果辣妹撩人、周慧兰温柔姐姐、赵大妮东北爽朗、罗小椒川渝娇嗔、沈书瑶文艺轻声、高燃健身元气，男主、旁白、前台、死党、经理、老婆、警察也各有声线。首页点技师卡片打开详情大卡，里面能试听招牌句、预览穿着、左右切换看八位，对话框右下角可重播当前句，配音时背景音乐会自动压低。嫌吵可在下方关掉。</p>"+
     "<p>隐藏数值不弹数字——她对你的态度，全写在行为里。会员卡余额/等级、专属技师、上次点了谁、穿着选择、充卡记录、三档存档和设置都保存在本机浏览器，刷新或关掉重开（同设备同浏览器）都保留；换设备或清除浏览器缓存后不保留。</p></div>"+
     '<div style="height:14px"></div>'+settingsHTML());
@@ -3395,33 +5059,38 @@ function relationBadge(t){
   if(MEM.lastTech===t.id) return "上次点她";
   return "";
 }
-function buildVoicePreview(){
-  const row=$("vpRow"); if(!row) return;
-  row.innerHTML="";
-  TECHS.forEach(t=>{
-    const acc=(TECH_ACCENT[t.id]||TECH_ACCENT.t88)[0];
-    const stCls=t.status==="上钟中"?"busy":t.status==="休息中"?"rest":"";
-    const rel=relationBadge(t);
-    const b=document.createElement("button");
-    b.type="button"; b.className="mini-card"; b.dataset.tech=t.id;
-    b.style.setProperty("--acc",acc);
-    b.title=t.num+"号"+t.name+" · "+t.type+" · 点开详情";
-    b.setAttribute("aria-label","查看"+t.num+"号"+t.name+"详情");
-    const faceY={t88:17,t66:13,t99:14,t77:14,t55:7,t33:8,t22:8,t11:8}[t.id]||10;
-    b.innerHTML=(rel?'<span class="mc-rel">'+rel+"</span>":"")
-      +'<span class="mc-ph"><img src="assets/'+t.id+'.webp" alt="'+t.num+'号'+t.name+'" loading="lazy" decoding="async" fetchpriority="low" style="object-position:50% '+faceY+'%"></span>'
-      +'<span class="mc-bd"><span class="mc-nm">'+t.name+'</span>'
-      +'<span class="mc-num">'+t.num+'号 · '+t.type.replace(/型$/,"")+'</span>'
-      +'<span class="mc-type">'+t.skill.split(" · ")[0]+'</span>'
-      +'<span class="mc-st '+stCls+'"><i></i>'+t.status+' · '+t.rate+"</span></span>"
-      +'<span class="mc-go">详情 ›</span>';
-    /* 点击即时反馈 + 打开详情大卡（不再只是试听） */
-    b.addEventListener("pointerdown",()=>{ b.classList.add("pressed"); preloadLine("tech",t.quote,2,t.id); },{passive:true});
-    ["pointerup","pointerleave","pointercancel"].forEach(ev=>
-      b.addEventListener(ev,()=>b.classList.remove("pressed"),{passive:true}));
-    b.addEventListener("click",()=>openDetail(t.id,"title"));
-    row.appendChild(b);
-  });
+function buildStoryPanel(){
+  const wrap=$("storyPanel"); if(!wrap) return;
+  const done=ledgerOf(MEM).length, next=done+1;
+  const head=$("storyHead"), sub=$("storyHeadSub");
+  if(next<=1){
+    if(MEM.lastStory&&STORIES[MEM.lastStory]) selectedStory=MEM.lastStory;
+    if(head) head.textContent="今晚为什么来？";
+    if(sub) sub.textContent="选故事线，不选技师 · 遇见谁看缘分";
+    wrap.innerHTML='<div class="story-grid">'+["friend","client","solo"].map((id,i)=>{
+      const st=STORIES[id];
+      return '<button type="button" class="story-card'+(selectedStory===id?" sel":"")+'" data-story="'+id+'" style="--acc:'+st.acc+'" aria-pressed="'+(selectedStory===id)+'">'+
+        '<span class="sc-check">今晚这局</span><span class="sc-no">故事线 0'+(i+1)+'</span>'+
+        '<span class="sc-t">'+st.name+'</span><span class="sc-d">'+st.desc+'</span>'+
+        '<span class="sc-tags">'+st.tags.map(x=>"<i>"+x+"</i>").join("")+"</span></button>";
+    }).join("")+"</div>";
+    wrap.querySelectorAll("[data-story]").forEach(b=>{
+      b.addEventListener("pointerdown",()=>prefetchOpening(1),{passive:true});
+      b.onclick=()=>{ selectedStory=b.dataset.story; buildStoryPanel(); refreshTitleNote(); uiBlip(660,.07,.025); };
+    });
+  }else{
+    const meta=visitMeta(next);
+    const last=lastVisitEntry(MEM);
+    if(head) head.textContent="第"+next+"次 · 今晚的故事";
+    if(sub) sub.textContent="继续第"+next+"次 · 前提换了，账本记得";
+    wrap.innerHTML='<div class="ep-card"><div class="ep-t">'+meta.title+'</div>'+
+      '<div class="ep-d">'+meta.hook+'</div><div class="ep-meta">'+
+      (MEM.lastStory?'<span>上次故事线 <b>'+storyName(MEM.lastStory)+"</b></span>":"")+
+      (last&&last.techId?'<span>上次遇见 <b>'+techName(last.techId)+"</b></span>":"")+
+      (last&&last.meetHow?'<span>遇见方式 <b>'+(MEET_LABEL[last.meetHow]||last.meetHow)+"</b></span>":"")+
+      '<span>会员卡 <b>'+(MEM.cardBal>0?MEM.cardLevel+" · ¥"+MEM.cardBal:"未办卡")+"</b></span>"+
+      '<span>主线进度 <b>'+Math.min(done,5)+" / 5</b></span></div></div>";
+  }
 }
 /* ============ 技师详情大卡 ============ */
 let detailId=null, detailSource="title", detailOutfit="uniform";
@@ -3435,11 +5104,15 @@ function detailRelationHTML(t){
   else if(MEM.boundTech)
     parts.push("你的专属是<b>"+techName(MEM.boundTech)+"</b>，点她的话……专属那位看了会吃醋");
   if(MEM.lastTech===t.id)
-    parts.push("<b>上次你点的就是她</b>"+(MEM.lastOutfit?" · 穿着「"+outfitName(MEM.lastOutfit)+"」":""));
+    parts.push("<b>上次遇见的就是她</b>"+(MEM.lastOutfit?" · 穿着「"+outfitName(MEM.lastOutfit)+"」":""));
   if(tm.visits) parts.push("你一共点过她 <b>"+tm.visits+"</b> 次");
+  const ledN=visitsWith(t.id,MEM);
+  if(ledN) parts.push("五次账本里有她 <b>"+ledN+"</b> 次 · 关系阶段 <b>"+relationStage(t.id,MEM)+"</b>");
   if(hist.length) parts.push("为她充卡 <b>"+hist.length+"</b> 次 · 累计 <b>¥"+sum+"</b> · 最近一次 ¥"+hist[hist.length-1].amount);
   if(tm.lastTopic) parts.push("上次聊到「"+tm.lastTopic+"」");
-  if(!parts.length) parts.push("还没点过她。今晚第一次见面，她还不认识你——招牌句先听听，合眼缘就点她");
+  if(tm.lastService) parts.push("你和她之间有暗号：<b>"+tm.lastService+"项目</b>"+(tm.serviceCount>1?" · 已点 "+tm.serviceCount+" 次":""));
+  parts.push("隐藏菜单：<b>"+menuOf(t).hintLabel.replace("隐藏菜单 · ","")+"</b>");
+  if(!parts.length) parts.push("还没遇见过她。进店后听推荐、排钟、走错包间，都有可能碰上她——招牌句先听听");
   return '<span class="dr-t">你和她的关系</span>'+parts.join("；")+"。";
 }
 function renderDetail(dir){
@@ -3489,8 +5162,8 @@ function renderDetail(dir){
     };
     ow.appendChild(ob);
   });
-  $("btnDetailPick").textContent = detailSource==="pick"
-    ? "就 选 她 · "+t.num+"号" : "点 她 上 钟 · "+t.num+"号";
+  $("btnDetailPick").textContent = visitsWith(t.id,MEM)>0
+    ? "回 忆 · 你和她 "+visitsWith(t.id,MEM)+" 次" : "缘 分 未 到 · 关 闭";
   $("detailDots").innerHTML=TECHS.map((x,i)=>'<i class="'+(i===idx?"on":"")+'"></i>').join("")
     +"<span>"+(idx+1)+" / "+TECHS.length+" · 左右切换</span>";
   card.scrollTop=0;
@@ -3534,18 +5207,10 @@ $("btnDetailVoice").addEventListener("click",()=>{
 });
 $("btnDetailPick").addEventListener("click",()=>{
   const t=TECHS.find(x=>x.id===detailId)||TECHS[0];
-  if(detailSource==="pick"){
-    const card=$("techGrid").querySelector('[data-tech="'+t.id+'"]');
-    selectPickTech(t,card); updatePickShow(t);
-    $("pickInfo").innerHTML="<b>"+t.num+"号 "+t.name+"</b> · "+t.type+"<br>"+t.hands;
-    closeDetail();
-    toast("已选 "+t.num+"号"+t.name+"，点右下角确认上钟");
-  }else{
-    pendingPickId=t.id;
-    closeDetail();
-    $("ovPick").classList.remove("show");
-    startGame(false);
-  }
+  closeDetail();
+  toast(visitsWith(t.id,MEM)>0
+    ? "回忆收好。想再遇见"+t.num+"号"+t.name+"，进店后看缘分——预钟和敲门最容易碰上她"
+    : "还没遇见过"+t.num+"号"+t.name+"。进店后听推荐、排钟、走错包间，都有可能碰上她");
 });
 /* 详情卡左右滑动切换（触摸） */
 (function(){
@@ -3582,7 +5247,7 @@ function idleLoadImages(){
   setTimeout(()=>{
     if(document.hidden) return;
     TECHS.forEach(t=>{ const i=new Image(); i.decoding="async"; i.fetchPriority="low"; i.src="assets/"+t.id+".webp"; });
-    ["hero","friend","front","manager"].forEach(id=>{ const i=new Image(); i.decoding="async"; i.fetchPriority="low"; i.src="assets/"+id+".webp"; });
+    ["hero","friend","front","manager","cg-room","cg-close","cg-door"].concat(TECHS.flatMap(t=>["cg-"+t.id+"-mid","cg-"+t.id+"-close"])).forEach(id=>{ const i=new Image(); i.decoding="async"; i.fetchPriority="low"; i.src="assets/"+id+".webp"; });
   },3500);
 }
 function buildParticles(){
@@ -3793,7 +5458,7 @@ if(!hasStoredSettings && window.matchMedia &&
   SET.reduced=true;
 }
 document.body.classList.toggle("reduced",SET.reduced);
-buildVoicePreview();
+buildStoryPanel();
 buildParticles();
 if(window.requestIdleCallback) requestIdleCallback(idleLoadImages,{timeout:1800});
 else setTimeout(idleLoadImages,700);
